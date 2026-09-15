@@ -442,7 +442,7 @@ export function BWMScrollytellingStory() {
     >
       <div className="container">
         {/* Section Header */}
-        <div style={{ textAlign: "center", maxWidth: 740, margin: "0 auto 24px" }}>
+        <div style={{ textAlign: "center", maxWidth: 740, margin: "0 auto 32px" }}>
           <div
             style={{
               display: "inline-flex",
@@ -469,95 +469,34 @@ export function BWMScrollytellingStory() {
           </p>
         </div>
 
-        {/* Progress Indicator & Navigation Pills */}
-        <div
-          style={{
-            background: "#ffffff",
-            border: "2px solid #152922",
-            borderRadius: 16,
-            padding: 14,
-            boxShadow: "4px 4px 0 #152922",
-            marginBottom: 20
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-            <span style={{ fontSize: 13, fontWeight: 900, color: "#152922" }}>
-              Stage {activeStageIndex + 1} of {STORY_STAGES.length}: {currentStage.title}
-            </span>
-            <span style={{ fontSize: 11, fontWeight: 800, color: "#166534", background: "#dcfce7", padding: "3px 8px", borderRadius: 6, border: "1px solid #bbf7d0" }}>
-              Progress: {Math.round(scrollProgress * 100)}%
-            </span>
-          </div>
-
-          {/* Scroll Progress Bar */}
-          <div style={{ width: "100%", height: 8, background: "#e2ebe5", borderRadius: 20, overflow: "hidden", border: "1px solid #152922", marginBottom: 12 }}>
-            <div
-              style={{
-                height: "100%",
-                width: `${((activeStageIndex + 1) / STORY_STAGES.length) * 100}%`,
-                background: "linear-gradient(90deg, #15803d 0%, #4ade80 100%)",
-                transition: "width 0.25s ease-out"
-              }}
-            />
-          </div>
-
-          {/* Stage Selector Pills */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8 }} className="story-stage-pills-grid">
-            {STORY_STAGES.map((s, idx) => {
-              const isActive = activeStageIndex === idx;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setActiveStageIndex(idx)}
-                  style={{
-                    padding: "6px 8px",
-                    borderRadius: 8,
-                    border: isActive ? "2px solid #152922" : "1.5px solid #d1e7dd",
-                    background: isActive ? s.color : "#ffffff",
-                    color: isActive ? "#152922" : "#61776c",
-                    fontWeight: isActive ? 900 : 700,
-                    fontSize: 11,
-                    cursor: "pointer",
-                    textAlign: "center"
-                  }}
-                >
-                  Stage 0{s.id}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Main Interactive Stage Graphics & Content Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 24, alignItems: "stretch" }} className="story-interactive-grid">
-          {/* Left Box: Graphic Stage Canvas */}
+        {/* Main Graphic Animation Canvas (Full Width & Clean) */}
+        <div style={{ maxWidth: 900, margin: "0 auto" }}>
           <div
             className="neo-card"
             style={{
               background: "#ffffff",
               border: "2px solid #152922",
-              boxShadow: "5px 5px 0 #152922",
-              borderRadius: 18,
-              padding: 20,
+              boxShadow: "6px 6px 0 #152922",
+              borderRadius: 20,
+              padding: 24,
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
               position: "relative",
               overflow: "hidden",
-              minHeight: 380
+              minHeight: 420
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: currentStage.color, border: `1.5px solid ${currentStage.borderColor}`, padding: "6px 12px", borderRadius: 10, fontSize: 11, fontWeight: 800, color: currentStage.accentColor }}>
-              <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <CheckCircle2 size={14} /> {currentStage.statusText}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: currentStage.color, border: `1.5px solid ${currentStage.borderColor}`, padding: "8px 16px", borderRadius: 12, fontSize: 12, fontWeight: 800, color: currentStage.accentColor }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <CheckCircle2 size={16} /> {currentStage.statusText}
               </span>
-              <span style={{ fontSize: 9, textTransform: "uppercase", fontWeight: 900 }}>
-                Live Simulation
+              <span style={{ fontSize: 10, textTransform: "uppercase", fontWeight: 900, background: "#152922", color: "#4ade80", padding: "3px 8px", borderRadius: 6 }}>
+                Stage {activeStageIndex + 1} of {STORY_STAGES.length}
               </span>
             </div>
 
-            <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", margin: "16px 0" }}>
+            <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", margin: "24px 0" }}>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentStage.id}
@@ -576,67 +515,11 @@ export function BWMScrollytellingStory() {
               </AnimatePresence>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 10, fontWeight: 800, color: "#61776c", borderTop: "1px dashed #c9d8d0", paddingTop: 10 }}>
-              <span>Scroll to control animation frames</span>
-              <span style={{ color: "#15803d", fontWeight: 900 }}>Stage {activeStageIndex + 1}/5</span>
-            </div>
-          </div>
-
-          {/* Right Box: Stage Description Card */}
-          <div
-            className="neo-card"
-            style={{
-              background: currentStage.color,
-              border: `2px solid #152922`,
-              boxShadow: "5px 5px 0 #152922",
-              borderRadius: 18,
-              padding: 24,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between"
-            }}
-          >
-            <div>
-              <span style={{ fontSize: 10, fontWeight: 900, background: "#152922", color: "#4ade80", padding: "4px 10px", borderRadius: 6, display: "inline-block", marginBottom: 10 }}>
-                {currentStage.badge}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, fontWeight: 800, color: "#61776c", borderTop: "1.5px dashed #c9d8d0", paddingTop: 12 }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <ChevronDown size={16} className="bwm-bounce" color="#15803d" /> Scroll down to advance animation frames
               </span>
-
-              <h3 style={{ fontSize: 22, fontWeight: 900, color: "#14261f", margin: "0 0 6px" }}>
-                {currentStage.title}
-              </h3>
-
-              <div style={{ fontSize: 12, fontWeight: 800, color: currentStage.accentColor, marginBottom: 12 }}>
-                {currentStage.subtitle}
-              </div>
-
-              <p style={{ fontSize: 13, color: "#365446", lineHeight: 1.6, margin: "0 0 16px" }}>
-                {currentStage.description}
-              </p>
-
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
-                {currentStage.items.map((item, idx) => (
-                  <span
-                    key={idx}
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 800,
-                      background: "#ffffff",
-                      border: "1.5px solid #152922",
-                      padding: "5px 10px",
-                      borderRadius: 6,
-                      color: "#152922",
-                      boxShadow: "1.5px 1.5px 0 #152922"
-                    }}
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ borderTop: "1.5px dashed #cbd5e1", paddingTop: 14, display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 12, fontWeight: 800, color: "#152922" }}>
-              <span>Interactive 3Rs Life Cycle</span>
-              <ChevronDown size={18} className="bwm-bounce" color="#15803d" />
+              <span style={{ color: "#15803d", fontWeight: 900 }}>{currentStage.badge}</span>
             </div>
           </div>
         </div>
