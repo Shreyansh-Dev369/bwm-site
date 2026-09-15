@@ -1502,6 +1502,14 @@ button:active, .neo-btn:active, .neo-card:active, .role-choice:active, .credenti
     grid-template-columns: 1fr !important;
     gap: 20px !important;
   }
+  .story-interactive-grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+  .story-stage-pills-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+  }
   .vendor-card-marketplace {
     flex: 0 0 240px !important;
   }
@@ -1531,5 +1539,9 @@ button:active, .neo-btn:active, .neo-card:active, .role-choice:active, .credenti
   .hero-stats-grid {
     grid-template-columns: 1fr !important;
   }
+  .story-stage-pills-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
 }
+
 

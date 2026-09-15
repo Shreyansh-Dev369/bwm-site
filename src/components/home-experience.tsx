@@ -28,6 +28,7 @@ import {
 import Link from "next/link";
 import { AnimatedCounter, GlowCard, ScrollReveal, SVGRecycleWheel, TechParticleOverlay, GSAPHeroEntrance, FloatingBadgeMotion, motion, AnimatePresence } from "./bwm-motion";
 import { EnterBWMModal, ModalView } from "./enter-bwm-modal";
+import { BWMScrollytellingStory } from "./scrollytelling-story";
 import { bwmApiClient } from "@/lib/api-client";
 
 export function Brand({ theme = "light" }: { theme?: "light" | "dark" }) {
@@ -1481,6 +1482,9 @@ export function HomeExperience() {
           </div>
         </div>
       </section>
+
+      {/* 5.8 INTERACTIVE SCROLL-DRIVEN 3RS STORYTELLING ANIMATION (Recykal Style) */}
+      <BWMScrollytellingStory />
 
       {/* 6. OUR 6-STEP CIRCULAR PROCESS (Scraped from bwmgroup.in) */}
       <section id="process" style={{ padding: "64px 0", background: "#f2f5f1", borderTop: "2px solid #152922", borderBottom: "2px solid #152922" }}>
