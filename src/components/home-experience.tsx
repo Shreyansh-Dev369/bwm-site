@@ -965,6 +965,9 @@ export function HomeExperience() {
         </div>
       </section>
 
+      {/* 4.3 PINNED STICKY SCROLL 3RS STORYTELLING ANIMATION */}
+      <BWMScrollytellingStory />
+
       {/* 4.5 B2B VS B2C DUAL PATHWAY CARDS */}
       <section style={{ background: "#fbf9f4", padding: "48px 0", borderBottom: "2px solid #152922" }}>
         <div className="container">
@@ -1482,9 +1485,6 @@ export function HomeExperience() {
           </div>
         </div>
       </section>
-
-      {/* 5.8 INTERACTIVE SCROLL-DRIVEN 3RS STORYTELLING ANIMATION (Recykal Style) */}
-      <BWMScrollytellingStory />
 
       {/* 6. OUR 6-STEP CIRCULAR PROCESS (Scraped from bwmgroup.in) */}
       <section id="process" style={{ padding: "64px 0", background: "#f2f5f1", borderTop: "2px solid #152922", borderBottom: "2px solid #152922" }}>
