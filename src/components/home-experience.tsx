@@ -28,7 +28,11 @@ import {
 import Link from "next/link";
 import { AnimatedCounter, GlowCard, ScrollReveal, SVGRecycleWheel, TechParticleOverlay, GSAPHeroEntrance, FloatingBadgeMotion, motion, AnimatePresence } from "./bwm-motion";
 import { EnterBWMModal, ModalView } from "./enter-bwm-modal";
-import { BWMScrollytellingStory } from "./scrollytelling-story";
+import { BWMCinematicScrollSection } from "./bwm-cinematic-scroll-section";
+import { AmbientMaterialBackground } from "./ambient-material-background";
+import { AIMaterialIntelligence } from "./ai-material-intelligence";
+import { MatchingNetworkVisualizer } from "./matching-network-visualizer";
+import { MaterialTransformationStory } from "./material-transformation-story";
 import { bwmApiClient } from "@/lib/api-client";
 
 export function Brand({ theme = "light" }: { theme?: "light" | "dark" }) {
@@ -303,6 +307,7 @@ export function HomeExperience() {
 
   return (
     <main className="site-shell" style={{ background: "#faf8f5", minHeight: "100vh", color: "#14261f" }}>
+      <AmbientMaterialBackground />
       <style>{`
         @media (max-width: 850px) {
           .desktop-nav { display: none !important; }
@@ -850,6 +855,18 @@ export function HomeExperience() {
       </section>
       </GSAPHeroEntrance>
 
+      {/* 3.1 DEDICATED SCROLL-CONTROLLED CINEMATIC BWM MOTION SECTION */}
+      <BWMCinematicScrollSection />
+
+      {/* 3.2 AI MATERIAL INTELLIGENCE VISUALIZER */}
+      <AIMaterialIntelligence />
+
+      {/* 3.3 MARKETPLACE MATCHING NETWORK */}
+      <MatchingNetworkVisualizer />
+
+      {/* 3.4 10-STEP MATERIAL TRANSFORMATION STORY */}
+      <MaterialTransformationStory />
+
       {/* 3.5 ENTERPRISE TRUST & PARTNER PROOF MOVING TAPE */}
       <section style={{ background: "#ffffff", borderTop: "2px solid #152922", borderBottom: "2px solid #152922", padding: "18px 0", overflow: "hidden" }}>
         <div className="container" style={{ marginBottom: 12, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -964,9 +981,6 @@ export function HomeExperience() {
           </div>
         </div>
       </section>
-
-      {/* 4.3 PINNED STICKY SCROLL 3RS STORYTELLING ANIMATION */}
-      <BWMScrollytellingStory />
 
       {/* 4.5 B2B VS B2C DUAL PATHWAY CARDS */}
       <section style={{ background: "#fbf9f4", padding: "48px 0", borderBottom: "2px solid #152922" }}>
