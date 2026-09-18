@@ -1,6 +1,12 @@
 "use client";
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const TOTAL_FRAMES = 60;
 const FRAME_PATHS: string[] = Array.from({ length: TOTAL_FRAMES }, (_, i) => {
@@ -10,15 +16,27 @@ const FRAME_PATHS: string[] = Array.from({ length: TOTAL_FRAMES }, (_, i) => {
 });
 
 export function BWMCinematicScrollSection() {
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const imagesRef = useRef<HTMLImageElement[]>([]);
   const [imagesLoaded, setImagesLoaded] = useState<boolean>(false);
-
+  const [useVideoElement, setUseVideoElement] = useState<boolean>(true);
   const currentFrameRef = useRef<number>(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
 
-  // Preload HD video frames
+  // Check prefers-reduced-motion
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mediaQuery.matches);
+    const handleChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  // Preload HD video frames fallback
   useEffect(() => {
     let loadedCount = 0;
     const imgs: HTMLImageElement[] = [];
@@ -78,8 +96,9 @@ export function BWMCinematicScrollSection() {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = (rect.width || window.innerWidth) * dpr;
+      canvas.height = (rect.height || window.innerHeight) * dpr;
       renderFrame(currentFrameRef.current);
     };
 
@@ -88,119 +107,141 @@ export function BWMCinematicScrollSection() {
     return () => window.removeEventListener("resize", updateCanvasDimensions);
   }, [renderFrame, imagesLoaded]);
 
-  // Section-Local Scroll Progress Engine (getBoundingClientRect local boundaries)
-  // ZERO autoplay, ZERO setInterval, ZERO timers, ZERO momentum delay.
-  // Strictly: Scroll DOWN = advance, STOP = freeze instantly, Scroll UP = reverse, STOP = freeze instantly.
-  useEffect(() => {
-    let ticking = false;
-
-    const handleScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(() => {
-          const section = sectionRef.current;
-          if (section) {
-            const rect = section.getBoundingClientRect();
-            const travelDistance = rect.height - window.innerHeight;
-            if (travelDistance > 0) {
-              // localScroll = distance scrolled into this section
-              const localScroll = -rect.top;
-              const progress = Math.min(Math.max(localScroll / travelDistance, 0), 1);
-              const targetFrame = Math.min(
-                Math.floor(progress * (TOTAL_FRAMES - 1)),
-                TOTAL_FRAMES - 1
-              );
-
-              if (targetFrame !== currentFrameRef.current) {
-                currentFrameRef.current = targetFrame;
-                renderFrame(targetFrame);
-              }
-            }
-          }
-          ticking = false;
-        });
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll, { passive: true });
-    // Initial sync
-    handleScroll();
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-    };
-  }, [renderFrame, imagesLoaded]);
-
   // Initial draw when images load
   useEffect(() => {
-    if (imagesLoaded) {
+    if (imagesLoaded && !useVideoElement) {
       renderFrame(0);
     }
-  }, [imagesLoaded, renderFrame]);
+  }, [imagesLoaded, useVideoElement, renderFrame]);
+
+  // GSAP ScrollTrigger Pin + Scrub Engine (Video / Canvas scrub)
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    const triggerEl = triggerRef.current;
+    const pinEl = pinRef.current;
+    if (!triggerEl || !pinEl) return;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: triggerEl,
+        pin: pinEl,
+        start: "top top",
+        end: "+=120%", // Pin length calibrated for buttery scrub without dead space
+        scrub: 0.5,     // Buttery 0.5s smooth scrubbing on scroll-down and scroll-up
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          const progress = Math.max(0, Math.min(1, self.progress));
+          const video = videoRef.current;
+
+          if (useVideoElement && video && video.duration && !isNaN(video.duration)) {
+            const seekTime = progress * video.duration;
+            if (Math.abs(video.currentTime - seekTime) > 0.02) {
+              video.currentTime = seekTime;
+            }
+          } else {
+            const targetFrame = Math.min(
+              Math.floor(progress * (TOTAL_FRAMES - 1)),
+              TOTAL_FRAMES - 1
+            );
+            if (targetFrame !== currentFrameRef.current) {
+              currentFrameRef.current = targetFrame;
+              renderFrame(targetFrame);
+            }
+          }
+        }
+      });
+    }, triggerRef);
+
+    return () => ctx.revert();
+  }, [useVideoElement, imagesLoaded, renderFrame, prefersReducedMotion]);
 
   return (
-    <section
-      ref={sectionRef}
+    <div
+      ref={triggerRef}
       id="cinematic-motion"
       style={{
         position: "relative",
-        height: "200vh", // Dedicated invisible section scroll track
-        background: "transparent"
+        background: "#faf8f5",
+        margin: 0,
+        padding: 0
       }}
     >
-      {/* Sticky Viewport - Pinned during section scroll, un-sticks naturally when timeline finishes */}
+      {/* Sticky / Pinned Viewport Wrapper */}
       <div
+        ref={pinRef}
         style={{
-          position: "sticky",
-          top: 0,
-          height: "100vh",
           width: "100%",
+          height: "100vh",
+          position: "relative",
           display: "flex",
-          justifyContent: "center",
           alignItems: "center",
-          overflow: "hidden"
+          justifyContent: "center",
+          overflow: "hidden",
+          background: "#faf8f5"
         }}
       >
-        {/* Pure BWM Cinematic Visual — NO headers, NO badges, NO progress bar, NO card borders */}
         <div
           style={{
             position: "relative",
-            width: "min(1150px, 96vw)",
-            height: "min(560px, 72vh)",
+            width: "min(1280px, 96vw)",
+            height: "min(680px, 85vh)",
             overflow: "hidden"
           }}
         >
-          {/* Canvas Element with soft multiply blend mode into #faf8f5 */}
-          <canvas
-            ref={canvasRef}
+          {/* HTML5 Video Layer — Scrubbed by GSAP ScrollTrigger */}
+          <video
+            ref={videoRef}
             style={{
               width: "100%",
               height: "100%",
-              display: "block",
+              display: useVideoElement ? "block" : "none",
               objectFit: "cover",
               mixBlendMode: "multiply",
-              opacity: 0.9,
+              opacity: 0.95,
               filter: "contrast(1.05) brightness(0.98)"
             }}
-          />
+            muted
+            playsInline
+            preload="auto"
+            onError={() => setUseVideoElement(false)}
+          >
+            <source src="/videos/website_best_quality.mp4" type="video/mp4" />
+            <source src="/videos/BWM_Video_HighClarity_1080p.mp4" type="video/mp4" />
+            <source src="/videos/bwm-brand-showcase-merged.mp4" type="video/mp4" />
+          </video>
 
-          {/* Seamless Soft Edge Vignette Mask - Melts edges cleanly into site background */}
+          {/* Main Frame Canvas Fallback — Blended seamlessly into site background */}
+          {!useVideoElement && (
+            <canvas
+              ref={canvasRef}
+              style={{
+                width: "100%",
+                height: "100%",
+                display: "block",
+                objectFit: "cover",
+                mixBlendMode: "multiply",
+                opacity: 0.95,
+                filter: "contrast(1.05) brightness(0.98)"
+              }}
+            />
+          )}
+
+          {/* Seamless Soft Edge Vignette Mask — Melts edges seamlessly into #faf8f5 background */}
           <div
             style={{
               position: "absolute",
               inset: 0,
               background: `
-                radial-gradient(ellipse at center, transparent 40%, rgba(250, 248, 245, 0.45) 75%, #faf8f5 100%),
-                linear-gradient(to bottom, #faf8f5 0%, transparent 8%, transparent 92%, #faf8f5 100%),
-                linear-gradient(to right, #faf8f5 0%, transparent 6%, transparent 94%, #faf8f5 100%)
+                radial-gradient(ellipse at center, transparent 35%, rgba(250, 248, 245, 0.45) 72%, #faf8f5 100%),
+                linear-gradient(to bottom, #faf8f5 0%, transparent 6%, transparent 94%, #faf8f5 100%),
+                linear-gradient(to right, #faf8f5 0%, transparent 5%, transparent 95%, #faf8f5 100%)
               `,
               pointerEvents: "none"
             }}
           />
         </div>
       </div>
-    </section>
+    </div>
   );
 }

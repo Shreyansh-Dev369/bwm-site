@@ -27,6 +27,7 @@ export function AmbientMaterialBackground({ intensity }: AmbientMaterialBackgrou
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const mousePosRef = useRef<{ x: number; y: number }>({ x: -1000, y: -1000 });
 
   // Automatic page-type intensity detection if not explicitly passed
   let currentIntensity: BackgroundIntensity = intensity || "marketing";
@@ -60,6 +61,16 @@ export function AmbientMaterialBackground({ intensity }: AmbientMaterialBackgrou
     mediaQuery.addEventListener("change", handleChange);
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
+
+  // Mouse move tracking for subtle particle magnetic push
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const handleMouseMove = (e: MouseEvent) => {
+      mousePosRef.current = { x: e.clientX, y: e.clientY };
+    };
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, [prefersReducedMotion]);
 
   // 2. Ultra-HD Material Intelligence Canvas Engine
   useEffect(() => {
@@ -132,6 +143,9 @@ export function AmbientMaterialBackground({ intensity }: AmbientMaterialBackgrou
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
+      const mouseX = mousePosRef.current.x;
+      const mouseY = mousePosRef.current.y;
+
       // Render subtle circuit trace lines between nearby nodes
       ctx.lineWidth = 0.6;
       for (let i = 0; i < particles.length; i++) {
@@ -151,11 +165,23 @@ export function AmbientMaterialBackground({ intensity }: AmbientMaterialBackgrou
         }
       }
 
-      // Render Material Intelligence Particles with dynamic rotation & parallax
+      // Render Material Intelligence Particles with dynamic rotation, mouse push & parallax
       particles.forEach((p) => {
         p.x += p.vx;
         p.y += p.vy - scrollY * 0.00004;
         p.angle += p.rotationSpeed;
+
+        // Subtle mouse repulsion effect
+        if (mouseX >= 0 && mouseY >= 0) {
+          const mdx = p.x - mouseX;
+          const mdy = p.y - mouseY;
+          const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+          if (mdist < 130 && mdist > 0) {
+            const force = (130 - mdist) / 130;
+            p.x += (mdx / mdist) * force * 0.6;
+            p.y += (mdy / mdist) * force * 0.6;
+          }
+        }
 
         if (p.x < -10) p.x = width + 10;
         if (p.x > width + 10) p.x = -10;
