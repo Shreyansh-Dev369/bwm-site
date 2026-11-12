@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Body
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.core.database import get_db
+from app.services.realtime import ws_manager
+from app.models.b2c_dispatch import BookingDispatchMeta
 from app.models.lead import Lead, LeadRecipient
 from app.models.wallet import VendorWallet, WalletTransaction
 from app.engines.lead_distribution_engine import LeadDistributionEngine
@@ -95,13 +97,12 @@ async def handle_lead_action(body: Dict[str, Any] = Body(...), db: AsyncSession 
         wallet = res.scalar_one_or_none()
 
         if not wallet:
-            # Create default working capital wallet for demo vendor if not exists
             wallet = VendorWallet(
                 vendor_id=vendor_id,
-                available_balance=Decimal("418000.00"),
-                blocked_balance=Decimal("82000.00"),
-                pending_commission=Decimal("12400.00"),
-                total_earned=Decimal("1480000.00")
+                available_balance=Decimal("0.00"),
+                blocked_balance=Decimal("0.00"),
+                pending_commission=Decimal("0.00"),
+                total_earned=Decimal("0.00")
             )
             db.add(wallet)
             await db.commit()
@@ -134,5 +135,13 @@ async def handle_lead_action(body: Dict[str, Any] = Body(...), db: AsyncSession 
                 "holds": []
             }
         }
+
+    if action == "REJECT_LEAD":
+        lead_id = body.get("leadId") or body.get("lead_id")
+        vendor_id = body.get("vendorId") or body.get("vendor_id")
+        reason = body.get("reason", "Vendor declined")
+        res = await LeadDistributionEngine.reject_lead_atomic(db=db, lead_id=lead_id, vendor_id=vendor_id, reason=reason)
+        await db.commit()
+        return res
 
     raise HTTPException(status_code=400, detail="Invalid vendor lead action")

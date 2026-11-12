@@ -4,14 +4,10 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Network,
-  Truck,
   Building2,
-  CheckCircle,
   MapPin,
-  Shield,
   Zap,
   ArrowRight,
-  Filter,
   CheckCheck
 } from "lucide-react";
 
@@ -19,7 +15,7 @@ interface VendorNode {
   id: string;
   name: string;
   location: string;
-  type: "B2B Recycler" | "Smelter" | "Disposal Hub" | "Fleet Logistics";
+  type: "Doorstep Fleet" | "Local Eco Hub" | "Recovery Center" | "EV Collection";
   cpcbCertified: boolean;
   capacity: string;
   latency: string;
@@ -30,44 +26,44 @@ interface VendorNode {
 const VENDOR_NODES: VendorNode[] = [
   {
     id: "v1",
-    name: "Apex Metal Refinement Hub",
-    location: "Taloja MIDC, Navi Mumbai",
-    type: "Smelter",
+    name: "Metro Eco Doorstep Fleet",
+    location: "Sakinaka & Powai, Mumbai",
+    type: "Doorstep Fleet",
     cpcbCertified: true,
-    capacity: "450 Tons / Mo",
-    latency: "18 mins",
+    capacity: "EV 3W & Mini-Truck",
+    latency: "14 mins",
     matchScore: 99.2,
     isSelected: true
   },
   {
     id: "v2",
-    name: "GreenTech IT Recycling Facility",
-    location: "Bhiwandi Logistics Hub, Thane",
-    type: "B2B Recycler",
+    name: "GreenWheels Collection Cart",
+    location: "Andheri East, Mumbai",
+    type: "EV Collection",
     cpcbCertified: true,
-    capacity: "220 Tons / Mo",
-    latency: "32 mins",
-    matchScore: 94.6
+    capacity: "2W & Cargo Cart",
+    latency: "18 mins",
+    matchScore: 96.4
   },
   {
     id: "v3",
-    name: "EcoDisposal CPCB Hazardous Hub",
-    location: "Tarapur MIDC, Palghar",
-    type: "Disposal Hub",
+    name: "Sahyadri Pickup Van Hub",
+    location: "Ghatkopar & Thane, MH",
+    type: "Local Eco Hub",
     cpcbCertified: true,
-    capacity: "180 Tons / Mo",
-    latency: "45 mins",
-    matchScore: 91.0
+    capacity: "Pickup Truck • 850 kg",
+    latency: "24 mins",
+    matchScore: 93.8
   },
   {
     id: "v4",
-    name: "BWM Express Doorstep Fleet-04",
-    location: "Andheri West, Mumbai",
-    type: "Fleet Logistics",
+    name: "R-Cube Authorized Recovery",
+    location: "Thane Processing Facility",
+    type: "Recovery Center",
     cpcbCertified: true,
-    capacity: "15 Tons / Day",
-    latency: "12 mins",
-    matchScore: 98.8
+    capacity: "Certified Sorting Hub",
+    latency: "Same-day",
+    matchScore: 98.5
   }
 ];
 
@@ -80,49 +76,50 @@ export function MatchingNetworkVisualizer() {
     <section
       id="matching-network"
       style={{
-        padding: "clamp(48px, 7vw, 88px) 0",
-        background: "#faf8f5",
+        padding: "clamp(48px, 7vw, 80px) 0",
+        background: "transparent",
         position: "relative",
         zIndex: 5
       }}
     >
       <div className="container">
         {/* Section Header */}
-        <div style={{ textAlign: "center", maxWidth: 760, margin: "0 auto 40px" }}>
+        <div style={{ textAlign: "center", maxWidth: 740, margin: "0 auto 36px" }}>
           <div
             style={{
               display: "inline-flex",
               alignItems: "center",
               gap: 8,
-              padding: "6px 16px",
-              borderRadius: 20,
-              background: "#152922",
-              color: "#38bdf8",
+              padding: "6px 14px",
+              borderRadius: 999,
+              background: "#eef4f1",
+              border: "1px solid #d5e2da",
+              color: "#15803d",
               fontSize: 11,
-              fontWeight: 900,
+              fontWeight: 800,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
-              marginBottom: 12,
-              boxShadow: "0 4px 12px rgba(21, 41, 34, 0.12)"
+              marginBottom: 12
             }}
           >
-            <Network size={14} color="#38bdf8" /> BWM MARKETPLACE MATCHING INFRASTRUCTURE
+            <Network size={14} color="#15803d" /> BWM MARKETPLACE MATCHING INFRASTRUCTURE
           </div>
 
           <h2
             style={{
-              fontSize: "clamp(28px, 4vw, 44px)",
-              fontWeight: 900,
+              fontFamily: "var(--font-display), Georgia, serif",
+              fontSize: "clamp(28px, 4vw, 42px)",
+              fontWeight: 600,
               color: "#12231c",
-              letterSpacing: "-0.03em",
+              letterSpacing: "-0.025em",
               lineHeight: 1.12,
-              margin: "0 0 14px"
+              margin: "0 0 12px"
             }}
           >
             Intelligent Vendor &amp; Smelter Routing
           </h2>
 
-          <p style={{ color: "#4f675e", fontSize: 16, fontWeight: 600, lineHeight: 1.6, margin: 0 }}>
+          <p style={{ color: "#4f675e", fontSize: 15, fontWeight: 500, lineHeight: 1.6, margin: 0 }}>
             Materials do not wander randomly. BWM&apos;s matching engine routes verified scrap lots directly to authorized processors, smelters, and fleet operators based on location, capacity, and CPCB license validity.
           </p>
         </div>
@@ -131,25 +128,24 @@ export function MatchingNetworkVisualizer() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
             gap: 24,
             alignItems: "stretch"
           }}
         >
-          {/* Left Panel: Animated Node Diagram */}
+          {/* Left Panel: Network Flow */}
           <div
-            className="neo-card"
             style={{
-              background: "#081410",
+              background: "#10231c",
               color: "#ffffff",
-              border: "2.5px solid #152922",
-              boxShadow: "8px 8px 0 #152922",
-              borderRadius: 24,
-              padding: 24,
+              border: "1px solid #234237",
+              boxShadow: "0 16px 36px rgba(16, 35, 28, 0.14)",
+              borderRadius: 22,
+              padding: "clamp(18px, 3vw, 24px)",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
-              minHeight: 380,
+              minHeight: 360,
               position: "relative",
               overflow: "hidden"
             }}
@@ -245,15 +241,14 @@ export function MatchingNetworkVisualizer() {
             </div>
           </div>
 
-          {/* Right Panel: Selected Vendor Detail Card */}
+          {/* Right Panel: Selected Vendor Detail */}
           <div
-            className="neo-card"
             style={{
               background: "#ffffff",
-              border: "2.5px solid #152922",
-              boxShadow: "8px 8px 0 #152922",
-              borderRadius: 24,
-              padding: 24,
+              border: "1px solid #e6dfd3",
+              boxShadow: "0 8px 24px rgba(21, 41, 34, 0.05)",
+              borderRadius: 22,
+              padding: "clamp(18px, 3vw, 24px)",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between"
@@ -309,16 +304,18 @@ export function MatchingNetworkVisualizer() {
               </div>
             </div>
 
-            {/* Action CTA inside Card */}
+            {/* Action CTA */}
             <div
               style={{
                 background: "#faf8f5",
-                border: "1.5px solid #152922",
+                borderTop: "1px solid #efe9de",
                 borderRadius: 14,
                 padding: "12px 14px",
                 display: "flex",
+                flexWrap: "wrap",
                 justifyContent: "space-between",
-                alignItems: "center"
+                alignItems: "center",
+                gap: 10
               }}
             >
               <div>

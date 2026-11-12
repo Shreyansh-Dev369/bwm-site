@@ -6,13 +6,30 @@ from fastapi import APIRouter, Depends, HTTPException, Body
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from pydantic import BaseModel
+from app.core.config import settings
 from app.core.database import get_db
 from app.models.b2b import (
     CorporateLot, CorporateLotBid, RFQ, RFQBid,
     EnterpriseContract, FleetVehicle, WarehouseInventory
 )
 
-router = APIRouter(prefix="/b2b", tags=["B2B Enterprise Operations"])
+
+def require_b2b_enabled():
+    if not settings.B2B_EXPERIENCE_ENABLED:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "B2B_PAUSED",
+                "message": "R CUBE B2B development & workflows are currently paused while BWM focuses exclusively on B2C pickups.",
+            },
+        )
+
+
+router = APIRouter(
+    prefix="/b2b",
+    tags=["B2B Enterprise Operations (Paused)"],
+    dependencies=[Depends(require_b2b_enabled)],
+)
 
 
 # Request Schemas

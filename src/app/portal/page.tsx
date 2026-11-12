@@ -1,7 +1,13 @@
-import { redirect } from "next/navigation";
+import { PortalExperience } from "@/components/portal-experience";
 
 export const dynamic = "force-dynamic";
 
-export default function PortalPage() {
-  redirect("/");
+export default async function PortalPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>;
+}) {
+  const params = await searchParams;
+  const initialRole = params?.role === "vendor" ? "vendor" : "user";
+  return <PortalExperience initialRole={initialRole} />;
 }

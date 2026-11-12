@@ -28,6 +28,7 @@ async def get_user_notifications(
             "id": n.id,
             "title": n.title,
             "message": n.message,
+            "body": n.message,
             "channel": n.channel,
             "event_type": n.event_type,
             "is_read": n.is_read,
@@ -35,3 +36,12 @@ async def get_user_notifications(
         })
 
     return {"success": True, "count": len(result), "notifications": result}
+
+
+@router.get("/{recipient_id}")
+async def get_user_notifications_by_path(
+    recipient_id: str,
+    unread_only: bool = False,
+    db: AsyncSession = Depends(get_db),
+):
+    return await get_user_notifications(user_id=recipient_id, unread_only=unread_only, db=db)

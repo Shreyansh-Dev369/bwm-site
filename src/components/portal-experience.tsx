@@ -30,12 +30,12 @@ type MainRole = "user" | "vendor";
 type VendorType = "b2b" | "b2c";
 type Flow = "login" | "join";
 
-export function PortalExperience() {
+export function PortalExperience({ initialRole = "user" }: { initialRole?: MainRole }) {
   const router = useRouter();
 
-  // Primary state matching original portal journey
-  const [mainRole, setMainRole] = useState<MainRole>("user");
-  const [vendorType, setVendorType] = useState<VendorType>("b2b");
+  // Primary state matching original portal journey (User & B2C Vendor active)
+  const [mainRole, setMainRole] = useState<MainRole>(initialRole);
+  const [vendorType, setVendorType] = useState<VendorType>("b2c");
   const [flow, setFlow] = useState<Flow>("login");
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
@@ -144,17 +144,12 @@ export function PortalExperience() {
   const [b2cPayoutCycle, setB2cPayoutCycle] = useState("Daily instant payout");
   const [b2cAgreed, setB2cAgreed] = useState(true);
 
-  // Quick 1-click demo select
+  // Quick 1-click demo select (B2C & Customer only during active B2C phase)
   const handleSelectDemoAccount = (targetRole: "user" | "b2b" | "b2c") => {
     if (targetRole === "user") {
       setMainRole("user");
       setFlow("login");
       router.push("/dashboard/user");
-    } else if (targetRole === "b2b") {
-      setMainRole("vendor");
-      setVendorType("b2b");
-      setFlow("login");
-      router.push("/dashboard/vendor/b2b");
     } else {
       setMainRole("vendor");
       setVendorType("b2c");
@@ -167,7 +162,6 @@ export function PortalExperience() {
   const handleLoginSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (mainRole === "user") router.push("/dashboard/user");
-    else if (vendorType === "b2b") router.push("/dashboard/vendor/b2b");
     else router.push("/dashboard/vendor/b2c");
   };
 
@@ -175,7 +169,6 @@ export function PortalExperience() {
   const handleJoinSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (mainRole === "user") router.push("/dashboard/user");
-    else if (vendorType === "b2b") router.push("/dashboard/vendor/b2b");
     else router.push("/dashboard/vendor/b2c");
   };
 
@@ -211,41 +204,24 @@ export function PortalExperience() {
           <div className="credential-title">
             <LockKeyhole size={18} color="#15803d" />
             <span>
-              <b>Try the complete experience</b>
-              <small>These accounts are for this frontend demo only.</small>
+              <b>Try the complete B2C marketplace experience</b>
+              <small>Demo credentials for frontend preview (Customer &amp; B2C Partner).</small>
             </span>
           </div>
 
-          <div className="credential-grid">
+          <div className="credential-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))" }}>
             {/* User */}
             <button
               type="button"
               className="credential-card"
               onClick={() => handleSelectDemoAccount("user")}
             >
-              <span className="credential-pill">USER</span>
+              <span className="credential-pill">USER / CUSTOMER</span>
               <strong>Aarav Mehta</strong>
               <code>ID: USR_AARAV_1001</code>
               <code>Password: BwmUser@2026</code>
               <span className="credential-open">
-                Use this demo <ChevronRight size={14} />
-              </span>
-            </button>
-
-            {/* B2B Vendor */}
-            <button
-              type="button"
-              className="credential-card"
-              onClick={() => handleSelectDemoAccount("b2b")}
-            >
-              <span className="credential-pill" style={{ background: "linear-gradient(135deg, #bfdbfe, #93c5fd)", color: "#1e3a8a" }}>
-                B2B VENDOR
-              </span>
-              <strong>Apex E-Waste Recyclers</strong>
-              <code>ID: VEND_APEX_2001</code>
-              <code>Password: BwmB2B@2026</code>
-              <span className="credential-open">
-                Use this demo <ChevronRight size={14} />
+                Enter Customer App <ChevronRight size={14} />
               </span>
             </button>
 
@@ -256,19 +232,19 @@ export function PortalExperience() {
               onClick={() => handleSelectDemoAccount("b2c")}
             >
               <span className="credential-pill" style={{ background: "linear-gradient(135deg, #fde68a, #fcd34d)", color: "#78350f" }}>
-                B2C VENDOR
+                B2C DOORSTEP VENDOR
               </span>
               <strong>Metro Scrap Pickups</strong>
               <code>ID: VEND_METRO_2003</code>
               <code>Password: BwmB2C@2026</code>
               <span className="credential-open">
-                Use this demo <ChevronRight size={14} />
+                Enter B2C Partner Ops <ChevronRight size={14} />
               </span>
             </button>
           </div>
         </section>
 
-        {/* 4. BIG 2-CARD ROLE CHOICE: "I'm a user" vs "I'm a vendor" */}
+        {/* 4. BIG 2-CARD ROLE CHOICE: "I'm a user" vs "I'm a B2C vendor" */}
         <div className="role-choices" style={{ marginBottom: 32 }}>
           <button
             type="button"
@@ -284,15 +260,15 @@ export function PortalExperience() {
             <span className="choice-arrow">
               <ArrowRight size={20} />
             </span>
-            <h2>I’m a user</h2>
-            <p>Book a pickup, see live status, payments, receipts and impact.</p>
+            <h2>I’m a customer</h2>
+            <p>Photograph or list items, book doorstep pickup, track arrival &amp; receive payout.</p>
 
             {/* Visual object tags for instant recognition */}
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 14 }}>
               <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#166534" }}>💻 Laptops</span>
               <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#166534" }}>📱 Mobiles</span>
               <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#166534" }}>🚚 Doorstep Pickup</span>
-              <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#166534" }}>💳 Instant Cash</span>
+              <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#166534" }}>⚖️ Scale Verified</span>
             </div>
           </button>
 
@@ -301,24 +277,25 @@ export function PortalExperience() {
             className={`role-choice vendor ${mainRole === "vendor" ? "active" : ""}`}
             onClick={() => {
               setMainRole("vendor");
+              setVendorType("b2c");
               setStep(1);
             }}
           >
             <span className="role-icon">
-              <Building2 size={26} />
+              <Truck size={26} />
             </span>
             <span className="choice-arrow">
               <ArrowRight size={20} />
             </span>
-            <h2>I’m a vendor</h2>
-            <p>Apply as a B2B or B2C collection and recovery partner.</p>
+            <h2>I’m a B2C vendor</h2>
+            <p>Join R-Cube (R3) as a local doorstep collector and manage pickup routes.</p>
 
             {/* Visual object tags for instant recognition */}
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 14 }}>
-              <span style={{ fontSize: 11, background: "#fffbe8", border: "1px solid #fef3c7", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#92400e" }}>🏢 Corporate ITAD</span>
               <span style={{ fontSize: 11, background: "#fffbe8", border: "1px solid #fef3c7", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#92400e" }}>🚚 Collection Fleet</span>
-              <span style={{ fontSize: 11, background: "#fffbe8", border: "1px solid #fef3c7", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#92400e" }}>🏭 Refinery Smelter</span>
-              <span style={{ fontSize: 11, background: "#fffbe8", border: "1px solid #fef3c7", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#92400e" }}>📜 Form-6 License</span>
+              <span style={{ fontSize: 11, background: "#fffbe8", border: "1px solid #fef3c7", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#92400e" }}>📍 Nearby Leads</span>
+              <span style={{ fontSize: 11, background: "#fffbe8", border: "1px solid #fef3c7", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#92400e" }}>⚖️ Doorstep QC</span>
+              <span style={{ fontSize: 11, background: "#fffbe8", border: "1px solid #fef3c7", padding: "3px 8px", borderRadius: 6, fontWeight: 800, color: "#92400e" }}>💳 Instant Payouts</span>
             </div>
           </button>
         </div>
@@ -799,31 +776,11 @@ export function PortalExperience() {
         {mainRole === "vendor" && (
           <section className="access-panel form-panel">
             {/* Top Toggle Pills: [B2B enterprise partner] [B2C collection partner] */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-              <div className="type-tabs" style={{ display: "flex", gap: 10 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 10 }}>
+              <div className="type-tabs" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 <button
                   type="button"
-                  className={`type-tab ${vendorType === "b2b" ? "active" : ""}`}
-                  onClick={() => {
-                    setVendorType("b2b");
-                    setStep(1);
-                  }}
-                  style={{
-                    padding: "8px 16px",
-                    borderRadius: 10,
-                    fontWeight: 800,
-                    fontSize: 13,
-                    border: "1.5px solid #152922",
-                    cursor: "pointer",
-                    background: vendorType === "b2b" ? "#152922" : "#ffffff",
-                    color: vendorType === "b2b" ? "#ffffff" : "#23463d"
-                  }}
-                >
-                  B2B enterprise partner
-                </button>
-                <button
-                  type="button"
-                  className={`type-tab ${vendorType === "b2c" ? "active" : ""}`}
+                  className="type-tab active"
                   onClick={() => {
                     setVendorType("b2c");
                     setStep(1);
@@ -835,11 +792,11 @@ export function PortalExperience() {
                     fontSize: 13,
                     border: "1.5px solid #152922",
                     cursor: "pointer",
-                    background: vendorType === "b2c" ? "#152922" : "#ffffff",
-                    color: vendorType === "b2c" ? "#ffffff" : "#23463d"
+                    background: "#152922",
+                    color: "#ffffff"
                   }}
                 >
-                  B2C collection partner
+                  B2C Collection Partner
                 </button>
               </div>
 
@@ -892,7 +849,7 @@ export function PortalExperience() {
             {/* B1: VENDOR LOGIN */}
             {flow === "login" ? (
               <form className="login-layout" onSubmit={handleLoginSubmit}>
-                <div className="form-introduction" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <div className="form-introduction" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
                   <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
                     <div className="form-icon">
                       {vendorType === "b2b" ? <Building2 size={24} /> : <Truck size={24} />}

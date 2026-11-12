@@ -1,38 +1,51 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
   Award,
+  BarChart3,
   Building2,
   Calculator,
+  Camera,
   ChevronDown,
   Clock,
   Cpu,
+  Factory,
   FileCheck,
-  HardDrive,
+  Globe,
+  Leaf,
+  LockKeyhole,
   Mail,
   MapPin,
   Menu,
   Phone,
+  Plus,
   Recycle,
-  Server,
+  Scale,
   ShieldCheck,
   Sparkles,
+  Trash2,
   TrendingUp,
   Truck,
   User,
+  Wallet,
   X,
   Zap
 } from "lucide-react";
 import Link from "next/link";
-import { AnimatedCounter, GlowCard, ScrollReveal, SVGRecycleWheel, TechParticleOverlay, GSAPHeroEntrance, FloatingBadgeMotion, motion, AnimatePresence } from "./bwm-motion";
+import { useRouter } from "next/navigation";
+import { AnimatedCounter, GSAPHeroEntrance } from "./bwm-motion";
 import { EnterBWMModal, ModalView } from "./enter-bwm-modal";
-import { BWMCinematicScrollSection } from "./bwm-cinematic-scroll-section";
 import { AmbientMaterialBackground } from "./ambient-material-background";
 import { AIMaterialIntelligence } from "./ai-material-intelligence";
 import { MatchingNetworkVisualizer } from "./matching-network-visualizer";
-import { MaterialTransformationStory } from "./material-transformation-story";
+import {
+  HeroCircularityIllustration,
+  R3StoryIllustration,
+  DoorstepInspectionIllustration,
+  MaterialCategorySpotIllustration,
+} from "./bwm-illustrations";
 import { bwmApiClient } from "@/lib/api-client";
 
 export function Brand({ theme = "light" }: { theme?: "light" | "dark" }) {
@@ -42,29 +55,28 @@ export function Brand({ theme = "light" }: { theme?: "light" | "dark" }) {
       <span
         className="brand-mark"
         style={{
-          width: 38,
-          height: 38,
+          width: 36,
+          height: 36,
           borderRadius: 10,
           background: isDark
             ? "linear-gradient(135deg, #15803d 0%, #4ade80 100%)"
-            : "linear-gradient(135deg, #122b24 0%, #1e4d40 100%)",
+            : "linear-gradient(135deg, #152922 0%, #234c42 100%)",
           color: isDark ? "#0f2018" : "#4ade80",
           display: "grid",
           placeItems: "center",
           fontWeight: 900,
-          fontSize: 13,
-          border: isDark ? "1.5px solid #4ade80" : "1.5px solid #152922",
-          boxShadow: isDark ? "none" : "2px 2px 0 #152922"
+          fontSize: 12,
+          border: isDark ? "1px solid #4ade80" : "none"
         }}
       >
         BWM
       </span>
       <span style={{ display: "flex", flexDirection: "column" }}>
-        <strong style={{ fontSize: 18, fontWeight: 900, letterSpacing: "-0.04em", color: isDark ? "#ffffff" : "#14261f" }}>
-          BWM <span style={{ color: isDark ? "#4ade80" : "#15803d" }}>GROUP</span>
+        <strong style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-0.03em", color: isDark ? "#ffffff" : "#14261f" }}>
+          BWM <span style={{ color: isDark ? "#4ade80" : "#15803d" }}>· R-Cube</span>
         </strong>
-        <small style={{ fontSize: 10, color: isDark ? "#a7c7ba" : "#61776c", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase" }}>
-          Bhangarwala Waste Management
+        <small style={{ fontSize: 10, color: isDark ? "#a7c7ba" : "#54665f", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase" }}>
+          R3 · Reduce · Reuse · Recycle
         </small>
       </span>
     </span>
@@ -72,15 +84,21 @@ export function Brand({ theme = "light" }: { theme?: "light" | "dark" }) {
 }
 
 export function HomeExperience() {
+  const router = useRouter();
+  const scrollBarRef = useRef<HTMLDivElement>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [initialView, setInitialView] = useState<ModalView>("select_role");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [heroStage, setHeroStage] = useState<"snap" | "weigh" | "settle">("snap");
+  const [r3Focus, setR3Focus] = useState<"reduce" | "reuse" | "recycle">("reduce");
 
-  // Interactive Scrap Calculator State
+  // Interactive Scrap Calculator & Multi-Item Basket State
   const [calcCategory, setCalcCategory] = useState("laptops");
-  const [calcQty, setCalcQty] = useState(5);
+  const [calcQty, setCalcQty] = useState(2);
   const [rateFilterGroup, setRateFilterGroup] = useState("all");
+  const [showAllRates, setShowAllRates] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [homeBasket, setHomeBasket] = useState<Array<{ key: string; qty: number }>>([]);
 
   const initialScrapRates: Record<
     string,
@@ -101,45 +119,45 @@ export function HomeExperience() {
       name: "Laptops & IT Computers",
       rate: 350,
       unit: "unit",
-      icon: "💻",
+      icon: "IT",
       trend: "+4.5%",
       cpcbCode: "E-WASTE-CAT-I",
       group: "ewaste",
       groupLabel: "E-WASTE",
-      examples: "💻 Dell, HP, Lenovo, Apple MacBooks, Workstations"
+      examples: "Dell, HP, Lenovo, Apple MacBooks, Workstations"
     },
     smartphones: {
       name: "Smartphones & Tablets",
       rate: 120,
       unit: "unit",
-      icon: "📱",
+      icon: "MOB",
       trend: "+3.1%",
       cpcbCode: "E-WASTE-MOB",
       group: "ewaste",
       groupLabel: "E-WASTE",
-      examples: "📱 iPhones, Android Phones, iPads, Tablets"
+      examples: "iPhones, Android Phones, iPads, Tablets"
     },
     motherboards: {
       name: "Motherboards & Server PCBs",
       rate: 480,
       unit: "kg",
-      icon: "📟",
+      icon: "PCB",
       trend: "+8.0%",
       cpcbCode: "E-WASTE-PCB",
       group: "ewaste",
       groupLabel: "E-WASTE",
-      examples: "📟 Green/Gold Boards, RAM, GPU Graphics Cards"
+      examples: "Green/Gold Boards, RAM, GPU Graphics Cards"
     },
     desktops: {
       name: "Desktop PCs & Monitors",
       rate: 450,
       unit: "unit",
-      icon: "🖥️",
+      icon: "PC",
       trend: "+3.8%",
       cpcbCode: "E-WASTE-MON",
       group: "ewaste",
       groupLabel: "E-WASTE",
-      examples: "🖥️ CPU Towers, All-in-One PCs, LCD/LED Monitors"
+      examples: "CPU Towers, All-in-One PCs, LCD/LED Monitors"
     },
 
     // Non-Ferrous & Ferrous Metals
@@ -147,34 +165,34 @@ export function HomeExperience() {
       name: "Copper Wire & Heavy Cable",
       rate: 420,
       unit: "kg",
-      icon: "🔌",
+      icon: "CU",
       trend: "+6.2%",
       cpcbCode: "NON-FERROUS-CU",
       group: "metals",
       groupLabel: "METALS",
-      examples: "🔌 Winding Wire, Bare Copper, Armored Cable"
+      examples: "Winding Wire, Bare Copper, Armored Cable"
     },
     aluminium: {
       name: "Aluminium Scrap & Frames",
       rate: 165,
       unit: "kg",
-      icon: "🧱",
+      icon: "AL",
       trend: "+2.1%",
       cpcbCode: "NON-FERROUS-AL",
       group: "metals",
       groupLabel: "METALS",
-      examples: "🧱 Door Frames, Sheet Metal, Utensils, Alloy"
+      examples: "Door Frames, Sheet Metal, Utensils, Alloy"
     },
     brass: {
       name: "Yellow Brass & Valve Fittings",
       rate: 310,
       unit: "kg",
-      icon: "🎺",
+      icon: "BR",
       trend: "+4.0%",
       cpcbCode: "NON-FERROUS-BR",
       group: "metals",
       groupLabel: "METALS",
-      examples: "🎺 Brass Fittings, Pipes, Water Meter Valves"
+      examples: "Brass Fittings, Pipes, Water Meter Valves"
     },
 
     // Batteries & Power
@@ -182,23 +200,23 @@ export function HomeExperience() {
       name: "Lead Batteries & UPS Units",
       rate: 85,
       unit: "kg",
-      icon: "🔋",
+      icon: "BAT",
       trend: "+1.8%",
       cpcbCode: "HAZ-BATTERY",
       group: "batteries",
       groupLabel: "BATTERIES",
-      examples: "🔋 Car Batteries, Inverter Batteries, UPS Batteries"
+      examples: "Car Batteries, Inverter Batteries, UPS Batteries"
     },
     lithium: {
       name: "Li-Ion Battery Modules",
       rate: 195,
       unit: "kg",
-      icon: "⚡",
+      icon: "LI",
       trend: "+5.4%",
       cpcbCode: "HAZ-LITHIUM",
       group: "batteries",
       groupLabel: "BATTERIES",
-      examples: "⚡ EV Batteries, Laptop Power Cells, Powerbanks"
+      examples: "EV Batteries, Laptop Power Cells, Powerbanks"
     },
 
     // Appliances
@@ -206,23 +224,23 @@ export function HomeExperience() {
       name: "Heavy Appliances (AC/Fridge)",
       rate: 45,
       unit: "kg",
-      icon: "🧊",
+      icon: "APP",
       trend: "+1.2%",
       cpcbCode: "LARGE-APPLIANCE",
       group: "appliances",
       groupLabel: "APPLIANCES",
-      examples: "🧊 Split AC Outdoor Units, Refrigerators, Chillers"
+      examples: "Split AC Outdoor Units, Refrigerators, Chillers"
     },
     washing: {
       name: "Washing Machines & Microwaves",
       rate: 35,
       unit: "kg",
-      icon: "🧺",
+      icon: "APP",
       trend: "+0.9%",
       cpcbCode: "LARGE-APPLIANCE",
       group: "appliances",
       groupLabel: "APPLIANCES",
-      examples: "🧺 Washing Drums, Microwave Ovens, Heavy Motors"
+      examples: "Washing Drums, Microwave Ovens, Heavy Motors"
     },
 
     // Paper & Plastics
@@ -230,34 +248,57 @@ export function HomeExperience() {
       name: "Corrugated Cardboard Cartons",
       rate: 14,
       unit: "kg",
-      icon: "📦",
+      icon: "BOX",
       trend: "+2.5%",
       cpcbCode: "PAPER-RECYCLE",
       group: "paper",
       groupLabel: "PACKAGING",
-      examples: "📦 Shipping Cartons, Kraft Paper, Office Files"
+      examples: "Shipping Cartons, Kraft Paper, Office Files"
     },
     plastics: {
       name: "Industrial HDPE & PVC Plastics",
       rate: 28,
       unit: "kg",
-      icon: "🪣",
+      icon: "HDPE",
       trend: "+1.9%",
       cpcbCode: "POLYMER-RECYCLE",
       group: "paper",
       groupLabel: "PACKAGING",
-      examples: "🪣 Plastic Pallets, Crates, HDPE Storage Drums"
+      examples: "Plastic Pallets, Crates, HDPE Storage Drums"
     }
   };
 
-  const [scrapRates, setScrapRates] = useState<Record<string, any>>(initialScrapRates);
+  type ScrapRateEntry = {
+    name: string;
+    rate: number;
+    unit: string;
+    icon: string;
+    trend: string;
+    cpcbCode: string;
+    group: "ewaste" | "metals" | "batteries" | "appliances" | "paper";
+    groupLabel: string;
+    examples: string;
+  };
+  type ApiMaterialRecord = {
+    material_code: string;
+    category_code?: string;
+    display_name?: string;
+    name: string;
+    unit?: string;
+    icon?: string;
+    aliases?: string[];
+    description?: string;
+    variants?: Array<{ base_rate: number }>;
+  };
+
+  const [scrapRates, setScrapRates] = useState<Record<string, ScrapRateEntry>>(initialScrapRates);
 
   useEffect(() => {
     bwmApiClient.getAllMaterials()
       .then(res => {
         if (res?.success && Array.isArray(res.materials) && res.materials.length > 0) {
-          const dynamicRates: Record<string, any> = {};
-          res.materials.forEach((m: any) => {
+          const dynamicRates: Record<string, ScrapRateEntry> = {};
+          (res.materials as ApiMaterialRecord[]).forEach((m) => {
             const key = m.material_code.toLowerCase().replace(/[^a-z0-9]/g, "_");
             const catCode = m.category_code || "EW";
             let group: "ewaste" | "metals" | "batteries" | "appliances" | "paper" = "ewaste";
@@ -297,8 +338,71 @@ export function HomeExperience() {
       .catch(err => console.warn("[BWM Home Experience] Error fetching dynamic materials:", err));
   }, []);
 
+  useEffect(() => {
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      const el = scrollBarRef.current;
+      if (!el) return;
+      const doc = document.documentElement;
+      const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.min(1, Math.max(0, window.scrollY / scrollable));
+      el.style.transform = `scaleX(${pct})`;
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    updateProgress();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   const selectedScrap = scrapRates[calcCategory] || scrapRates.laptops;
   const estimatedPayout = calcQty * selectedScrap.rate;
+
+  const basketTotal = homeBasket.reduce((sum, entry) => {
+    const spec = scrapRates[entry.key];
+    return sum + (spec ? spec.rate * entry.qty : 0);
+  }, 0);
+
+  const addCurrentToBasket = () => {
+    setHomeBasket((prev) => {
+      const idx = prev.findIndex((p) => p.key === calcCategory);
+      if (idx >= 0) {
+        return prev.map((p, i) => (i === idx ? { ...p, qty: p.qty + calcQty } : p));
+      }
+      return [...prev, { key: calcCategory, qty: calcQty }];
+    });
+  };
+
+  const launchPickupWithBasket = () => {
+    const itemsToSend = homeBasket.length > 0 ? homeBasket : [{ key: calcCategory, qty: calcQty }];
+    try {
+      const mapped = itemsToSend
+        .map((entry) => {
+          const spec = scrapRates[entry.key];
+          if (!spec) return null;
+          return {
+            material_code: spec.cpcbCode,
+            category_key: spec.group.toUpperCase(),
+            category_label: spec.groupLabel,
+            product_name: spec.name,
+            quantity: entry.qty,
+            unit_label: spec.unit,
+            indicative_rate_min: Math.round(spec.rate * 0.9),
+            indicative_rate_max: Math.round(spec.rate * 1.1),
+          };
+        })
+        .filter(Boolean);
+      window.sessionStorage.setItem("bwm_prefill_items", JSON.stringify(mapped));
+    } catch {
+      // non-blocking
+    }
+    router.push("/dashboard/user?tab=sell");
+  };
 
   const openEnterBWM = (view: ModalView = "select_role") => {
     setInitialView(view);
@@ -309,16 +413,18 @@ export function HomeExperience() {
     <main className="site-shell" style={{ background: "#faf8f5", minHeight: "100vh", color: "#14261f" }}>
       <AmbientMaterialBackground />
       <style>{`
-        @media (max-width: 850px) {
+        @media (max-width: 960px) {
+          .desktop-nav { gap: 12px !important; font-size: 12px !important; }
+          .nav-optional-tablet { display: none !important; }
+        }
+        @media (max-width: 767px) {
           .desktop-nav { display: none !important; }
           .mobile-nav-toggle { display: flex !important; }
         }
         .bwm-drawer-backdrop {
           position: fixed;
           inset: 0;
-          background: rgba(0, 0, 0, 0.65);
-          backdrop-filter: blur(4px);
-          -webkit-backdrop-filter: blur(4px);
+          background: rgba(18, 35, 28, 0.65);
           z-index: 998;
         }
         .bwm-mobile-drawer {
@@ -328,160 +434,119 @@ export function HomeExperience() {
           bottom: 0;
           width: min(320px, 85vw);
           background: #ffffff;
-          border-left: 2.5px solid #152922;
+          border-left: 1px solid #e6dfd3;
           z-index: 999;
           padding: max(20px, env(safe-area-inset-top, 20px)) 20px max(24px, env(safe-area-inset-bottom, 24px)) 20px;
           display: flex;
           flex-direction: column;
-          box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3);
+          box-shadow: -12px 0 36px rgba(18, 35, 28, 0.16);
           overflow-y: auto;
           -webkit-overflow-scrolling: touch;
         }
-        .bwm-hover-card {
-          transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.22s ease !important;
-        }
-        .bwm-hover-card:hover {
-          transform: translateY(-4px) !important;
-          box-shadow: 8px 8px 0 #152922 !important;
-        }
-        .bwm-live-pulse {
-          display: inline-block;
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background-color: #4ade80;
-          animation: bwmGlowPulse 1.8s ease-in-out infinite;
-          box-shadow: 0 0 6px rgba(74, 222, 128, 0.8);
-        }
-        @keyframes bwmGlowPulse {
-          0%, 100% { transform: scale(1); opacity: 1; }
-          50% { transform: scale(1.35); opacity: 0.5; }
-        }
-        .bwm-btn-glow {
-          transition: all 0.2s ease !important;
-        }
-        .bwm-btn-glow:hover {
-          transform: scale(1.02) !important;
-          filter: brightness(1.05);
-        }
       `}</style>
-      {/* 0. LIVE COMMODITY MARKET RATES TICKER BAR */}
+      {/* 0. INDICATIVE COMMODITY MARKET RATES TICKER BAR (DEMO REFERENCE) */}
       <div className="bwm-rates-ticker-bar">
-        <div className="bwm-rates-ticker-track">
+        <div className="bwm-rates-ticker-track" style={{ paddingLeft: 16 }}>
           {[1, 2].map((setIndex) => (
             <React.Fragment key={setIndex}>
-              <span className="ticker-item" style={{ color: "#4ade80", fontWeight: 900 }}>⚡ LIVE RECYCLING MARKET RATES:</span>
-              <span className="ticker-item">🔌 Heavy Copper Cable: <strong>₹420 / kg</strong> <span className="ticker-trend-up">▲ +6.2%</span></span>
-              <span className="ticker-item">🧱 Aluminium Extrusion: <strong>₹165 / kg</strong> <span className="ticker-trend-up">▲ +2.1%</span></span>
-              <span className="ticker-item">💻 Laptops &amp; IT Gear: <strong>₹350 / unit</strong> <span className="ticker-trend-up">▲ +4.5%</span></span>
-              <span className="ticker-item">🔋 Lead Acid Batteries: <strong>₹85 / kg</strong> <span className="ticker-trend-down">▼ -1.8%</span></span>
-              <span className="ticker-item">📟 Server PCBs &amp; RAM: <strong>₹480 / kg</strong> <span className="ticker-trend-up">▲ +8.0%</span></span>
-              <span className="ticker-item">📄 Paper &amp; Cartons: <strong>₹14 / kg</strong> <span className="ticker-trend-down">▼ -0.5%</span></span>
-              <span className="ticker-item">🛢️ Heavy Industrial Steel: <strong>₹38 / kg</strong> <span className="ticker-trend-down">▼ -2.4%</span></span>
-              <span className="ticker-item">🪣 Industrial HDPE Plastic: <strong>₹28 / kg</strong> <span className="ticker-trend-up">▲ +1.9%</span></span>
-              <span className="ticker-item">🎺 Yellow Brass Valves: <strong>₹310 / kg</strong> <span className="ticker-trend-down">▼ -1.2%</span></span>
+              <span className="ticker-item" style={{ color: "#4ade80", fontWeight: 800 }}>● INDICATIVE RATES (DEMO):</span>
+              <span className="ticker-item">Heavy Copper Cable <strong>₹420 / kg</strong> <span className="ticker-trend-up">+6.2%</span></span>
+              <span className="ticker-item">Aluminium Extrusion <strong>₹165 / kg</strong> <span className="ticker-trend-up">+2.1%</span></span>
+              <span className="ticker-item">Laptops &amp; IT Gear <strong>₹350 / unit</strong> <span className="ticker-trend-up">+4.5%</span></span>
+              <span className="ticker-item">Lead Acid Batteries <strong>₹85 / kg</strong> <span className="ticker-trend-down">-1.8%</span></span>
+              <span className="ticker-item">Server PCBs &amp; RAM <strong>₹480 / kg</strong> <span className="ticker-trend-up">+8.0%</span></span>
+              <span className="ticker-item">Paper &amp; Cartons <strong>₹14 / kg</strong> <span className="ticker-trend-down">-0.5%</span></span>
+              <span className="ticker-item">Heavy Industrial Steel <strong>₹38 / kg</strong> <span className="ticker-trend-down">-2.4%</span></span>
+              <span className="ticker-item">Industrial HDPE Plastic <strong>₹28 / kg</strong> <span className="ticker-trend-up">+1.9%</span></span>
+              <span className="ticker-item">Yellow Brass Valves <strong>₹310 / kg</strong> <span className="ticker-trend-down">-1.2%</span></span>
               <span className="ticker-item" style={{ paddingRight: 28 }} />
             </React.Fragment>
           ))}
         </div>
       </div>
 
-      {/* 1. TOP LIVE ANNOUNCEMENT & CONTACT STRIP (Scraped from bwmgroup.in) */}
-      <div
-        style={{
-          background: "#12261e",
-          color: "#b4d0c4",
-          fontSize: 12,
-          padding: "8px 0",
-          borderBottom: "1px solid #1f3d31"
-        }}
-      >
-        <div className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-          <div style={{ display: "flex", gap: 18, alignItems: "center" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <Phone size={13} color="#4ade80" /> +91-8655113333 / +91-7710903010
-            </span>
-            <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <Mail size={13} color="#4ade80" /> info@bwmgroup.in
-            </span>
-          </div>
-          <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-              <MapPin size={13} color="#38bdf8" /> Sakinaka, Andheri (E), Mumbai
-            </span>
-            <span className="platform-badge doorstep" style={{ padding: "2px 8px", fontSize: 10 }}>
-              CPCB Certified Recycler · Pan India
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. MAIN HEADER WITH ENTER BWM STANDOUT ACTION & MOBILE DRAWER */}
+      {/* 1. STICKY HEADER NAVIGATION */}
       <header
         style={{
-          background: "#ffffff",
-          borderBottom: "2px solid #152922",
-          paddingTop: "max(14px, env(safe-area-inset-top, 14px))",
-          paddingBottom: 14,
+          background: "rgba(250, 248, 245, 0.94)",
+          backdropFilter: "blur(10px)",
+          WebkitBackdropFilter: "blur(10px)",
+          borderBottom: "1px solid #e6dfd3",
+          paddingTop: "max(10px, env(safe-area-inset-top, 10px))",
+          paddingBottom: 10,
           position: "sticky",
           top: 0,
-          zIndex: 50,
-          boxShadow: "0 2px 0 #152922"
+          zIndex: 50
         }}
       >
-
-        <div className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 2,
+            background: "linear-gradient(90deg, #15803d 0%, #4ade80 100%)",
+            transformOrigin: "left center",
+            transform: "scaleX(0)",
+            pointerEvents: "none"
+          }}
+          ref={scrollBarRef}
+        />
+        <div className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
           <Link href="/">
             <Brand />
           </Link>
 
           {/* Desktop Navigation Menus */}
-          <nav className="desktop-nav" style={{ display: "flex", gap: 20, alignItems: "center", fontSize: 13, fontWeight: 800 }}>
-            <Link href="#rates" style={{ color: "#15803d", display: "flex", alignItems: "center", gap: 4 }}><Calculator size={13} /> Scrap Rates</Link>
-            <Link href="#services" style={{ color: "#365247" }}>What We Do</Link>
-            <Link href="#process" style={{ color: "#365247" }}>Our Process</Link>
-            <Link href="#certifications" style={{ color: "#365247" }}>Certifications</Link>
-            <Link href="#contact" style={{ color: "#365247" }}>Contact</Link>
+          <nav className="desktop-nav" style={{ display: "flex", gap: 20, alignItems: "center", fontSize: 13, fontWeight: 700, whiteSpace: "nowrap" }}>
+            <Link href="#r3-story" className="nav-optional-tablet" style={{ color: "#365247" }}>How R3 Works</Link>
+            <Link href="#services" style={{ color: "#365247" }}>Materials</Link>
+            <Link href="#rates" style={{ color: "#15803d", display: "flex", alignItems: "center", gap: 4 }}><Calculator size={13} /> Rates</Link>
+            <Link href="#process" style={{ color: "#365247" }}>Pickup Flow</Link>
+            <Link href="#faq" className="nav-optional-tablet" style={{ color: "#365247" }}>FAQ</Link>
+            <Link href="/portal" style={{ color: "#152922", padding: "7px 14px", borderRadius: 99, border: "1px solid #d5e2da", background: "#eef4f1" }}>Portal</Link>
 
-            {/* THE PROMINENT ENTER BWM BUTTON */}
-            <button
-              type="button"
-              onClick={() => openEnterBWM("select_role")}
+            <Link
+              href="/dashboard/user"
               className="neo-btn neo-btn-primary"
               style={{
-                padding: "10px 22px",
-                fontSize: 14,
-                fontWeight: 900,
+                padding: "9px 16px",
+                fontSize: 13,
+                fontWeight: 800,
                 background: "#152922",
                 color: "#4ade80",
-                boxShadow: "0 4px 0 #0b1713"
+                whiteSpace: "nowrap"
               }}
             >
-              <Zap size={16} color="#4ade80" /> Enter BWM <ArrowRight size={16} />
-            </button>
+              <Zap size={15} color="#4ade80" /> Sell / Recycle <ArrowRight size={15} />
+            </Link>
           </nav>
 
           {/* Mobile Menu Action Triggers */}
           <div className="mobile-nav-toggle" style={{ display: "none", alignItems: "center", gap: 8 }}>
-            <button
-              type="button"
-              onClick={() => openEnterBWM("select_role")}
+            <Link
+              href="/dashboard/user"
               className="neo-btn neo-btn-primary"
-              style={{ padding: "8px 14px", fontSize: 12, fontWeight: 900 }}
+              style={{ padding: "8px 14px", fontSize: 12, fontWeight: 800, background: "#152922", color: "#4ade80" }}
             >
-              <Zap size={14} color="#4ade80" /> Enter
-            </button>
+              <Zap size={14} color="#4ade80" /> Sell
+            </Link>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               style={{
                 padding: 8,
-                background: "#f0fdf4",
-                border: "1.5px solid #152922",
-                borderRadius: 10,
-                color: "#152922",
-                boxShadow: "2px 2px 0 #152922"
+                minWidth: 44,
+                minHeight: 44,
+                display: "grid",
+                placeItems: "center",
+                background: "#ffffff",
+                border: "1px solid #e6dfd3",
+                borderRadius: 12,
+                color: "#152922"
               }}
               aria-label="Toggle Navigation Menu"
             >
@@ -498,356 +563,264 @@ export function HomeExperience() {
           <div className="bwm-mobile-drawer">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
               <Brand />
-              <button onClick={() => setMobileMenuOpen(false)} style={{ background: "none", border: "none", padding: 6 }}>
+              <button onClick={() => setMobileMenuOpen(false)} style={{ background: "none", border: "none", padding: 6, minWidth: 44, minHeight: 44 }} aria-label="Close Menu">
                 <X size={20} />
               </button>
             </div>
 
             <nav style={{ display: "flex", flexDirection: "column", gap: 16, fontSize: 15, fontWeight: 800 }}>
+              <Link href="#r3-story" onClick={() => setMobileMenuOpen(false)} style={{ color: "#365247" }}>How R-Cube (R3) Works</Link>
+              <Link href="#services" onClick={() => setMobileMenuOpen(false)} style={{ color: "#365247" }}>Accepted Materials</Link>
               <Link href="#rates" onClick={() => setMobileMenuOpen(false)} style={{ color: "#15803d", display: "flex", alignItems: "center", gap: 8 }}>
-                <Calculator size={16} /> Scrap Rates
+                <Calculator size={16} /> Scrap Rates &amp; Calculator
               </Link>
-              <Link href="#services" onClick={() => setMobileMenuOpen(false)} style={{ color: "#365247" }}>What We Do</Link>
-              <Link href="#process" onClick={() => setMobileMenuOpen(false)} style={{ color: "#365247" }}>Our Process</Link>
+              <Link href="#process" onClick={() => setMobileMenuOpen(false)} style={{ color: "#365247" }}>Doorstep Pickup Flow</Link>
               <Link href="#certifications" onClick={() => setMobileMenuOpen(false)} style={{ color: "#365247" }}>Certifications</Link>
-              <Link href="#contact" onClick={() => setMobileMenuOpen(false)} style={{ color: "#365247" }}>Contact</Link>
+              <Link href="#faq" onClick={() => setMobileMenuOpen(false)} style={{ color: "#365247" }}>FAQ</Link>
             </nav>
 
             <div style={{ marginTop: "auto", paddingTop: 20, display: "flex", flexDirection: "column", gap: 10 }}>
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); openEnterBWM("select_role"); }}
+              <Link
+                href="/dashboard/user"
+                onClick={() => setMobileMenuOpen(false)}
                 className="neo-btn neo-btn-primary"
-                style={{ width: "100%", justifyContent: "center" }}
+                style={{ width: "100%", justifyContent: "center", background: "#152922", color: "#4ade80" }}
               >
-                <Zap size={16} color="#4ade80" /> Enter BWM
-              </button>
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); openEnterBWM("user_auth"); }}
+                <Zap size={16} color="#4ade80" /> Sell / Recycle Now
+              </Link>
+              <Link
+                href="/portal?role=user"
+                onClick={() => setMobileMenuOpen(false)}
                 className="neo-btn neo-btn-mint"
                 style={{ width: "100%", justifyContent: "center" }}
               >
-                <User size={16} /> User Portal
-              </button>
-              <button
-                type="button"
-                onClick={() => { setMobileMenuOpen(false); openEnterBWM("select_vendor"); }}
-                className="neo-btn neo-btn-cyan"
+                <User size={16} /> Customer Portal
+              </Link>
+              <Link
+                href="/portal?role=vendor"
+                onClick={() => setMobileMenuOpen(false)}
+                className="neo-btn neo-btn-amber"
                 style={{ width: "100%", justifyContent: "center" }}
               >
-                <Truck size={16} /> Vendor Portal
-              </button>
+                <Truck size={16} /> Become a B2C Vendor
+              </Link>
             </div>
           </div>
         </>
       )}
 
-      {/* 3. HERO SECTION (Directly with Scraped Tagline & Value Props) */}
+      {/* 2. STREAMLINED HERO SECTION (1 PRIMARY + 1 SECONDARY CTA + ORIGINAL ILLUSTRATION) */}
       <GSAPHeroEntrance>
-        <section style={{ padding: "clamp(32px, 6vw, 64px) 0", position: "relative" }}>
+        <section style={{ padding: "clamp(28px, 5vw, 56px) 0", position: "relative", zIndex: 1 }}>
           <div className="container">
             <div className="hero-grid">
               <div>
                 <div className="eyebrow gsap-hero-badge" style={{ marginBottom: 14 }}>
-                  <span className="eyebrow-dot" /> AUTHORIZED E-WASTE RECYCLER · CPCB &amp; MPCB GOVT. OF INDIA
+                  <span className="eyebrow-dot" /> BWM BY R-CUBE (R3) · REDUCE · REUSE · RECYCLE
                 </div>
 
-                {/* Scraped BWM Headline */}
                 <h1
                   className="gsap-hero-title"
                   style={{
-                    fontSize: "clamp(38px, 4.8vw, 62px)",
-                    fontWeight: 900,
-                    letterSpacing: "-0.04em",
-                    lineHeight: 1.08,
-                    margin: "0 0 16px",
+                    fontFamily: "var(--font-display), Georgia, serif",
+                    fontSize: "clamp(38px, 5.4vw, 66px)",
+                    fontWeight: 600,
+                    letterSpacing: "-0.03em",
+                    lineHeight: 1.05,
+                    margin: "0 0 18px",
                     color: "#12231c"
                   }}
                 >
-                  SUSTAINABILITY through <br />
-                  <em style={{ color: "#15803d", fontStyle: "italic" }}>CIRCULARITY</em>
+                  Give your old materials a{" "}
+                  <em style={{ color: "#15803d", fontStyle: "italic" }}>new purpose.</em>
                 </h1>
 
-                <div className="gsap-hero-sub" style={{ fontSize: 20, fontWeight: 800, color: "#284439", marginBottom: 16 }}>
-                  Turning Today&apos;s Trash into Tomorrow&apos;s Treasure
-                </div>
-
-                <p className="gsap-hero-sub" style={{ fontSize: 16, color: "#4f675e", lineHeight: 1.6, margin: "0 0 24px", maxWidth: 580 }}>
-                  Bhangarwala Waste Management is India&apos;s leading CPCB-authorized e-waste recycler and IT waste management provider. We provide end-to-end electronic recycling, IT asset recovery, and 100% compliant data destruction for corporates, SMEs, and individuals.
+                <p className="gsap-hero-sub" style={{ fontSize: "clamp(15px, 1.8vw, 17px)", color: "#4f675e", lineHeight: 1.65, margin: "0 0 26px", maxWidth: 530 }}>
+                  Snap photos or pick items from our catalogue for an indicative range, book a doorstep pickup with a matched B2C partner, and confirm your final value after physical inspection and weighing.
                 </p>
 
-                {/* Action Buttons */}
-                <div className="gsap-hero-actions" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", maxWidth: "100%" }}>
-                  <button
-                    type="button"
-                    onClick={() => openEnterBWM("select_role")}
+                {/* Focused Dual CTAs: 1 Primary + 1 Secondary */}
+                <div className="gsap-hero-actions" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+                  <Link
+                    href="/dashboard/user"
                     className="neo-btn neo-btn-primary"
                     style={{
-                      flex: "1 1 140px",
-                      minWidth: 120,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 6,
-                      padding: "12px 14px",
-                      fontSize: 13,
+                      minHeight: 50,
+                      padding: "13px 24px",
+                      fontSize: 15,
                       background: "#152922",
                       color: "#4ade80",
                       fontWeight: 900,
                       whiteSpace: "nowrap"
                     }}
                   >
-                    <Zap size={15} color="#4ade80" /> Enter BWM <ArrowRight size={14} />
-                  </button>
+                    <Zap size={16} color="#4ade80" /> Sell / Recycle Now <ArrowRight size={15} />
+                  </Link>
 
-                  <button
-                    type="button"
-                    onClick={() => openEnterBWM("user_auth")}
-                    className="neo-btn neo-btn-mint"
+                  <Link
+                    href="/portal?role=vendor"
+                    className="neo-btn neo-btn-amber"
                     style={{
-                      flex: "1 1 120px",
-                      minWidth: 110,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 6,
-                      padding: "12px 14px",
-                      fontSize: 13,
+                      minHeight: 50,
+                      padding: "13px 22px",
+                      fontSize: 14,
                       fontWeight: 900,
                       whiteSpace: "nowrap"
                     }}
                   >
-                    <User size={15} /> User Login
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openEnterBWM("select_vendor")}
-                    className="neo-btn neo-btn-cyan"
-                    style={{
-                      flex: "1 1 120px",
-                      minWidth: 110,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      gap: 6,
-                      padding: "12px 14px",
-                      fontSize: 13,
-                      fontWeight: 900,
-                      whiteSpace: "nowrap"
-                    }}
-                  >
-                    <Truck size={15} /> Vendor Login
-                  </button>
+                    <Truck size={16} /> Become a B2C Vendor
+                  </Link>
                 </div>
+
+                <p style={{ marginTop: 14, fontSize: 12, fontWeight: 600, color: "#546e63", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <Camera size={13} color="#15803d" /> Photos generate an indicative estimate only
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <Scale size={13} color="#b45309" /> Doorstep scale weighing sets final payout
+                  </span>
+                </p>
               </div>
 
-            {/* Quick Interactive Role Gateway Card on Hero Right */}
-            <div
-              className="neo-card"
-              style={{
-                background: "#ffffff",
-                border: "2.5px solid #152922",
-                boxShadow: "7px 7px 0 #152922",
-                borderRadius: 20,
-                padding: 24,
-                display: "flex",
-                flexDirection: "column"
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                <span className="platform-badge bulk" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 20, fontSize: 11, fontWeight: 900 }}>
-                  <Zap size={12} color="#4ade80" /> Direct Portal Gate
-                </span>
-                <span className="arriving-today-pill" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 20, fontSize: 11, fontWeight: 900 }}>
-                  <span className="eyebrow-dot" style={{ width: 8, height: 8, background: "#16a34a", boxShadow: "0 0 0 3px #dcfce7", animation: "redDotBlink 1.2s ease-in-out infinite alternate" }} /> Live 24/7 Access
-                </span>
-              </div>
-
-              <h3 style={{ margin: "0 0 6px", fontSize: 22, fontWeight: 900, color: "#12231c", letterSpacing: "-0.02em" }}>Enter BWM Workspace</h3>
-              <p style={{ color: "#546e63", fontSize: 13, margin: "0 0 14px", lineHeight: 1.5, fontWeight: 600 }}>
-                Select your portal role below to log in or create a free account:
-              </p>
-
-              {/* Live Feature Micro-Stats Grid (Fills Space Productively & Intuitively) */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(95px, 1fr))", gap: 8, marginBottom: 14 }}>
-                <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "6px 8px", borderRadius: 8, textAlign: "center" }}>
-                  <span style={{ fontSize: 10, fontWeight: 900, color: "#166534", display: "block" }}>⚡ LIVE PAYOUTS</span>
-                  <small style={{ fontSize: 9, color: "#15803d", fontWeight: 700 }}>Instant UPI Payout</small>
+              {/* Hero Right: Interactive Story Frame */}
+              <div
+                style={{
+                  background: "rgba(255, 255, 255, 0.82)",
+                  backdropFilter: "blur(12px)",
+                  WebkitBackdropFilter: "blur(12px)",
+                  border: "1px solid rgba(230, 223, 211, 0.9)",
+                  boxShadow: "0 18px 46px rgba(21, 41, 34, 0.06)",
+                  borderRadius: 24,
+                  padding: "clamp(16px, 3vw, 24px)",
+                  maxWidth: 560,
+                  width: "100%",
+                  marginInline: "auto",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 12
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                  <span className="platform-badge doorstep" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 999, fontSize: 11, fontWeight: 800 }}>
+                    <Sparkles size={12} /> BWM × R-Cube (R3)
+                  </span>
+                  <span className="arriving-today-pill" style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 12px", borderRadius: 999, fontSize: 11, fontWeight: 700 }}>
+                    <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#16a34a", display: "inline-block" }} /> Doorstep Pickup Active
+                  </span>
                 </div>
-                <div style={{ background: "#eff6ff", border: "1px solid #bae6fd", padding: "6px 8px", borderRadius: 8, textAlign: "center" }}>
-                  <span style={{ fontSize: 10, fontWeight: 900, color: "#0369a1", display: "block" }}>📜 FORM-6 LEGAL</span>
-                  <small style={{ fontSize: 9, color: "#0284c7", fontWeight: 700 }}>CPCB Manifest</small>
-                </div>
-                <div style={{ background: "#fffbeb", border: "1px solid #fde68a", padding: "6px 8px", borderRadius: 8, textAlign: "center" }}>
-                  <span style={{ fontSize: 10, fontWeight: 900, color: "#b45309", display: "block" }}>🚚 LIVE FLEET</span>
-                  <small style={{ fontSize: 9, color: "#d97706", fontWeight: 700 }}>GPS &amp; Scale QC</small>
-                </div>
-              </div>
 
-              {/* 3 Clickable Pathway Buttons */}
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {/* 1. User */}
-                <button
-                  type="button"
-                  onClick={() => openEnterBWM("user_auth")}
-                  className="neo-card bwm-hover-card"
+                <HeroCircularityIllustration stage={heroStage} />
+
+                {/* Interactive 3-Moment Scene Switcher */}
+                <div
+                  role="tablist"
+                  aria-label="Doorstep pickup journey preview"
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 10,
-                    flexWrap: "wrap",
-                    padding: "12px 14px",
-                    background: "#f0fdf4",
-                    border: "2px solid #152922",
-                    boxShadow: "3px 3px 0 #152922",
-                    borderRadius: 12,
-                    cursor: "pointer",
-                    textAlign: "left"
+                    display: "grid",
+                    gridTemplateColumns: "repeat(3, 1fr)",
+                    gap: 6,
+                    background: "#faf8f5",
+                    border: "1px solid #efe9de",
+                    borderRadius: 14,
+                    padding: 4
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, flex: "1 1 180px", minWidth: 0 }}>
-                    <div className="metric-icon-box mint" style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 8 }}>
-                      <User size={18} />
-                    </div>
-                    <div style={{ minWidth: 0 }}>
-                      <strong style={{ display: "block", fontSize: 13, color: "#12231c" }}>User (Customer) <span style={{ fontSize: 11, fontWeight: 700, color: "#166534" }}>💻 📱 🚚 💳</span></strong>
-                      <small style={{ color: "#4f675e", fontWeight: 700, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Pickups · Estimates · Instant UPI Payouts</small>
-                    </div>
-                  </div>
-                  <span className="neo-btn neo-btn-mint" style={{ padding: "5px 10px", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                    Login / Join →
-                  </span>
-                </button>
-
-                {/* 2. Vendor B2B */}
-                <button
-                  type="button"
-                  onClick={() => openEnterBWM("vendor_b2b_auth")}
-                  className="neo-card bwm-hover-card"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 10,
-                    flexWrap: "wrap",
-                    padding: "12px 14px",
-                    background: "#eff6ff",
-                    border: "2px solid #152922",
-                    boxShadow: "3px 3px 0 #152922",
-                    borderRadius: 12,
-                    cursor: "pointer",
-                    textAlign: "left"
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, flex: "1 1 180px", minWidth: 0 }}>
-                    <div className="metric-icon-box cyan" style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 8 }}>
-                      <Building2 size={18} />
-                    </div>
-                    <div style={{ minWidth: 0 }}>
-                      <strong style={{ display: "block", fontSize: 13, color: "#12231c" }}>Vendor B2B <span style={{ fontSize: 11, fontWeight: 700, color: "#0369a1" }}>🏢 🗄️ 📜</span></strong>
-                      <small style={{ color: "#3b566e", fontWeight: 700, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Enterprise ITAD · Bulk Recycler · Form-6</small>
-                    </div>
-                  </div>
-                  <span className="neo-btn neo-btn-cyan" style={{ padding: "5px 10px", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                    Login / Join →
-                  </span>
-                </button>
-
-                {/* 3. Vendor B2C */}
-                <button
-                  type="button"
-                  onClick={() => openEnterBWM("vendor_b2c_auth")}
-                  className="neo-card bwm-hover-card"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 10,
-                    flexWrap: "wrap",
-                    padding: "12px 14px",
-                    background: "#fffbeb",
-                    border: "2px solid #152922",
-                    boxShadow: "3px 3px 0 #152922",
-                    borderRadius: 12,
-                    cursor: "pointer",
-                    textAlign: "left"
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, flex: "1 1 180px", minWidth: 0 }}>
-                    <div className="metric-icon-box amber" style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 8 }}>
-                      <Truck size={18} />
-                    </div>
-                    <div style={{ minWidth: 0 }}>
-                      <strong style={{ display: "block", fontSize: 13, color: "#12231c" }}>Vendor B2C <span style={{ fontSize: 11, fontWeight: 700, color: "#b45309" }}>🚚 ⚖️ 📍</span></strong>
-                      <small style={{ color: "#6e523b", fontWeight: 700, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Doorstep Fleet · Driver Dispatch · Bluetooth Weigh</small>
-                    </div>
-                  </div>
-                  <span className="neo-btn neo-btn-amber" style={{ padding: "5px 10px", fontSize: 11, fontWeight: 900, whiteSpace: "nowrap", flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                    Login / Join →
-                  </span>
-                </button>
-              </div>
-
-              {/* Bottom Trust Security Footer inside Card */}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", background: "#f8faf8", border: "1px solid #dce5dd", borderRadius: 10, fontSize: 11, fontWeight: 800, color: "#476156", marginTop: 14 }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                  <ShieldCheck size={13} color="#15803d" /> 256-Bit Encrypted Portal
-                </span>
-                <span style={{ color: "#166534", fontWeight: 900 }}>CPCB Govt Manifest ✓</span>
+                  {(
+                    [
+                      { id: "snap", label: "1. Snap", icon: Camera },
+                      { id: "weigh", label: "2. Weigh", icon: Scale },
+                      { id: "settle", label: "3. Settle", icon: Wallet }
+                    ] as const
+                  ).map((stepItem) => {
+                    const StepIcon = stepItem.icon;
+                    const active = heroStage === stepItem.id;
+                    return (
+                      <button
+                        key={stepItem.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setHeroStage(stepItem.id)}
+                        style={{
+                          minHeight: 38,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: 5,
+                          borderRadius: 10,
+                          border: "none",
+                          fontSize: 12,
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          transition: "background-color 0.18s, color 0.18s",
+                          background: active ? "#152922" : "transparent",
+                          color: active ? "#4ade80" : "#54665f"
+                        }}
+                      >
+                        <StepIcon size={13} />
+                        <span>{stepItem.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* 4 Value Pillars - Spanning Full Width Symmetrically Below Hero Grid */}
-          <div className="metric-grid-4" style={{ marginTop: 40 }}>
-            <div className="neo-card" style={{ display: "flex", gap: 12, alignItems: "center", padding: "14px 16px", background: "#ffffff", border: "2px solid #152922", boxShadow: "3px 3px 0 #152922", borderRadius: 12 }}>
-              <div className="metric-icon-box mint" style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 8 }}>
+          {/* 4 Value Pillars — Open Editorial Trust Strip */}
+          <div
+            className="metric-grid-4"
+            style={{
+              marginTop: 40,
+              paddingTop: 28,
+              borderTop: "1px solid #e6dfd3"
+            }}
+          >
+            <div style={{ display: "flex", gap: 12, alignItems: "center", padding: "6px 4px" }}>
+              <div className="metric-icon-box mint" style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 12 }}>
                 <ShieldCheck size={20} />
               </div>
               <div>
-                <span style={{ fontSize: 13, fontWeight: 900, color: "#152922", display: "block" }}>
+                <span style={{ fontSize: 13, fontWeight: 800, color: "#152922", display: "block" }}>
                   Certified Recycler
                 </span>
-                <small style={{ fontSize: 11, fontWeight: 700, color: "#166534" }}>📜 CPCB / MPCB Govt Approved</small>
+                <small style={{ fontSize: 12, fontWeight: 600, color: "#166534" }}>CPCB / MPCB Authorized</small>
               </div>
             </div>
 
-            <div className="neo-card" style={{ display: "flex", gap: 12, alignItems: "center", padding: "14px 16px", background: "#ffffff", border: "2px solid #152922", boxShadow: "3px 3px 0 #152922", borderRadius: 12 }}>
-              <div className="metric-icon-box cyan" style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 8 }}>
+            <div style={{ display: "flex", gap: 12, alignItems: "center", padding: "6px 4px" }}>
+              <div className="metric-icon-box cyan" style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 12 }}>
                 <MapPin size={20} />
               </div>
               <div>
-                <span style={{ fontSize: 13, fontWeight: 900, color: "#152922", display: "block" }}>
-                  Pan-India Hubs
+                <span style={{ fontSize: 13, fontWeight: 800, color: "#152922", display: "block" }}>
+                  Doorstep Collection
                 </span>
-                <small style={{ fontSize: 11, fontWeight: 700, color: "#0369a1" }}>📍 18+ Logistics Centers</small>
+                <small style={{ fontSize: 12, fontWeight: 600, color: "#0369a1" }}>Matched Nearby Vehicles</small>
               </div>
             </div>
 
-            <div className="neo-card" style={{ display: "flex", gap: 12, alignItems: "center", padding: "14px 16px", background: "#ffffff", border: "2px solid #152922", boxShadow: "3px 3px 0 #152922", borderRadius: 12 }}>
-              <div className="metric-icon-box mint" style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 8 }}>
+            <div style={{ display: "flex", gap: 12, alignItems: "center", padding: "6px 4px" }}>
+              <div className="metric-icon-box mint" style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 12 }}>
                 <Recycle size={20} />
               </div>
               <div>
-                <span style={{ fontSize: 13, fontWeight: 900, color: "#152922", display: "block" }}>
-                  Circular Process
+                <span style={{ fontSize: 13, fontWeight: 800, color: "#152922", display: "block" }}>
+                  R-Cube (R3) Loop
                 </span>
-                <small style={{ fontSize: 11, fontWeight: 700, color: "#166534" }}>🌱 100% Zero Landfill</small>
+                <small style={{ fontSize: 12, fontWeight: 600, color: "#166534" }}>Reduce · Reuse · Recycle</small>
               </div>
             </div>
 
-            <div className="neo-card" style={{ display: "flex", gap: 12, alignItems: "center", padding: "14px 16px", background: "#ffffff", border: "2px solid #152922", boxShadow: "3px 3px 0 #152922", borderRadius: 12 }}>
-              <div className="metric-icon-box amber" style={{ width: 38, height: 38, flexShrink: 0, borderRadius: 8 }}>
+            <div style={{ display: "flex", gap: 12, alignItems: "center", padding: "6px 4px" }}>
+              <div className="metric-icon-box amber" style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 12 }}>
                 <FileCheck size={20} />
               </div>
               <div>
-                <span style={{ fontSize: 13, fontWeight: 900, color: "#152922", display: "block" }}>
-                  Form-6 Compliant
+                <span style={{ fontSize: 13, fontWeight: 800, color: "#152922", display: "block" }}>
+                  Verified Scale QC
                 </span>
-                <small style={{ fontSize: 11, fontWeight: 700, color: "#b45309" }}>✅ Instant Legal Certificate</small>
+                <small style={{ fontSize: 12, fontWeight: 600, color: "#b45309" }}>Inspected Before Payout</small>
               </div>
             </div>
           </div>
@@ -855,448 +828,264 @@ export function HomeExperience() {
       </section>
       </GSAPHeroEntrance>
 
-      {/* 3.1 DEDICATED SCROLL-CONTROLLED CINEMATIC BWM MOTION SECTION */}
-      <BWMCinematicScrollSection />
-
-      {/* 3.2 AI MATERIAL INTELLIGENCE VISUALIZER */}
-      <AIMaterialIntelligence />
-
-      {/* 3.3 MARKETPLACE MATCHING NETWORK */}
-      <MatchingNetworkVisualizer />
-
-      {/* 3.4 10-STEP MATERIAL TRANSFORMATION STORY */}
-      <MaterialTransformationStory />
-
-      {/* 3.5 ENTERPRISE TRUST & PARTNER PROOF MOVING TAPE */}
-      <section style={{ background: "#ffffff", borderTop: "2px solid #152922", borderBottom: "2px solid #152922", padding: "18px 0", overflow: "hidden" }}>
-        <div className="container" style={{ marginBottom: 12, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ fontSize: 11, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.08em", color: "#166534", display: "flex", alignItems: "center", gap: 8 }}>
-            <span className="eyebrow-dot" style={{ width: 8, height: 8, background: "#16a34a" }} />
-            TRUSTED BY 1,200+ CORPORATE PARTNERS &amp; PAN-INDIA ENTERPRISES:
-          </div>
-          <span style={{ fontSize: 11, fontWeight: 800, color: "#61776c", background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 10px", borderRadius: 20 }}>
-            🔒 Certified Reverse Logistics &amp; ITAD
-          </span>
-        </div>
-
-        {/* Marquee Infinite Moving Tape (Right to Left) */}
-        <div className="partner-marquee-container">
-          <div className="partner-marquee-track">
-            {/* Corporate Partners Repeated Twice for Seamless Continuous Loop */}
-            {[...Array(2)].map((_, loopIdx) => (
-              <React.Fragment key={loopIdx}>
-                <div className="neo-card" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 18px", background: "#f0fdf4", border: "1.5px solid #152922", borderRadius: 30, boxShadow: "3px 3px 0 #152922", whiteSpace: "nowrap" }}>
-                  <span style={{ fontSize: 16 }}>🏢</span>
-                  <span style={{ fontWeight: 900, fontSize: 13, color: "#152922" }}>Tata Consultancy Services</span>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "#166534", background: "#dcfce7", padding: "2px 6px", borderRadius: 4 }}>ITAD Partner</span>
-                </div>
-
-                <div className="neo-card" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 18px", background: "#eff6ff", border: "1.5px solid #152922", borderRadius: 30, boxShadow: "3px 3px 0 #152922", whiteSpace: "nowrap" }}>
-                  <span style={{ fontSize: 16 }}>🏦</span>
-                  <span style={{ fontWeight: 900, fontSize: 13, color: "#152922" }}>HDFC Bank Ltd</span>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "#0369a1", background: "#e0f2fe", padding: "2px 6px", borderRadius: 4 }}>E-Waste Retain</span>
-                </div>
-
-                <div className="neo-card" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 18px", background: "#f3e8ff", border: "1.5px solid #152922", borderRadius: 30, boxShadow: "3px 3px 0 #152922", whiteSpace: "nowrap" }}>
-                  <span style={{ fontSize: 16 }}>💼</span>
-                  <span style={{ fontWeight: 900, fontSize: 13, color: "#152922" }}>Infosys Technologies</span>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "#6d28d9", background: "#f3e8ff", padding: "2px 6px", borderRadius: 4 }}>Hardware Disposal</span>
-                </div>
-
-                <div className="neo-card" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 18px", background: "#fef2f2", border: "1.5px solid #152922", borderRadius: 30, boxShadow: "3px 3px 0 #152922", whiteSpace: "nowrap" }}>
-                  <span style={{ fontSize: 16 }}>⚡</span>
-                  <span style={{ fontWeight: 900, fontSize: 13, color: "#152922" }}>Reliance Industries</span>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "#b91c1c", background: "#fee2e2", padding: "2px 6px", borderRadius: 4 }}>Bulk Scrap</span>
-                </div>
-
-                <div className="neo-card" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 18px", background: "#fff7ed", border: "1.5px solid #152922", borderRadius: 30, boxShadow: "3px 3px 0 #152922", whiteSpace: "nowrap" }}>
-                  <span style={{ fontSize: 16 }}>🏭</span>
-                  <span style={{ fontWeight: 900, fontSize: 13, color: "#152922" }}>Larsen &amp; Toubro</span>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "#c2410c", background: "#ffedd5", padding: "2px 6px", borderRadius: 4 }}>Heavy Plant</span>
-                </div>
-
-                <div className="neo-card" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 18px", background: "#f5f3ff", border: "1.5px solid #152922", borderRadius: 30, boxShadow: "3px 3px 0 #152922", whiteSpace: "nowrap" }}>
-                  <span style={{ fontSize: 16 }}>💻</span>
-                  <span style={{ fontWeight: 900, fontSize: 13, color: "#152922" }}>Wipro Digital</span>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "#7c3aed", background: "#ede9fe", padding: "2px 6px", borderRadius: 4 }}>Form-6 Certified</span>
-                </div>
-
-                <div className="neo-card" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 18px", background: "#fef2f2", border: "1.5px solid #152922", borderRadius: 30, boxShadow: "3px 3px 0 #152922", whiteSpace: "nowrap" }}>
-                  <span style={{ fontSize: 16 }}>🚗</span>
-                  <span style={{ fontWeight: 900, fontSize: 13, color: "#152922" }}>Mahindra Group</span>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "#dc2626", background: "#fee2e2", padding: "2px 6px", borderRadius: 4 }}>Fleet &amp; Battery</span>
-                </div>
-
-                <div className="neo-card" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 18px", background: "#f0fdf4", border: "1.5px solid #152922", borderRadius: 30, boxShadow: "3px 3px 0 #152922", whiteSpace: "nowrap" }}>
-                  <span style={{ fontSize: 16 }}>🏦</span>
-                  <span style={{ fontWeight: 900, fontSize: 13, color: "#152922" }}>State Bank of India</span>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "#15803d", background: "#dcfce7", padding: "2px 6px", borderRadius: 4 }}>Branch Disposal</span>
-                </div>
-
-                <div className="neo-card" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 18px", background: "#eff6ff", border: "1.5px solid #152922", borderRadius: 30, boxShadow: "3px 3px 0 #152922", whiteSpace: "nowrap" }}>
-                  <span style={{ fontSize: 16 }}>🌐</span>
-                  <span style={{ fontWeight: 900, fontSize: 13, color: "#152922" }}>Tech Mahindra</span>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "#0284c7", background: "#e0f2fe", padding: "2px 6px", borderRadius: 4 }}>Data Shredding</span>
-                </div>
-
-                <div className="neo-card" style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "8px 18px", background: "#f0fdf4", border: "1.5px solid #152922", borderRadius: 30, boxShadow: "3px 3px 0 #152922", whiteSpace: "nowrap" }}>
-                  <span style={{ fontSize: 16 }}>🌱</span>
-                  <span style={{ fontWeight: 900, fontSize: 13, color: "#152922" }}>Godrej Industries</span>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: "#166534", background: "#dcfce7", padding: "2px 6px", borderRadius: 4 }}>Zero Landfill</span>
-                </div>
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. REAL SCRAPED LIVE STATS COUNTER STRIP */}
-      <section style={{ background: "#ffffff", borderBottom: "2px solid #152922", padding: "32px 0" }}>
+      {/* 3.0 ILLUSTRATION-LED R-CUBE (R3) CIRCULARITY STORY */}
+      <section id="r3-story" style={{ padding: "56px 0", background: "#ffffff", borderTop: "1px solid #e6dfd3", borderBottom: "1px solid #e6dfd3" }}>
         <div className="container">
-          <div className="hero-stats-grid" style={{ gap: 20, textAlign: "center" }}>
-            <div>
-              <div style={{ fontSize: 36, fontWeight: 900, color: "#15803d", letterSpacing: -1 }}>
-                <AnimatedCounter value={50000} suffix="+ MT" />
-              </div>
-              <small style={{ fontWeight: 800, color: "#4f675e", textTransform: "uppercase", fontSize: 11 }}>Total Material Recycled</small>
-            </div>
-            <div>
-              <div style={{ fontSize: 36, fontWeight: 900, color: "#0369a1", letterSpacing: -1 }}>
-                <AnimatedCounter value={1200} suffix="+" />
-              </div>
-              <small style={{ fontWeight: 800, color: "#4f675e", textTransform: "uppercase", fontSize: 11 }}>Enterprise Corporate Clients</small>
-            </div>
-            <div>
-              <div style={{ fontSize: 36, fontWeight: 900, color: "#d97706", letterSpacing: -1 }}>
-                <AnimatedCounter value={3500} suffix="+" />
-              </div>
-              <small style={{ fontWeight: 800, color: "#4f675e", textTransform: "uppercase", fontSize: 11 }}>Verified Vendor Network</small>
-            </div>
-            <div>
-              <div style={{ fontSize: 36, fontWeight: 900, color: "#7c3aed", letterSpacing: -1 }}>
-                <AnimatedCounter value={125000} suffix=" MT" />
-              </div>
-              <small style={{ fontWeight: 800, color: "#4f675e", textTransform: "uppercase", fontSize: 11 }}>CO₂ Carbon Offset Saved</small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4.5 B2B VS B2C DUAL PATHWAY CARDS */}
-      <section style={{ background: "#fbf9f4", padding: "48px 0", borderBottom: "2px solid #152922" }}>
-        <div className="container">
-          <div style={{ textAlign: "center", marginBottom: 32 }}>
-            <span className="eyebrow" style={{ justifyContent: "center" }}>CHOOSE YOUR PATHWAY</span>
-            <h2 style={{ fontSize: 32, fontWeight: 900, margin: "8px 0 0", color: "#14261f" }}>
-              Tailored Circular Solutions for Everyone
+          <div style={{ textAlign: "center", maxWidth: 720, margin: "0 auto 30px" }}>
+            <span className="eyebrow" style={{ justifyContent: "center" }}>THE R-CUBE (R3) PHILOSOPHY</span>
+            <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "clamp(26px, 4vw, 38px)", fontWeight: 600, margin: "8px 0 10px", color: "#12231c", letterSpacing: "-0.025em" }}>
+              Reduce clutter. Reuse what works. Recycle the rest.
             </h2>
+            <p style={{ color: "#546e63", fontSize: 15, margin: 0, lineHeight: 1.6 }}>
+              Every item you list on BWM by R-Cube (R3) is routed responsibly—keeping electronics, metals, paper, and appliances out of landfills and inside a verified circular loop.
+            </p>
           </div>
+          <R3StoryIllustration />
 
-          <div className="dual-pathway-grid">
-            <div className="dual-pathway-card" style={{ background: "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)" }}>
-              <span style={{ fontSize: 11, fontWeight: 900, background: "#15803d", color: "#ffffff", padding: "6px 12px", borderRadius: 20, textTransform: "uppercase", display: "inline-block", maxWidth: "100%", lineHeight: 1.3 }}>FOR HOUSEHOLDS &amp; INDIVIDUALS</span>
-              <h3 style={{ fontSize: 26, fontWeight: 900, margin: "16px 0 10px", color: "#14532d" }}>Instant Household Doorstep Pickup</h3>
-              <p style={{ color: "#166534", fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
-                Sell old laptops, copper wire, air conditioners, and household scrap. Free doorstep pickup, digital Bluetooth scale weighing, and instant UPI cashout.
-              </p>
-              <div style={{ display: "flex", gap: 12 }}>
-                <button type="button" onClick={() => openEnterBWM("user_auth")} className="neo-btn neo-btn-primary">
-                  Book Doorstep Pickup <ArrowRight size={14} />
+          {/* Interactive R3 Spotlight */}
+          <div style={{ maxWidth: 760, margin: "24px auto 0", display: "flex", flexDirection: "column", gap: 12, alignItems: "center" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
+              {(
+                [
+                  { id: "reduce", label: "1. Reduce Landfill" },
+                  { id: "reuse", label: "2. Extend Device Life" },
+                  { id: "recycle", label: "3. Recover Raw Materials" }
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setR3Focus(tab.id)}
+                  style={{
+                    minHeight: 38,
+                    padding: "6px 14px",
+                    borderRadius: 999,
+                    border: r3Focus === tab.id ? "1px solid #152922" : "1px solid #e6dfd3",
+                    background: r3Focus === tab.id ? "#152922" : "#faf8f5",
+                    color: r3Focus === tab.id ? "#ffffff" : "#365247",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: "pointer"
+                  }}
+                >
+                  {tab.label}
                 </button>
-              </div>
+              ))}
             </div>
-
-            <div className="dual-pathway-card" style={{ background: "linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)" }}>
-              <span style={{ fontSize: 11, fontWeight: 900, background: "#0284c7", color: "#ffffff", padding: "6px 12px", borderRadius: 20, textTransform: "uppercase", display: "inline-block", maxWidth: "100%", lineHeight: 1.3 }}>FOR ENTERPRISES &amp; FACTORIES</span>
-              <h3 style={{ fontSize: 26, fontWeight: 900, margin: "16px 0 10px", color: "#0c4a6e" }}>Enterprise Bulk &amp; ITAD Disposal</h3>
-              <p style={{ color: "#0369a1", fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
-                CPCB Form-6 e-filing manifest, NIST 800-88 hard drive degaussing, corporate tenders, and escrow-backed multi-party settlements.
-              </p>
-              <div style={{ display: "flex", gap: 12 }}>
-                <button type="button" onClick={() => openEnterBWM("select_vendor")} className="neo-btn neo-btn-cyan">
-                  Enterprise Vendor Portal <ArrowRight size={14} />
-                </button>
-              </div>
-            </div>
+            <p style={{ margin: 0, textAlign: "center", fontSize: 13, color: "#54665f", lineHeight: 1.55, maxWidth: 620 }}>
+              {r3Focus === "reduce"
+                ? "Diverting household e-waste, batteries, and metals away from municipal landfills prevents toxic heavy-metal soil leaching."
+                : r3Focus === "reuse"
+                ? "Working laptops, smartphones, and usable components are evaluated for safe refurbishment and secondary life before dismantling."
+                : "End-of-life electronics and scrap are processed at CPCB-authorized facilities to recover pure copper, aluminium, gold traces, and pulp."}
+            </p>
           </div>
         </div>
       </section>
 
-      {/* 4.6 FEATURED VERIFIED RECYCLER MARKETPLACE TEASER */}
-      <section style={{ background: "#ffffff", padding: "48px 0", borderBottom: "2px solid #152922" }}>
+      {/* 3.1 ACCEPTED MATERIALS & CONSUMER CATEGORIES */}
+      <section id="services" style={{ padding: "56px 0", position: "relative", zIndex: 1 }}>
         <div className="container">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
-            <div>
-              <span className="eyebrow">FEATURED VERIFIED NETWORK</span>
-              <h2 style={{ fontSize: 28, fontWeight: 900, margin: "6px 0 0" }}>Top-Rated CPCB Recycler Marketplace</h2>
-            </div>
-            <button type="button" onClick={() => openEnterBWM("select_vendor")} className="neo-btn neo-btn-mint">
-              Browse All 3,500+ Vendors →
-            </button>
-          </div>
-
-          <div className="vendor-teaser-scroll">
-            {[
-              { name: "Green Route Recyclers", rating: "4.95 ★", location: "Koramangala, BLR", distance: "1.8 km", time: "< 12 mins", category: "Doorstep & E-Waste", badge: "CPCB Grade A" },
-              { name: "Apex Metals & Smelters", rating: "4.98 ★", location: "Bommasandra, BLR", distance: "4.2 km", time: "< 20 mins", category: "Heavy Copper & Steel", badge: "ISO 14001" },
-              { name: "Metro Eco Recovery", rating: "4.92 ★", location: "Sakinaka, MUM", distance: "2.1 km", time: "< 15 mins", category: "Batteries & UPS", badge: "NIST Certified" },
-              { name: "Deccan Circular Hub", rating: "4.89 ★", location: "Whitefield, BLR", distance: "3.5 km", time: "< 18 mins", category: "Bulk ITAD Disposal", badge: "EPR Authorized" }
-            ].map((v, i) => (
-              <div key={i} className="vendor-card-marketplace">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: "#166534", background: "#dcfce7", padding: "2px 8px", borderRadius: 6, border: "1px solid #152922" }}>
-                    {v.badge}
-                  </span>
-                  <span style={{ fontSize: 12, fontWeight: 900, color: "#b45309" }}>{v.rating}</span>
-                </div>
-                <h4 style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 800, color: "#14261f" }}>{v.name}</h4>
-                <div style={{ fontSize: 12, color: "#61776c", fontWeight: 600, marginBottom: 12 }}>📍 {v.location} ({v.distance})</div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 800, color: "#365446", borderTop: "1px dashed #c9d8d0", paddingTop: 10 }}>
-                  <span>Fast Response: {v.time}</span>
-                  <span>{v.category}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. HERE IS WHAT WE MANAGE & RECYCLE (Scraped from bwmgroup.in) */}
-      <section id="services" style={{ padding: "64px 0" }}>
-        <div className="container">
-          <div style={{ textAlign: "center", maxWidth: 700, margin: "0 auto 48px" }}>
-            <span className="eyebrow" style={{ justifyContent: "center" }}>HERE&apos;S WHAT WE MANAGE & RECYCLE</span>
-            <h2 style={{ fontSize: 34, fontWeight: 900, margin: "10px 0", letterSpacing: -0.5 }}>
-              Comprehensive Waste & E-Waste Solutions
+          <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 32px" }}>
+            <span className="eyebrow" style={{ justifyContent: "center" }}>WHAT WE ACCEPT &amp; RECYCLE</span>
+            <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "clamp(28px, 4vw, 40px)", fontWeight: 600, margin: "10px 0", letterSpacing: "-0.02em" }}>
+              Everyday Materials, Handled Responsibly
             </h2>
             <p style={{ color: "#61776c", fontSize: 15, margin: 0 }}>
-              End-to-end collection, transportation, disassembly, recycling, and environmentally sound disposal across India.
+              Tap any category to explore rates or start a doorstep pickup with BWM by R-Cube (R3).
             </p>
           </div>
 
-          <div className="solutions-three-grid" style={{ gap: 24 }}>
-            {/* Service 1 */}
-            <div className="neo-card" style={{ background: "#ffffff", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 155px), 1fr))", gap: 12, marginBottom: 32 }}>
+            {[
+              { key: "EWASTE", label: "E-Waste & Tech" },
+              { key: "METAL", label: "Metals & Copper" },
+              { key: "PAPER", label: "Paper & Cartons" },
+              { key: "PLASTIC", label: "HDPE Plastics" },
+              { key: "APPLIANCES", label: "Home Appliances" }
+            ].map((cat) => (
+              <Link
+                key={cat.key}
+                href="/dashboard/user"
+                style={{
+                  padding: "14px 16px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  background: "#ffffff",
+                  border: "1px solid #e6dfd3",
+                  borderRadius: 16,
+                  transition: "border-color 0.2s, transform 0.2s"
+                }}
+              >
+                <MaterialCategorySpotIllustration categoryKey={cat.key} size={36} />
+                <span style={{ fontSize: 13, fontWeight: 700, color: "#152922" }}>{cat.label}</span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="solutions-three-grid" style={{ gap: 24, borderTop: "1px solid #e6dfd3", paddingTop: 28 }}>
+            <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "4px 0" }}>
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
-                  <div className="metric-icon-box mint" style={{ width: 48, height: 48 }}>
-                    <Cpu size={24} />
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+                  <div className="metric-icon-box mint" style={{ width: 42, height: 42 }}>
+                    <Cpu size={20} />
                   </div>
-                  <span className="platform-badge doorstep" style={{ fontSize: 10 }}>
-                    💻 📱 🖥️ Household &amp; IT
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#15803d" }}>
+                    Tech &amp; E-Waste
                   </span>
                 </div>
-                <h3 style={{ fontSize: 18, fontWeight: 800, margin: "0 0 8px" }}>Electronic Waste Recycling</h3>
-                <p style={{ fontSize: 13, color: "#546e63", lineHeight: 1.6, margin: "0 0 16px" }}>
-                  Full range of collection, transportation, disassembly, and certified smelting of electronic devices, circuit boards, and telecommunications gear.
+                <h3 style={{ fontSize: 19, fontWeight: 800, margin: "0 0 8px", color: "#14261f" }}>Laptops, Phones &amp; Circuitry</h3>
+                <p style={{ fontSize: 14, color: "#546e63", lineHeight: 1.6, margin: "0 0 12px" }}>
+                  Safe recovery and certified dismantling of personal laptops, smartphones, monitors, routers, and circuit boards.
                 </p>
-
-                {/* Visual Item Objects Strip (Easy visual identification) */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
-                  <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#166534" }}>💻 Laptops &amp; PCs</span>
-                  <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#166534" }}>📱 Phones &amp; Tablets</span>
-                  <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#166534" }}>🖥️ Monitors &amp; TVs</span>
-                  <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#166534" }}>📟 Circuit Boards</span>
-                </div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: "#15803d", paddingTop: 10, borderTop: "1px dashed #dcfce7" }}>✓ 100% Eco-friendly processing &amp; metal recovery</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#15803d" }}>✓ Responsible disassembly &amp; metal recovery</div>
             </div>
 
-            {/* Service 2 */}
-            <div className="neo-card" style={{ background: "#ffffff", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "4px 0" }}>
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
-                  <div className="metric-icon-box cyan" style={{ width: 48, height: 48 }}>
-                    <HardDrive size={24} />
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+                  <div className="metric-icon-box amber" style={{ width: 42, height: 42 }}>
+                    <ShieldCheck size={20} />
                   </div>
-                  <span className="platform-badge itad" style={{ fontSize: 10 }}>
-                    🏢 💻 🖨️ Corporate Hardware
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#b45309" }}>
+                    Metals &amp; Appliances
                   </span>
                 </div>
-                <h3 style={{ fontSize: 18, fontWeight: 800, margin: "0 0 8px" }}>IT Asset Disposal (ITAD)</h3>
-                <p style={{ fontSize: 13, color: "#546e63", lineHeight: 1.6, margin: "0 0 16px" }}>
-                  Systematic decommissioning, safe retirement, remarketing, and compliant disposal of corporate IT hardware (laptops, servers, networking).
+                <h3 style={{ fontSize: 19, fontWeight: 800, margin: "0 0 8px", color: "#14261f" }}>Copper, Aluminium &amp; Cooling Units</h3>
+                <p style={{ fontSize: 14, color: "#546e63", lineHeight: 1.6, margin: "0 0 12px" }}>
+                  Transparent weighing for copper wiring, brass fittings, aluminium scrap, UPS batteries, ACs, and refrigerators.
                 </p>
-
-                {/* Visual Item Objects Strip */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
-                  <span style={{ fontSize: 11, background: "#e0f2fe", border: "1px solid #bae6fd", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#0369a1" }}>💻 Office Laptops</span>
-                  <span style={{ fontSize: 11, background: "#e0f2fe", border: "1px solid #bae6fd", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#0369a1" }}>🖨️ Office Printers</span>
-                  <span style={{ fontSize: 11, background: "#e0f2fe", border: "1px solid #bae6fd", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#0369a1" }}>🌐 Routers &amp; Switches</span>
-                  <span style={{ fontSize: 11, background: "#e0f2fe", border: "1px solid #bae6fd", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#0369a1" }}>💼 Asset Tags</span>
-                </div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: "#0369a1", paddingTop: 10, borderTop: "1px dashed #e0f2fe" }}>✓ Chain-of-custody tracking &amp; barcode audit</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#b45309" }}>✓ Matched vehicle capacity &amp; scale QC</div>
             </div>
 
-            {/* Service 3 */}
-            <div className="neo-card" style={{ background: "#ffffff", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "4px 0" }}>
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
-                  <div className="metric-icon-box lavender" style={{ width: 48, height: 48 }}>
-                    <Server size={24} />
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+                  <div className="metric-icon-box cyan" style={{ width: 42, height: 42 }}>
+                    <Recycle size={20} />
                   </div>
-                  <span className="platform-badge bulk" style={{ fontSize: 10 }}>
-                    🗄️ ⚡ ⚙️ Heavy Data Center
+                  <span style={{ fontSize: 12, fontWeight: 700, color: "#0369a1" }}>
+                    Paper &amp; Plastics
                   </span>
                 </div>
-                <h3 style={{ fontSize: 18, fontWeight: 800, margin: "0 0 8px" }}>Server &amp; Data Center Recycling</h3>
-                <p style={{ fontSize: 13, color: "#546e63", lineHeight: 1.6, margin: "0 0 16px" }}>
-                  Breaking down decommissioned server hardware to recover precious metals (copper, gold, aluminum) and safely neutralize hazardous components.
+                <h3 style={{ fontSize: 19, fontWeight: 800, margin: "0 0 8px", color: "#14261f" }}>Cardboard, Books &amp; HDPE</h3>
+                <p style={{ fontSize: 14, color: "#546e63", lineHeight: 1.6, margin: "0 0 12px" }}>
+                  Clean doorstep collection of corrugated cartons, newspapers, old books, and sorted HDPE household plastics.
                 </p>
-
-                {/* Visual Item Objects Strip */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
-                  <span style={{ fontSize: 11, background: "#f3e8ff", border: "1px solid #e9d5ff", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#6d28d9" }}>🗄️ Rack Servers</span>
-                  <span style={{ fontSize: 11, background: "#f3e8ff", border: "1px solid #e9d5ff", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#6d28d9" }}>💾 Storage Arrays</span>
-                  <span style={{ fontSize: 11, background: "#f3e8ff", border: "1px solid #e9d5ff", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#6d28d9" }}>⚡ Heavy UPS Units</span>
-                  <span style={{ fontSize: 11, background: "#f3e8ff", border: "1px solid #e9d5ff", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#6d28d9" }}>🪙 Gold &amp; Copper</span>
-                </div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: "#6d28d9", paddingTop: 10, borderTop: "1px dashed #f3e8ff" }}>✓ Heavy-duty hardware handling &amp; refinery</div>
-            </div>
-
-            {/* Service 4 */}
-            <div className="neo-card" style={{ background: "#ffffff", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-              <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
-                  <div className="metric-icon-box amber" style={{ width: 48, height: 48 }}>
-                    <ShieldCheck size={24} />
-                  </div>
-                  <span className="platform-badge" style={{ fontSize: 10, background: "#fef3c7", color: "#92400e" }}>
-                    🔒 💽 🔨 Data Destruction
-                  </span>
-                </div>
-                <h3 style={{ fontSize: 18, fontWeight: 800, margin: "0 0 8px" }}>Data Destruction &amp; Sanitization</h3>
-                <p style={{ fontSize: 13, color: "#546e63", lineHeight: 1.6, margin: "0 0 16px" }}>
-                  Permanent military-grade data erasure (DoD 5220.22-M / NIST 800-88) and high-gauss physical degaussing/shredding with video evidence.
-                </p>
-
-                {/* Visual Item Objects Strip */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
-                  <span style={{ fontSize: 11, background: "#fef3c7", border: "1px solid #fde68a", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#92400e" }}>💽 Hard Drives (HDD/SSD)</span>
-                  <span style={{ fontSize: 11, background: "#fef3c7", border: "1px solid #fde68a", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#92400e" }}>📼 Magnetic Tapes</span>
-                  <span style={{ fontSize: 11, background: "#fef3c7", border: "1px solid #fde68a", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#92400e" }}>🔨 Physical Shredding</span>
-                  <span style={{ fontSize: 11, background: "#fef3c7", border: "1px solid #fde68a", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#92400e" }}>📹 Video Proof</span>
-                </div>
-              </div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: "#b45309", paddingTop: 10, borderTop: "1px dashed #fef3c7" }}>✓ Form-6 Serial-matched Certificate issued</div>
-            </div>
-
-            {/* Service 5 */}
-            <div className="neo-card" style={{ background: "#ffffff", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-              <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
-                  <div className="metric-icon-box mint" style={{ width: 48, height: 48 }}>
-                    <Truck size={24} />
-                  </div>
-                  <span className="platform-badge doorstep" style={{ fontSize: 10 }}>
-                    🚚 ⚖️ 📍 Doorstep Pickup
-                  </span>
-                </div>
-                <h3 style={{ fontSize: 18, fontWeight: 800, margin: "0 0 8px" }}>Corporate E-Waste Pickup</h3>
-                <p style={{ fontSize: 13, color: "#546e63", lineHeight: 1.6, margin: "0 0 16px" }}>
-                  Doorstep scheduled reverse logistics from your corporate campus or branch offices across Mumbai, Thane, and 17 Indian states.
-                </p>
-
-                {/* Visual Item Objects Strip */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
-                  <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#166534" }}>🚚 Pickup Fleet Vans</span>
-                  <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#166534" }}>⚖️ Digital Scale QC</span>
-                  <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#166534" }}>📍 GPS Tracking</span>
-                  <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#166534" }}>💳 Instant Cashout</span>
-                </div>
-              </div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: "#15803d", paddingTop: 10, borderTop: "1px dashed #dcfce7" }}>✓ GPS fleet dispatch &amp; instant Bluetooth weighing</div>
-            </div>
-
-            {/* Service 6 */}
-            <div className="neo-card" style={{ background: "#ffffff", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-              <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
-                  <div className="metric-icon-box cyan" style={{ width: 48, height: 48 }}>
-                    <Recycle size={24} />
-                  </div>
-                  <span className="platform-badge itad" style={{ fontSize: 10 }}>
-                    🔋 🛢️ 🌱 Specialised Eco
-                  </span>
-                </div>
-                <h3 style={{ fontSize: 18, fontWeight: 800, margin: "0 0 8px" }}>Battery &amp; Specialised Recycling</h3>
-                <p style={{ fontSize: 13, color: "#546e63", lineHeight: 1.6, margin: "0 0 16px" }}>
-                  Lithium-Ion, Alkaline batteries, HDPE/PVC industrial plastics, construction waste, and industrial oils managed with Zero Landfill goals.
-                </p>
-
-                {/* Visual Item Objects Strip */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
-                  <span style={{ fontSize: 11, background: "#e0f2fe", border: "1px solid #bae6fd", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#0369a1" }}>🔋 Lithium Batteries</span>
-                  <span style={{ fontSize: 11, background: "#e0f2fe", border: "1px solid #bae6fd", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#0369a1" }}>📦 Industrial Plastics</span>
-                  <span style={{ fontSize: 11, background: "#e0f2fe", border: "1px solid #bae6fd", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#0369a1" }}>🛢️ Oils &amp; Solvents</span>
-                  <span style={{ fontSize: 11, background: "#e0f2fe", border: "1px solid #bae6fd", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#0369a1" }}>🌱 Zero Landfill</span>
-                </div>
-              </div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: "#0369a1", paddingTop: 10, borderTop: "1px dashed #e0f2fe" }}>✓ EPR Compliance credits &amp; green audit certificate</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#0369a1" }}>✓ Zero-landfill circular sorting</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5.5 LIVE SCRAP RATE CALCULATOR & MARKET PRICING GRID */}
-      <section id="rates" style={{ padding: "64px 0", background: "#faf8f5" }}>
+      {/* 3.2 HOW DOORSTEP COLLECTION & MATCHING WORK */}
+      <MatchingNetworkVisualizer />
+
+      {/* 3.3 AI MATERIAL INTELLIGENCE & VALUATION GUARDRAIL */}
+      <AIMaterialIntelligence />
+
+      {/* 4. ENVIRONMENTAL IMPACT BENCHMARKS */}
+      <section style={{ background: "rgba(255, 255, 255, 0.65)", borderTop: "1px solid #e6dfd3", borderBottom: "1px solid #e6dfd3", padding: "36px 0", position: "relative", zIndex: 1 }}>
         <div className="container">
-          <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 36px" }}>
-            <span className="eyebrow" style={{ justifyContent: "center" }}>
-              <Calculator size={14} /> LIVE E-WASTE & SCRAP CALCULATOR
+          <div style={{ textAlign: "center", marginBottom: 18 }}>
+            <span style={{ fontSize: 10, fontWeight: 900, letterSpacing: "0.08em", color: "#546e63", textTransform: "uppercase" }}>
+              R-Cube (R3) · Reference Platform Benchmarks (Demo)
             </span>
-            <h2 style={{ fontSize: 32, fontWeight: 900, margin: "8px 0" }}>
-              Check Scrap Rates & Estimate Instant Payout
+          </div>
+          <div className="hero-stats-grid" style={{ gap: 20, textAlign: "center" }}>
+            <div>
+              <div style={{ fontSize: "clamp(26px, 4vw, 36px)", fontWeight: 900, color: "#15803d", letterSpacing: -1 }}>
+                <AnimatedCounter value={50000} suffix="+ MT" />
+              </div>
+              <small style={{ fontWeight: 800, color: "#4f675e", textTransform: "uppercase", fontSize: 11 }}>Target Recovery Capacity</small>
+            </div>
+            <div>
+              <div style={{ fontSize: "clamp(26px, 4vw, 36px)", fontWeight: 900, color: "#0369a1", letterSpacing: -1 }}>
+                <AnimatedCounter value={1200} suffix="+" />
+              </div>
+              <small style={{ fontWeight: 800, color: "#4f675e", textTransform: "uppercase", fontSize: 11 }}>Partner Network</small>
+            </div>
+            <div>
+              <div style={{ fontSize: "clamp(26px, 4vw, 36px)", fontWeight: 900, color: "#d97706", letterSpacing: -1 }}>
+                <AnimatedCounter value={3500} suffix="+" />
+              </div>
+              <small style={{ fontWeight: 800, color: "#4f675e", textTransform: "uppercase", fontSize: 11 }}>Collection Fleet</small>
+            </div>
+            <div>
+              <div style={{ fontSize: "clamp(26px, 4vw, 36px)", fontWeight: 900, color: "#7c3aed", letterSpacing: -1 }}>
+                <AnimatedCounter value={125000} suffix=" MT" />
+              </div>
+              <small style={{ fontWeight: 800, color: "#4f675e", textTransform: "uppercase", fontSize: 11 }}>CO₂ Offset Milestone</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5.5 LIVE SCRAP RATE CALCULATOR & MARKET PRICING LEDGER */}
+      <section id="rates" style={{ padding: "64px 0", background: "transparent", position: "relative", zIndex: 1 }}>
+        <div className="container">
+          <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 32px" }}>
+            <span className="eyebrow" style={{ justifyContent: "center" }}>
+              <Calculator size={14} /> LIVE E-WASTE &amp; SCRAP CALCULATOR
+            </span>
+            <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "clamp(28px, 4vw, 40px)", fontWeight: 600, margin: "8px 0", letterSpacing: "-0.02em" }}>
+              Check Scrap Rates &amp; Estimate Instant Payout
             </h2>
             <p style={{ color: "#61776c", fontSize: 14 }}>
               Transparent CPCB-approved daily rates. Get doorstep pickup, live weight verification, and instant UPI cashout.
             </p>
           </div>
 
-          <div className="calculator-two-grid" style={{ gap: 24, alignItems: "stretch" }}>
-            {/* Calculator Card */}
-            <div className="neo-card" style={{ background: "#ffffff", padding: 28, border: "2px solid #152922", boxShadow: "6px 6px 0 #152922", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div style={{ maxWidth: 620, margin: "0 auto 30px" }}>
+            <DoorstepInspectionIllustration />
+          </div>
+
+          <div className="calculator-two-grid" style={{ gap: 28, alignItems: "start" }}>
+            {/* Calculator Panel */}
+            <div style={{ background: "rgba(255, 255, 255, 0.88)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", padding: "clamp(20px, 3vw, 28px)", border: "1px solid #e6dfd3", borderRadius: 22, boxShadow: "0 6px 24px rgba(21, 41, 34, 0.04)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20, flexWrap: "wrap", gap: 8 }}>
                   <span className="platform-badge doorstep" style={{ fontSize: 12 }}>
                     <Sparkles size={13} /> Instant Payout Estimator
                   </span>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: "#166534", background: "#dcfce7", padding: "3px 8px", borderRadius: 6 }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "#166534", background: "#f0fdf4", padding: "4px 10px", borderRadius: 999 }}>
                     Live Rate Updated Today
                   </span>
                 </div>
 
                 <div style={{ marginBottom: 16 }}>
-                  <label style={{ display: "block", fontSize: 12, fontWeight: 800, marginBottom: 6 }}>Select Material Category</label>
+                  <label style={{ display: "block", fontSize: 12, fontWeight: 700, marginBottom: 6, color: "#152922" }}>Select Material Category</label>
                   <select
                     value={calcCategory}
                     onChange={(e) => setCalcCategory(e.target.value)}
-                    style={{ width: "100%", height: 46, padding: "0 14px", border: "1.5px solid #152922", borderRadius: 10, fontSize: 14, fontWeight: 700, background: "#fff", maxWidth: "100%" }}
+                    style={{ width: "100%", height: 46, padding: "0 14px", border: "1px solid #dfd6c7", borderRadius: 12, fontSize: 14, fontWeight: 600, background: "#faf8f5", maxWidth: "100%" }}
                   >
-                    <optgroup label="💻 E-WASTE & IT HARDWARE">
-                      <option value="laptops">💻 Laptops &amp; IT Computers — ₹350/unit (+4.5%)</option>
-                      <option value="smartphones">📱 Smartphones &amp; Tablets — ₹120/unit (+3.1%)</option>
-                      <option value="motherboards">📟 Motherboards &amp; Server PCBs — ₹480/kg (+8.0%)</option>
-                      <option value="desktops">🖥️ Desktop PCs &amp; Monitors — ₹450/unit (+3.8%)</option>
+                    <optgroup label="E-WASTE &amp; IT HARDWARE">
+                      <option value="laptops">Laptops &amp; IT Computers — ₹350/unit (+4.5%)</option>
+                      <option value="smartphones">Smartphones &amp; Tablets — ₹120/unit (+3.1%)</option>
+                      <option value="motherboards">Motherboards &amp; Server PCBs — ₹480/kg (+8.0%)</option>
+                      <option value="desktops">Desktop PCs &amp; Monitors — ₹450/unit (+3.8%)</option>
                     </optgroup>
-                    <optgroup label="⚡ NON-FERROUS METALS & CABLES">
-                      <option value="copper">🔌 Copper Wire &amp; Heavy Cable — ₹420/kg (+6.2%)</option>
-                      <option value="brass">🎺 Yellow Brass &amp; Valve Fittings — ₹310/kg (+4.0%)</option>
-                      <option value="aluminium">🧱 Aluminium Scrap &amp; Frames — ₹165/kg (+2.1%)</option>
+                    <optgroup label="NON-FERROUS METALS &amp; CABLES">
+                      <option value="copper">Copper Wire &amp; Heavy Cable — ₹420/kg (+6.2%)</option>
+                      <option value="brass">Yellow Brass &amp; Valve Fittings — ₹310/kg (+4.0%)</option>
+                      <option value="aluminium">Aluminium Scrap &amp; Frames — ₹165/kg (+2.1%)</option>
                     </optgroup>
-                    <optgroup label="🔋 BATTERIES & POWER STORAGE">
-                      <option value="batteries">🔋 Lead Batteries &amp; UPS Units — ₹85/kg (+1.8%)</option>
-                      <option value="lithium">⚡ Li-Ion Battery Modules — ₹195/kg (+5.4%)</option>
+                    <optgroup label="BATTERIES &amp; POWER STORAGE">
+                      <option value="batteries">Lead Batteries &amp; UPS Units — ₹85/kg (+1.8%)</option>
+                      <option value="lithium">Li-Ion Battery Modules — ₹195/kg (+5.4%)</option>
                     </optgroup>
-                    <optgroup label="🧊 HOME & OFFICE APPLIANCES">
-                      <option value="appliances">🧊 Heavy Appliances (AC/Fridge) — ₹45/kg (+1.2%)</option>
-                      <option value="washing">🧺 Washing Machines &amp; Microwaves — ₹35/kg (+0.9%)</option>
+                    <optgroup label="HOME &amp; OFFICE APPLIANCES">
+                      <option value="appliances">Heavy Appliances (AC/Fridge) — ₹45/kg (+1.2%)</option>
+                      <option value="washing">Washing Machines &amp; Microwaves — ₹35/kg (+0.9%)</option>
                     </optgroup>
-                    <optgroup label="📦 PAPER, PLASTICS & PACKAGING">
-                      <option value="cardboard">📦 Corrugated Cardboard Cartons — ₹14/kg (+2.5%)</option>
-                      <option value="plastics">🪣 Industrial HDPE &amp; PVC Plastics — ₹28/kg (+1.9%)</option>
+                    <optgroup label="PAPER, PLASTICS &amp; PACKAGING">
+                      <option value="cardboard">Corrugated Cardboard Cartons — ₹14/kg (+2.5%)</option>
+                      <option value="plastics">Industrial HDPE &amp; PVC Plastics — ₹28/kg (+1.9%)</option>
                     </optgroup>
                   </select>
 
@@ -1308,15 +1097,15 @@ export function HomeExperience() {
 
                 <div style={{ marginBottom: 20 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, flexWrap: "wrap", gap: 4 }}>
-                    <label style={{ fontSize: 12, fontWeight: 800 }}>Quantity / Estimated Weight ({selectedScrap.unit}s)</label>
-                    <span style={{ fontSize: 12, fontWeight: 800, color: "#15803d" }}>Rate: ₹{selectedScrap.rate} / {selectedScrap.unit}</span>
+                    <label style={{ fontSize: 12, fontWeight: 700 }}>Quantity / Estimated Weight ({selectedScrap.unit}s)</label>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: "#15803d" }}>Rate: ₹{selectedScrap.rate} / {selectedScrap.unit}</span>
                   </div>
                   <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                     <button
                       type="button"
                       onClick={() => setCalcQty(Math.max(1, calcQty - 1))}
                       className="neo-btn"
-                      style={{ width: 44, height: 46, fontSize: 18, fontWeight: 900, padding: 0, justifyContent: "center" }}
+                      style={{ width: 44, height: 46, fontSize: 18, fontWeight: 800, padding: 0, justifyContent: "center", background: "#faf8f5" }}
                     >
                       -
                     </button>
@@ -1326,94 +1115,152 @@ export function HomeExperience() {
                       max={10000}
                       value={calcQty}
                       onChange={(e) => setCalcQty(Math.max(1, parseInt(e.target.value) || 1))}
-                      style={{ flex: 1, height: 46, padding: "0 14px", border: "1.5px solid #152922", borderRadius: 10, fontSize: 16, fontWeight: 800, textAlign: "center" }}
+                      style={{ flex: 1, height: 46, padding: "0 14px", border: "1px solid #dfd6c7", borderRadius: 12, fontSize: 16, fontWeight: 800, textAlign: "center", background: "#ffffff" }}
                     />
                     <button
                       type="button"
                       onClick={() => setCalcQty(calcQty + 1)}
                       className="neo-btn"
-                      style={{ width: 44, height: 46, fontSize: 18, fontWeight: 900, padding: 0, justifyContent: "center" }}
+                      style={{ width: 44, height: 46, fontSize: 18, fontWeight: 800, padding: 0, justifyContent: "center", background: "#faf8f5" }}
                     >
                       +
                     </button>
                   </div>
                 </div>
 
-                {/* Total Calculation Display Card */}
-                <div style={{ background: "#f0fdf4", border: "1.5px solid #152922", borderRadius: 12, padding: 18, marginBottom: 14, textAlign: "center" }}>
-                  <small style={{ fontSize: 11, fontWeight: 800, color: "#166534", textTransform: "uppercase", letterSpacing: "0.05em" }}>Estimated Doorstep Payout</small>
+                {/* Total Calculation Display */}
+                <div style={{ background: "#eef4f1", borderRadius: 16, padding: 18, marginBottom: 14, textAlign: "center" }}>
+                  <small style={{ fontSize: 11, fontWeight: 700, color: "#166534", textTransform: "uppercase", letterSpacing: "0.05em" }}>Estimated Doorstep Payout</small>
                   <div style={{ fontSize: 34, fontWeight: 900, color: "#14261f", margin: "4px 0" }}>
                     ₹{estimatedPayout.toLocaleString("en-IN")}
                   </div>
-                  <div style={{ fontSize: 12, color: "#476156", fontWeight: 700 }}>
+                  <div style={{ fontSize: 12, color: "#476156", fontWeight: 600 }}>
                     {calcQty} {selectedScrap.unit}(s) × ₹{selectedScrap.rate}/{selectedScrap.unit} · CPCB Code: {selectedScrap.cpcbCode}
                   </div>
                 </div>
 
-                <p style={{ fontSize: 11, color: "#61776c", margin: "0 0 16px", fontStyle: "italic", textAlign: "center" }}>
-                  *Note: Rates shown are indicative market rates and finalized upon doorstep Bluetooth scale QC verification before instant payout.
+                <p style={{ fontSize: 11, color: "#61776c", margin: "0 0 14px", textAlign: "center" }}>
+                  Indicative market range · Finalized at your doorstep on calibrated digital scale.
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => openEnterBWM("user_auth")}
-                className="neo-btn neo-btn-mint"
-                style={{ width: "100%", height: 48, fontSize: 15, justifyContent: "center" }}
-              >
-                Schedule Doorstep Pickup at ₹{estimatedPayout.toLocaleString("en-IN")} <ArrowRight size={18} />
-              </button>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  <button
+                    type="button"
+                    onClick={addCurrentToBasket}
+                    className="neo-btn"
+                    style={{ height: 46, fontSize: 13, justifyContent: "center", background: "#eef4f1", color: "#152922" }}
+                  >
+                    <Plus size={15} /> Add to Basket
+                  </button>
+                  <button
+                    type="button"
+                    onClick={launchPickupWithBasket}
+                    className="neo-btn neo-btn-primary"
+                    style={{ height: 46, fontSize: 13, justifyContent: "center", background: "#152922", color: "#4ade80" }}
+                  >
+                    Book Pickup <ArrowRight size={15} />
+                  </button>
+                </div>
+
+                {homeBasket.length > 0 && (
+                  <div style={{ borderTop: "1px solid #efe9de", paddingTop: 10, marginTop: 4 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, fontWeight: 700, color: "#152922", marginBottom: 6 }}>
+                      <span>Pickup Basket ({homeBasket.length} item{homeBasket.length === 1 ? "" : "s"})</span>
+                      <span style={{ color: "#15803d" }}>Est. ₹{basketTotal.toLocaleString("en-IN")}</span>
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                      {homeBasket.map((entry) => {
+                        const spec = scrapRates[entry.key];
+                        if (!spec) return null;
+                        return (
+                          <span
+                            key={entry.key}
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 6,
+                              padding: "4px 10px",
+                              borderRadius: 999,
+                              background: "#faf8f5",
+                              border: "1px solid #e6dfd3",
+                              fontSize: 11,
+                              fontWeight: 600,
+                              color: "#152922"
+                            }}
+                          >
+                            <span>{entry.qty}× {spec.name.split(" ")[0]}</span>
+                            <button
+                              type="button"
+                              aria-label={`Remove ${spec.name}`}
+                              onClick={() => setHomeBasket((prev) => prev.filter((p) => p.key !== entry.key))}
+                              style={{ background: "none", border: "none", padding: 0, display: "inline-flex", color: "#b45309", cursor: "pointer" }}
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Daily Market Price Grid Container */}
+            {/* Hairline-Divided Editorial Daily Market Rate Ledger (Zero nested boxes / nested scroll) */}
             <div
-              className="neo-card"
               style={{
-                background: "#ffffff",
-                padding: 24,
-                border: "2px solid #152922",
-                boxShadow: "6px 6px 0 #152922",
+                background: "rgba(255, 255, 255, 0.86)",
+                backdropFilter: "blur(8px)",
+                WebkitBackdropFilter: "blur(8px)",
+                padding: "clamp(18px, 3vw, 24px)",
+                border: "1px solid #e6dfd3",
+                borderRadius: 22,
                 display: "flex",
                 flexDirection: "column",
-                justifyContent: "space-between",
-                overflow: "hidden"
+                justifyContent: "space-between"
               }}
             >
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 6 }}>
-                  <span style={{ fontSize: 13, fontWeight: 900, color: "#152922", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                    📊 Live Daily Scrap Market Rates
+                  <span style={{ fontSize: 12, fontWeight: 800, color: "#152922", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                    Daily Scrap Rate Ledger
                   </span>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: "#15803d" }}>
-                    Select item to calculate
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "#15803d" }}>
+                    Tap a row to calculate
                   </span>
                 </div>
 
                 {/* Category Filter Tabs Bar */}
-                <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 14, flexWrap: "nowrap" }}>
+                <div className="bwm-no-scrollbar" style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 10, flexWrap: "nowrap" }}>
                   {[
-                    { id: "all", label: `All Materials (${Object.keys(scrapRates).length})` },
-                    { id: "ewaste", label: `💻 E-Waste (${Object.values(scrapRates).filter(i => i.group === "ewaste").length})` },
-                    { id: "metals", label: `⚡ Metals (${Object.values(scrapRates).filter(i => i.group === "metals").length})` },
-                    { id: "batteries", label: `🔋 Batteries (${Object.values(scrapRates).filter(i => i.group === "batteries").length})` },
-                    { id: "appliances", label: `🧊 Appliances (${Object.values(scrapRates).filter(i => i.group === "appliances").length})` },
-                    { id: "paper", label: `📦 Paper & Plastics (${Object.values(scrapRates).filter(i => i.group === "paper").length})` }
+                    { id: "all", label: `All (${Object.keys(scrapRates).length})` },
+                    { id: "ewaste", label: `E-Waste (${Object.values(scrapRates).filter(i => i.group === "ewaste").length})` },
+                    { id: "metals", label: `Metals (${Object.values(scrapRates).filter(i => i.group === "metals").length})` },
+                    { id: "batteries", label: `Batteries (${Object.values(scrapRates).filter(i => i.group === "batteries").length})` },
+                    { id: "appliances", label: `Appliances (${Object.values(scrapRates).filter(i => i.group === "appliances").length})` },
+                    { id: "paper", label: `Paper & Plastics (${Object.values(scrapRates).filter(i => i.group === "paper").length})` }
                   ].map(tab => (
                     <button
                       key={tab.id}
                       type="button"
-                      onClick={() => setRateFilterGroup(tab.id)}
+                      onClick={() => {
+                        setRateFilterGroup(tab.id);
+                        setShowAllRates(false);
+                      }}
                       style={{
-                        padding: "6px 12px",
-                        borderRadius: 8,
+                        minHeight: 36,
+                        padding: "5px 12px",
+                        borderRadius: 999,
                         fontSize: 12,
-                        fontWeight: 800,
-                        border: "1.5px solid #152922",
+                        fontWeight: 700,
+                        border: rateFilterGroup === tab.id ? "1px solid #152922" : "1px solid #e6dfd3",
                         cursor: "pointer",
                         whiteSpace: "nowrap",
                         flexShrink: 0,
-                        background: rateFilterGroup === tab.id ? "#152922" : "#ffffff",
-                        color: rateFilterGroup === tab.id ? "#4ade80" : "#264237",
+                        background: rateFilterGroup === tab.id ? "#152922" : "#faf8f5",
+                        color: rateFilterGroup === tab.id ? "#ffffff" : "#264237",
                         transition: "all 0.15s ease"
                       }}
                     >
@@ -1422,327 +1269,264 @@ export function HomeExperience() {
                   ))}
                 </div>
 
-                {/* Scrollable Pricing Cards Grid */}
-                <div
-                  className="calculator-inner-cards-grid"
-                  style={{
-                    maxHeight: 460,
-                    overflowY: "auto",
-                    paddingRight: 6,
-                    paddingBottom: 8,
-                    gap: 12
-                  }}
-                >
-                  {Object.entries(scrapRates)
-                    .filter(([, item]) => rateFilterGroup === "all" || item.group === rateFilterGroup)
-                    .map(([key, item]) => (
-                      <div
-                        key={key}
-                        onClick={() => setCalcCategory(key)}
-                        style={{
-                          background: calcCategory === key ? "#f0fdf4" : "#fbfdfb",
-                          border: calcCategory === key ? "2px solid #152922" : "1.5px solid #152922",
-                          borderRadius: 12,
-                          padding: 12,
-                          cursor: "pointer",
-                          transition: "all 0.15s ease",
-                          display: "flex",
-                          flexDirection: "column",
-                          justifyContent: "space-between",
-                          minHeight: 148
-                        }}
-                      >
-                        <div>
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                              <span style={{ fontSize: 20 }}>{item.icon}</span>
-                              <span
-                                style={{
-                                  fontSize: 9,
-                                  fontWeight: 900,
-                                  padding: "2px 5px",
-                                  borderRadius: 4,
-                                  background: "#152922",
-                                  color: "#4ade80"
-                                }}
-                              >
-                                {item.groupLabel}
-                              </span>
-                            </div>
-                            <span style={{ fontSize: 10, fontWeight: 800, color: "#15803d", background: "#dcfce7", padding: "2px 6px", borderRadius: 4, display: "flex", alignItems: "center", gap: 2 }}>
-                              <TrendingUp size={10} /> {item.trend}
-                            </span>
-                          </div>
+                {/* Flat Hairline-Divided Interactive Rows */}
+                {(() => {
+                  const filteredRates = Object.entries(scrapRates).filter(
+                    ([, item]) => rateFilterGroup === "all" || item.group === rateFilterGroup
+                  );
+                  const visibleRates = showAllRates ? filteredRates : filteredRates.slice(0, 6);
+                  return (
+                    <>
+                      <div style={{ borderTop: "1px solid #efe9de" }}>
+                        {visibleRates.map(([key, item]) => {
+                          const isSelected = calcCategory === key;
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => setCalcCategory(key)}
+                              style={{
+                                width: "100%",
+                                textAlign: "left",
+                                background: isSelected ? "#eef4f1" : "transparent",
+                                border: "none",
+                                borderBottom: "1px solid #efe9de",
+                                borderRadius: isSelected ? 12 : 0,
+                                padding: "11px 10px",
+                                cursor: "pointer",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 12,
+                                transition: "background-color 0.15s ease"
+                              }}
+                            >
+                              <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}>
+                                <MaterialCategorySpotIllustration categoryKey={item.group} size={32} />
+                                <div style={{ minWidth: 0 }}>
+                                  <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                                    <span style={{ fontSize: 13.5, fontWeight: 700, color: "#14261f" }}>{item.name}</span>
+                                    <span style={{ fontSize: 10, fontWeight: 700, color: "#54665f" }}>{item.groupLabel}</span>
+                                  </div>
+                                  <div style={{ fontSize: 11, color: "#54665f", marginTop: 2, lineHeight: 1.35 }}>
+                                    {item.examples}
+                                  </div>
+                                </div>
+                              </div>
 
-                          <h4 style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 800, color: "#14261f", lineHeight: 1.2 }}>{item.name}</h4>
-                          <div style={{ fontSize: 16, fontWeight: 900, color: "#15803d" }}>
-                            ₹{item.rate} <span style={{ fontSize: 11, color: "#61776c", fontWeight: 700 }}>/ {item.unit}</span>
-                          </div>
-
-                          {/* Visual item examples */}
-                          <div style={{ fontSize: 10, color: "#476156", margin: "4px 0 0", fontStyle: "italic", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                            {item.examples}
-                          </div>
-                        </div>
-
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8, paddingTop: 6, borderTop: "1px dashed #cbd5e1" }}>
-                          <span style={{ fontSize: 10, color: "#728a7e", fontWeight: 700 }}>{item.cpcbCode}</span>
-                          <span style={{ fontSize: 10, fontWeight: 800, color: calcCategory === key ? "#15803d" : "#61776c" }}>
-                            {calcCategory === key ? "Selected ✓" : "Click →"}
-                          </span>
-                        </div>
+                              <div style={{ textAlign: "right", flexShrink: 0 }}>
+                                <div style={{ fontSize: 15, fontWeight: 800, color: "#15803d", fontVariantNumeric: "tabular-nums" }}>
+                                  ₹{item.rate}{" "}
+                                  <span style={{ fontSize: 11, color: "#61776c", fontWeight: 600 }}>/ {item.unit}</span>
+                                </div>
+                                <div style={{ fontSize: 10, fontWeight: 700, color: isSelected ? "#152922" : "#61776c", display: "inline-flex", alignItems: "center", gap: 3 }}>
+                                  <TrendingUp size={10} color="#15803d" /> {item.trend} · {isSelected ? "Active" : "Select"}
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
                       </div>
-                    ))}
-                </div>
+
+                      {filteredRates.length > 6 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowAllRates((s) => !s)}
+                          style={{
+                            width: "100%",
+                            marginTop: 12,
+                            minHeight: 40,
+                            borderRadius: 999,
+                            border: "1px solid #e6dfd3",
+                            background: "#faf8f5",
+                            color: "#152922",
+                            fontSize: 12,
+                            fontWeight: 700,
+                            cursor: "pointer"
+                          }}
+                        >
+                          {showAllRates ? "Show fewer materials" : `Show all ${filteredRates.length} accepted materials`}
+                        </button>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 6. OUR 6-STEP CIRCULAR PROCESS (Scraped from bwmgroup.in) */}
-      <section id="process" style={{ padding: "64px 0", background: "#f2f5f1", borderTop: "2px solid #152922", borderBottom: "2px solid #152922" }}>
+      {/* 6. OUR 6-STEP CIRCULAR PROCESS */}
+      <section id="process" style={{ padding: "64px 0", background: "rgba(255, 255, 255, 0.65)", borderTop: "1px solid #e6dfd3", borderBottom: "1px solid #e6dfd3", position: "relative", zIndex: 1 }}>
         <div className="container">
           <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 40px" }}>
             <span className="eyebrow" style={{ justifyContent: "center" }}>OUR PROVEN METHODOLOGY</span>
-            <h2 style={{ fontSize: 32, fontWeight: 900, margin: "8px 0" }}>6 Steps to Circular Sustainability</h2>
+            <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "clamp(28px, 4vw, 40px)", fontWeight: 600, margin: "8px 0", letterSpacing: "-0.02em" }}>6 Steps to Circular Sustainability</h2>
             <p style={{ color: "#61776c", fontSize: 14 }}>
               How BWM securely collects, sanitizes, refines, and recycles corporate and domestic waste
             </p>
           </div>
 
-          <div className="process-six-grid" style={{ gap: 14 }}>
+          <div className="process-six-grid" style={{ gap: 20 }}>
             {[
               {
                 step: "01",
                 title: "Collection",
                 desc: "Doorstep pickup and reverse logistics to facility",
-                icon: "🚚",
-                tag: "Doorstep Van",
+                icon: Truck,
                 color: "#dcfce7",
-                textColor: "#166534",
-                items: "🚚 📦 ⚖️ Pick Up"
+                iconColor: "#15803d"
               },
               {
                 step: "02",
                 title: "Data Erasure",
                 desc: "DoD software wipe or physical shredding",
-                icon: "💻🔨",
-                tag: "Data Wipe",
+                icon: LockKeyhole,
                 color: "#fef3c7",
-                textColor: "#92400e",
-                items: "💽 🔒 📼 Shred"
+                iconColor: "#b45309"
               },
               {
                 step: "03",
                 title: "Sorting",
                 desc: "Categorized into metals, plastics, boards & glass",
-                icon: "♻️📦",
-                tag: "Multi Sorting",
+                icon: Recycle,
                 color: "#e0f2fe",
-                textColor: "#0369a1",
-                items: "⚙️ 📟 📦 Sort"
+                iconColor: "#0369a1"
               },
               {
                 step: "04",
                 title: "Processing",
                 desc: "Precious metals (copper, gold) smelted & refined",
-                icon: "🏭🔥",
-                tag: "Metal Smelt",
-                color: "#f3e8ff",
-                textColor: "#6d28d9",
-                items: "🪙 🏭 ⚡ Refine"
+                icon: Cpu,
+                color: "#ede9fe",
+                iconColor: "#6d28d9"
               },
               {
                 step: "05",
                 title: "Safe Disposal",
                 desc: "Mercury, cadmium & hazardous materials neutralized",
-                icon: "☣️🛡️",
-                tag: "Eco Shield",
+                icon: ShieldCheck,
                 color: "#dcfce7",
-                textColor: "#15803d",
-                items: "🛡️ 🌱 Zero Landfill"
+                iconColor: "#15803d"
               },
               {
                 step: "06",
                 title: "Certification",
                 desc: "Official Form 6 Green Certificate issued",
-                icon: "📜🏅",
-                tag: "Form 6 Seal",
+                icon: FileCheck,
                 color: "#fef3c7",
-                textColor: "#b45309",
-                items: "📜 ✅ Green Audit"
+                iconColor: "#b45309"
               }
-            ].map(item => (
+            ].map(item => {
+              const StepIcon = item.icon;
+              return (
               <div
                 key={item.step}
-                className="neo-card"
                 style={{
-                  background: "#ffffff",
-                  padding: 16,
+                  padding: "16px 12px",
                   textAlign: "center",
                   display: "flex",
                   flexDirection: "column",
-                  justifyContent: "space-between",
-                  alignItems: "center"
+                  alignItems: "center",
+                  borderTop: "2px solid #e6dfd3"
                 }}
               >
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}>
-                  {/* Step Pill */}
-                  <span
-                    style={{
-                      display: "inline-block",
-                      fontSize: 10,
-                      fontWeight: 900,
-                      background: "#152922",
-                      color: "#4ade80",
-                      padding: "2px 8px",
-                      borderRadius: 12,
-                      marginBottom: 10
-                    }}
-                  >
-                    Step {item.step}
-                  </span>
-
-                  {/* Large Visual Object Icon */}
-                  <div
-                    style={{
-                      fontSize: 32,
-                      lineHeight: 1,
-                      padding: "10px 16px",
-                      background: item.color,
-                      borderRadius: 12,
-                      marginBottom: 10,
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center"
-                    }}
-                  >
-                    {item.icon}
-                  </div>
-
-                  <h4 style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 900, color: "#14261f" }}>{item.title}</h4>
-                  <p style={{ margin: "0 0 10px", fontSize: 11, color: "#61776c", lineHeight: 1.3 }}>{item.desc}</p>
-                </div>
-
-                {/* Visual Item Badge */}
+                <span style={{ fontSize: 11, fontWeight: 800, color: "#15803d", letterSpacing: "0.08em", marginBottom: 10 }}>
+                  {item.step}
+                </span>
                 <div
                   style={{
-                    fontSize: 10,
-                    fontWeight: 800,
-                    color: item.textColor,
+                    width: 48,
+                    height: 48,
                     background: item.color,
-                    padding: "3px 6px",
-                    borderRadius: 6,
-                    width: "100%"
+                    color: item.iconColor,
+                    borderRadius: 14,
+                    marginBottom: 12,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center"
                   }}
                 >
-                  {item.items}
+                  <StepIcon size={22} />
                 </div>
+                <h4 style={{ margin: "0 0 6px", fontSize: 15, fontWeight: 800, color: "#14261f" }}>{item.title}</h4>
+                <p style={{ margin: 0, fontSize: 12, color: "#54665f", lineHeight: 1.5 }}>{item.desc}</p>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 7. OFFICIAL CERTIFICATIONS (Scraped from bwmgroup.in) */}
-      <section id="certifications" style={{ padding: "64px 0", background: "#f5f8f5" }}>
+      {/* 7. OFFICIAL CERTIFICATIONS */}
+      <section id="certifications" style={{ padding: "64px 0", background: "transparent", position: "relative", zIndex: 1 }}>
         <div className="container">
           <div style={{ textAlign: "center", maxWidth: 680, margin: "0 auto 40px" }}>
             <span className="eyebrow" style={{ justifyContent: "center" }}>
-              <Award size={14} /> ACCREDITATIONS & TRUST
+              <Award size={14} /> ACCREDITATIONS &amp; TRUST
             </span>
-            <h2 style={{ fontSize: 32, fontWeight: 900, margin: "8px 0" }}>Certified to Manage & Recycle</h2>
+            <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "clamp(28px, 4vw, 40px)", fontWeight: 600, margin: "8px 0", letterSpacing: "-0.02em" }}>Certified to Manage &amp; Recycle</h2>
             <p style={{ color: "#61776c", fontSize: 14 }}>
-              Fully licensed by Central & State Pollution Control Boards and accredited by international ISO standards
+              Fully licensed by Central &amp; State Pollution Control Boards and accredited by international ISO standards
             </p>
           </div>
 
-          <div className="cert-three-grid" style={{ gap: 20 }}>
+          <div className="cert-three-grid" style={{ gap: 28 }}>
             {/* Cert 1 */}
-            <div className="neo-card" style={{ background: "#ffffff", padding: 26, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <div style={{ borderTop: "2px solid #15803d", paddingTop: 20, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
-                  <div className="metric-icon-box mint" style={{ width: 52, height: 52 }}>
-                    <Award size={28} />
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
+                  <div className="metric-icon-box mint" style={{ width: 42, height: 42 }}>
+                    <Award size={22} />
                   </div>
-                  <span className="platform-badge doorstep" style={{ fontSize: 10 }}>
-                    🏛️ CPCB Approved
-                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: "#15803d" }}>CPCB Approved</span>
                 </div>
-
-                <h3 style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 900, color: "#14261f" }}>E-Waste Rules, 2016</h3>
-                <p style={{ fontSize: 13, color: "#546e63", lineHeight: 1.6, margin: "0 0 16px" }}>
-                  Official permission granted by Central Pollution Control Board (CPCB) for collection, transport, refurbishing, dismantling, and recycling across India.
+                <h3 style={{ margin: "0 0 8px", fontSize: 19, fontWeight: 800, color: "#14261f" }}>E-Waste Rules, 2016</h3>
+                <p style={{ fontSize: 14, color: "#546e63", lineHeight: 1.6, margin: "0 0 14px" }}>
+                  Official permission granted by Central Pollution Control Board (CPCB) for collection, transport, refurbishing, dismantling, and recycling across 17+ Indian states.
                 </p>
-
-                {/* Visual item badges */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
-                  <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#166534" }}>📜 CPCB/EW/2016 Reg</span>
-                  <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#166534" }}>🇮🇳 17+ Indian States</span>
-                  <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#166534" }}>✅ Form-6 Certificate</span>
-                </div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: "#15803d", paddingTop: 12, borderTop: "1px dashed #dcfce7", wordBreak: "break-all" }}>
-                ✓ Authorized Recycler No: CPCB/EW/MUM/2016
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#15803d" }}>
+                Reg: CPCB/EW/MUM/2016 · Form-6 Compliant
               </div>
             </div>
 
             {/* Cert 2 */}
-            <div className="neo-card" style={{ background: "#ffffff", padding: 26, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <div style={{ borderTop: "2px solid #0369a1", paddingTop: 20, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
-                  <div className="metric-icon-box cyan" style={{ width: 52, height: 52 }}>
-                    <ShieldCheck size={28} />
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
+                  <div className="metric-icon-box cyan" style={{ width: 42, height: 42 }}>
+                    <ShieldCheck size={22} />
                   </div>
-                  <span className="platform-badge itad" style={{ fontSize: 10 }}>
-                    🌊 Zero Discharge
-                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: "#0369a1" }}>Zero Discharge</span>
                 </div>
-
-                <h3 style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 900, color: "#14261f" }}>MPCB Consent to Operate</h3>
-                <p style={{ fontSize: 13, color: "#546e63", lineHeight: 1.6, margin: "0 0 16px" }}>
-                  Maharashtra Pollution Control Board authorized consent to operate recycling plant, ensuring zero liquid discharge and managed solid waste effluents.
+                <h3 style={{ margin: "0 0 8px", fontSize: 19, fontWeight: 800, color: "#14261f" }}>MPCB Consent to Operate</h3>
+                <p style={{ fontSize: 14, color: "#546e63", lineHeight: 1.6, margin: "0 0 14px" }}>
+                  Maharashtra Pollution Control Board authorized consent to operate our Thane &amp; Sakinaka facilities with zero liquid discharge and air-effluent clearance.
                 </p>
-
-                {/* Visual item badges */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
-                  <span style={{ fontSize: 11, background: "#e0f2fe", border: "1px solid #bae6fd", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#0369a1" }}>🏭 Sakinaka &amp; Thane Plant</span>
-                  <span style={{ fontSize: 11, background: "#e0f2fe", border: "1px solid #bae6fd", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#0369a1" }}>🛡️ Air &amp; Effluent Clearance</span>
-                  <span style={{ fontSize: 11, background: "#e0f2fe", border: "1px solid #bae6fd", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#0369a1" }}>♻️ Closed-Loop Eco</span>
-                </div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: "#0369a1", paddingTop: 12, borderTop: "1px dashed #e0f2fe", wordBreak: "break-all" }}>
-                ✓ MPCB Order No: MPCB/RO-MUM/CONSENT/2026
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#0369a1" }}>
+                Order: MPCB/RO-MUM/CONSENT/2026
               </div>
             </div>
 
             {/* Cert 3 */}
-            <div className="neo-card" style={{ background: "#ffffff", padding: 26, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+            <div style={{ borderTop: "2px solid #b45309", paddingTop: 20, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
-                  <div className="metric-icon-box amber" style={{ width: 52, height: 52 }}>
-                    <FileCheck size={28} />
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
+                  <div className="metric-icon-box amber" style={{ width: 42, height: 42 }}>
+                    <FileCheck size={22} />
                   </div>
-                  <span className="platform-badge" style={{ fontSize: 10, background: "#fef3c7", color: "#92400e" }}>
-                    🌐 Triple ISO Certified
-                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: "#b45309" }}>Triple ISO Certified</span>
                 </div>
-
-                <h3 style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 900, color: "#14261f" }}>ISO 9001 · 14001 · 27001</h3>
-                <p style={{ fontSize: 13, color: "#546e63", lineHeight: 1.6, margin: "0 0 16px" }}>
-                  Triple international standard certifications for Quality Management System, Environmental Sustainability, and ISO/IEC 27001 Information &amp; Data Security.
+                <h3 style={{ margin: "0 0 8px", fontSize: 19, fontWeight: 800, color: "#14261f" }}>ISO 9001 · 14001 · 27001</h3>
+                <p style={{ fontSize: 14, color: "#546e63", lineHeight: 1.6, margin: "0 0 14px" }}>
+                  International certifications for Quality Management (9001), Environmental Sustainability (14001), and Information &amp; Data Security (27001).
                 </p>
-
-                {/* Visual item badges */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
-                  <span style={{ fontSize: 11, background: "#fef3c7", border: "1px solid #fde68a", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#92400e" }}>🏅 ISO 9001 Quality</span>
-                  <span style={{ fontSize: 11, background: "#fef3c7", border: "1px solid #fde68a", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#92400e" }}>🌱 ISO 14001 Environment</span>
-                  <span style={{ fontSize: 11, background: "#fef3c7", border: "1px solid #fde68a", padding: "3px 8px", borderRadius: 6, fontWeight: 700, color: "#92400e" }}>🔒 ISO 27001 Security</span>
-                </div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: "#b45309", paddingTop: 12, borderTop: "1px dashed #fef3c7", wordBreak: "break-all" }}>
-                ✓ Certified Quality, Security &amp; Environmental Audited
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#b45309" }}>
+                Audited Quality, Security &amp; Environment
               </div>
             </div>
           </div>
@@ -1750,17 +1534,17 @@ export function HomeExperience() {
       </section>
 
       {/* 7.5. INTERACTIVE FAQ ACCORDION SECTION */}
-      <section id="faq" style={{ padding: "64px 0", background: "#ffffff", borderTop: "2px solid #152922", borderBottom: "2px solid #152922" }}>
+      <section id="faq" style={{ padding: "64px 0", background: "rgba(255, 255, 255, 0.65)", borderTop: "1px solid #e6dfd3", borderBottom: "1px solid #e6dfd3", position: "relative", zIndex: 1 }}>
         <div className="container">
-          <div style={{ textAlign: "center", maxWidth: 650, margin: "0 auto 40px" }}>
+          <div style={{ textAlign: "center", maxWidth: 650, margin: "0 auto 36px" }}>
             <span className="eyebrow" style={{ justifyContent: "center" }}>FREQUENTLY ASKED QUESTIONS</span>
-            <h2 style={{ fontSize: 32, fontWeight: 900, margin: "8px 0" }}>Everything You Need to Know</h2>
+            <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "clamp(28px, 4vw, 40px)", fontWeight: 600, margin: "8px 0", letterSpacing: "-0.02em" }}>Everything You Need to Know</h2>
             <p style={{ color: "#61776c", fontSize: 14 }}>
               Clear answers about doorstep recycling, legal CPCB compliance, and instant UPI cashouts.
             </p>
           </div>
 
-          <div style={{ maxWidth: 840, margin: "0 auto", display: "grid", gap: 14 }}>
+          <div style={{ maxWidth: 800, margin: "0 auto", borderTop: "1px solid #e6dfd3" }}>
             {[
               {
                 q: "What types of e-waste and scrap does BWM collect?",
@@ -1779,25 +1563,29 @@ export function HomeExperience() {
                 a: "We provide DoD 5220.22-M compliant software data erasure or physical hard drive degaussing and shredding, accompanied by a serial-number-matched Data Destruction Certificate."
               }
             ].map((faq, idx) => (
-              <div
+              <button
                 key={idx}
-                className="neo-card"
+                type="button"
                 onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
                 style={{
-                  background: openFaqIndex === idx ? "#f0fdf4" : "#ffffff",
-                  border: "1.5px solid #152922",
-                  padding: 20,
+                  width: "100%",
+                  textAlign: "left",
+                  background: openFaqIndex === idx ? "#faf8f5" : "transparent",
+                  border: "none",
+                  borderBottom: "1px solid #e6dfd3",
+                  padding: "18px 14px",
                   cursor: "pointer",
-                  transition: "all 0.2s ease"
+                  transition: "background-color 0.15s ease"
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <h4 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: "#14261f" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+                  <h4 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#14261f" }}>
                     {faq.q}
                   </h4>
                   <ChevronDown
                     size={20}
                     style={{
+                      flexShrink: 0,
                       transform: openFaqIndex === idx ? "rotate(180deg)" : "rotate(0deg)",
                       transition: "transform 0.2s ease",
                       color: "#15803d"
@@ -1805,74 +1593,82 @@ export function HomeExperience() {
                   />
                 </div>
                 {openFaqIndex === idx && (
-                  <p style={{ margin: "12px 0 0", fontSize: 14, color: "#546e63", lineHeight: 1.6, borderTop: "1px dashed #cce7d8", paddingTop: 12 }}>
+                  <p style={{ margin: "10px 0 0", fontSize: 14, color: "#546e63", lineHeight: 1.6 }}>
                     {faq.a}
                   </p>
                 )}
-              </div>
+              </button>
             ))}
           </div>
         </div>
       </section>
 
       {/* 8. BOTTOM ENTER BWM CALL TO ACTION BANNER */}
-      <section style={{ padding: "64px 0", background: "#152922", color: "#ffffff" }}>
+      <section style={{ padding: "56px 0", background: "#152922", color: "#ffffff" }}>
         <div className="container">
           <div
-            className="neo-card"
             style={{
-              background: "linear-gradient(135deg, #12261e 0%, #1e4537 100%)",
-              border: "2px solid #4ade80",
-              color: "#ffffff",
-              padding: 36,
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
               flexWrap: "wrap",
-              gap: 24,
-              boxShadow: "6px 6px 0 #152922"
+              gap: 24
             }}
           >
             <div>
-              <span className="platform-badge doorstep" style={{ display: "inline-block", marginBottom: 12 }}>
-                Get Started Today
+              <span style={{ display: "inline-block", marginBottom: 10, fontSize: 11, fontWeight: 800, letterSpacing: "0.08em", color: "#4ade80", textTransform: "uppercase" }}>
+                R-Cube (R3) · B2C Marketplace
               </span>
-              <h2 style={{ fontSize: 32, fontWeight: 900, margin: "0 0 10px" }}>
-                Ready to recycle responsibly with BWM?
+              <h2 style={{ fontFamily: "var(--font-display), Georgia, serif", fontSize: "clamp(26px, 4vw, 38px)", fontWeight: 600, margin: "0 0 10px", letterSpacing: "-0.02em" }}>
+                Ready to give your old items a new purpose?
               </h2>
-              <p style={{ color: "#a7c7ba", fontSize: 15, margin: 0, maxWidth: 580 }}>
-                Log in or register your account to book doorstep pickups, manage high-tonnage corporate leads, or dispatch collection vehicles.
+              <p style={{ color: "#b6d2c7", fontSize: 15, margin: 0, maxWidth: 580, lineHeight: 1.6 }}>
+                Snap photos, pick a doorstep slot, or join as a local B2C collection partner on BWM by R-Cube (R3).
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => openEnterBWM("select_role")}
-              className="neo-btn neo-btn-mint"
-              style={{ padding: "16px 36px", fontSize: 16, fontWeight: 900 }}
-            >
-              <Zap size={20} /> Enter BWM Platform <ArrowRight size={18} />
-            </button>
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+              <Link
+                href="/dashboard/user"
+                className="neo-btn neo-btn-mint"
+                style={{ padding: "14px 26px", fontSize: 15, fontWeight: 800 }}
+              >
+                <Zap size={18} /> Sell / Recycle Now <ArrowRight size={16} />
+              </Link>
+              <Link
+                href="/portal?role=vendor"
+                className="neo-btn neo-btn-amber"
+                style={{ padding: "14px 22px", fontSize: 15, fontWeight: 800 }}
+              >
+                <Truck size={18} /> Become a B2C Vendor
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 9. AUTHENTIC BWM LIGHT CORPORATE FOOTER (Seamless Light Theme - NO Cards) */}
-      <footer id="contact" style={{ background: "#ffffff", borderTop: "2px solid #152922", color: "#14261f", padding: "64px 0 32px" }}>
+      {/* 9. AUTHENTIC BWM LIGHT CORPORATE FOOTER */}
+      <footer id="contact" style={{ background: "#faf8f5", borderTop: "1px solid #e6dfd3", color: "#14261f", padding: "56px 0 32px" }}>
         <div className="container">
           <div className="footer-four-grid" style={{ marginBottom: 48 }}>
             {/* Col 1: Brand & Mission */}
             <div>
               <Brand theme="light" />
               <p style={{ color: "#546e63", fontSize: 13, lineHeight: 1.6, margin: "16px 0 20px" }}>
-                Bhangarwala Waste Management Private Limited is on a mission to Achieve Sustainability through Circularity by providing certified E-Waste &amp; IT Asset Disposal services across India.
+                R-Cube (R3) operates the BWM circular marketplace on a mission to Reduce, Reuse, and Recycle electronics, metals, paper, and appliances responsibly across India.
               </p>
 
               {/* Visual badges */}
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
-                <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "4px 10px", borderRadius: 20, fontWeight: 800, color: "#166534" }}>🇮🇳 Made in India</span>
-                <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "4px 10px", borderRadius: 20, fontWeight: 800, color: "#166534" }}>🌱 Zero Landfill</span>
-                <span style={{ fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "4px 10px", borderRadius: 20, fontWeight: 800, color: "#166534" }}>⚡ 100% Circular</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "4px 10px", borderRadius: 20, fontWeight: 800, color: "#166534" }}>
+                  <Globe size={12} /> Made in India
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "4px 10px", borderRadius: 20, fontWeight: 800, color: "#166534" }}>
+                  <Leaf size={12} /> Zero Landfill
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, background: "#f0fdf4", border: "1px solid #bbf7d0", padding: "4px 10px", borderRadius: 20, fontWeight: 800, color: "#166534" }}>
+                  <Recycle size={12} /> R-Cube (R3)
+                </span>
               </div>
 
               <button
@@ -1881,17 +1677,18 @@ export function HomeExperience() {
                 className="neo-btn neo-btn-mint"
                 style={{ padding: "10px 20px", fontSize: 13, fontWeight: 800 }}
               >
-                <Zap size={14} /> Enter BWM Workspace
+                <Zap size={14} /> Open Access Gateway
               </button>
             </div>
 
             {/* Col 2: Corporate Office */}
             <div>
-              <div className="footer-section-title">
-                🏢 CORPORATE HEADQUARTERS
+              <div className="footer-section-title" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <Building2 size={14} color="#15803d" />
+                <span>CORPORATE HEADQUARTERS</span>
               </div>
               <p style={{ fontSize: 13, color: "#546e63", lineHeight: 1.6, margin: "14px 0 16px" }}>
-                <strong style={{ color: "#14261f", fontSize: 14, display: "block", marginBottom: 4 }}>BWM Group Corporate Office:</strong>
+                <strong style={{ color: "#14261f", fontSize: 14, display: "block", marginBottom: 4 }}>R-Cube (R3) Corporate Office:</strong>
                 A/601, 6th Floor, Crescent Business Square,<br />
                 Khairani Road, Sakinaka, Andheri (East),<br />
                 Mumbai, Maharashtra - 400072.
@@ -1899,21 +1696,22 @@ export function HomeExperience() {
 
               <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 12, fontWeight: 800 }}>
                 <a href="tel:+918655113333" style={{ color: "#15803d", textDecoration: "none", display: "flex", alignItems: "center", gap: 6 }}>
-                  📞 <span>Helpline: +91-8655113333 / +91-7710903010</span>
+                  <Phone size={13} /> <span>Helpline: +91-8655113333 / +91-7710903010</span>
                 </a>
                 <a href="mailto:info@bwmgroup.in" style={{ color: "#0369a1", textDecoration: "none", display: "flex", alignItems: "center", gap: 6 }}>
-                  ✉️ <span>Email: info@bwmgroup.in</span>
+                  <Mail size={13} /> <span>Email: info@bwmgroup.in</span>
                 </a>
               </div>
             </div>
 
             {/* Col 3: Recycling Plant */}
             <div>
-              <div className="footer-section-title">
-                🏭 RECYCLING &amp; SMELTING PLANT
+              <div className="footer-section-title" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <Factory size={14} color="#0369a1" />
+                <span>RECYCLING &amp; SMELTING PLANT</span>
               </div>
               <p style={{ fontSize: 13, color: "#546e63", lineHeight: 1.6, margin: "14px 0 16px" }}>
-                <strong style={{ color: "#14261f", fontSize: 14, display: "block", marginBottom: 4 }}>BWM Authorized Facility:</strong>
+                <strong style={{ color: "#14261f", fontSize: 14, display: "block", marginBottom: 4 }}>R-Cube (R3) Authorized Facility:</strong>
                 Plot No 13, House Number 475,<br />
                 Juna Survey No. 245, New Survey No. 80/2,<br />
                 Dahisar Nori, Walivli Taluka,<br />
@@ -1922,62 +1720,66 @@ export function HomeExperience() {
 
               <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 12, fontWeight: 800 }}>
                 <span style={{ color: "#b45309", display: "flex", alignItems: "center", gap: 6 }}>
-                  ⏰ <span>Hours: Mon - Fri 09:30 - 19:00 IST</span>
+                  <Clock size={13} /> <span>Hours: Mon - Fri 09:30 - 19:00 IST</span>
                 </span>
                 <span style={{ color: "#15803d", display: "flex", alignItems: "center", gap: 6 }}>
-                  ⚡ <span>Capacity: 50,000+ MT / Year</span>
+                  <Zap size={13} /> <span>Capacity: 50,000+ MT / Year</span>
                 </span>
               </div>
             </div>
 
             {/* Col 4: Quick Navigation */}
             <div>
-              <div className="footer-section-title">
-                🚀 WORKSPACE GATEWAYS
+              <div className="footer-section-title" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <Sparkles size={14} color="#b45309" />
+                <span>B2C MARKETPLACE LINKS</span>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 14 }}>
                 <Link href="/dashboard/user" className="footer-light-link">
-                  <span>👤 User Pickup Workspace</span>
-                  <ArrowRight size={13} color="#15803d" />
-                </Link>
-                <Link href="/dashboard/vendor/b2b" className="footer-light-link">
-                  <span>💼 Vendor B2B Portal</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><User size={13} color="#15803d" /> Customer App (Sell / Pickup)</span>
                   <ArrowRight size={13} color="#15803d" />
                 </Link>
                 <Link href="/dashboard/vendor/b2c" className="footer-light-link">
-                  <span>🚚 Vendor B2C Fleet</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><Truck size={13} color="#0369a1" /> B2C Collector Partner App</span>
+                  <ArrowRight size={13} color="#15803d" />
+                </Link>
+                <Link href="/portal" className="footer-light-link">
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><LockKeyhole size={13} color="#152922" /> BWM Access Portal</span>
                   <ArrowRight size={13} color="#15803d" />
                 </Link>
                 <a href="#rates" className="footer-light-link">
-                  <span>📊 Live Scrap Rates</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><BarChart3 size={13} color="#b45309" /> Indicative Scrap Rates</span>
                   <ArrowRight size={13} color="#15803d" />
                 </a>
                 <a href="#services" className="footer-light-link">
-                  <span>🔒 ITAD Data Erasure</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><Recycle size={13} color="#15803d" /> Accepted Materials</span>
                   <ArrowRight size={13} color="#15803d" />
                 </a>
               </div>
             </div>
           </div>
 
-          <div style={{ borderTop: "2px solid #152922", paddingTop: 24, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14 }}>
-            <small style={{ color: "#61776c", fontWeight: 700, fontSize: 12 }}>
-              © 2026 Bhangarwala Waste Management Pvt. Ltd. (BWM Group) · All Rights Reserved.
+          <div style={{ borderTop: "1px solid #e6dfd3", paddingTop: 22, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14 }}>
+            <small style={{ color: "#61776c", fontWeight: 600, fontSize: 12 }}>
+              © 2026 R-Cube (R3) · BWM Circular Marketplace · All Rights Reserved.
             </small>
-            <div style={{ display: "flex", gap: 16, fontSize: 12, fontWeight: 800 }}>
-              <span style={{ background: "#dcfce7", border: "1px solid #152922", color: "#166534", padding: "4px 10px", borderRadius: 20 }}>🟢 CPCB Certified Platform</span>
-              <span style={{ background: "#e0f2fe", border: "1px solid #152922", color: "#0369a1", padding: "4px 10px", borderRadius: 20 }}>🛡️ ISO 27001 Secured</span>
+            <div style={{ display: "flex", gap: 10, fontSize: 12, fontWeight: 700, flexWrap: "wrap" }}>
+              <span style={{ background: "#eef4f1", color: "#166534", padding: "5px 12px", borderRadius: 999 }}>CPCB Certified Platform</span>
+              <span style={{ background: "#e0f2fe", color: "#0369a1", padding: "5px 12px", borderRadius: 999 }}>ISO 27001 Secured</span>
             </div>
           </div>
         </div>
       </footer>
 
       {/* 10. INTERACTIVE ENTER BWM MODAL */}
-      <EnterBWMModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        initialView={initialView}
-      />
+      {modalOpen && (
+        <EnterBWMModal
+          key={initialView}
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          initialView={initialView}
+        />
+      )}
     </main>
   );
 }

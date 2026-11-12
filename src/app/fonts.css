@@ -1,1 +1,4 @@
-:root { --font-sans: Arial, sans-serif; --font-display: Georgia, serif; }
+:root {
+  --font-sans: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+}

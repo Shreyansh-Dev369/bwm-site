@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     workerThreads: false,
+    proxyClientMaxBodySize: "20mb",
+  },
+  async rewrites() {
+    const fastapiBase = (process.env.FASTAPI_BACKEND_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+    return [
+      {
+        source: "/api/v1/:path*",
+        destination: `${fastapiBase}/api/v1/:path*`,
+      },
+    ];
   },
 };
 

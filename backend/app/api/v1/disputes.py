@@ -124,7 +124,7 @@ async def get_dispute_detail(dispute_id: str, db: AsyncSession = Depends(get_db)
     dispute = res.scalar_one_or_none()
 
     if not dispute:
-        raise HTTPException(status_code=44, detail="Dispute not found")
+        raise HTTPException(status_code=404, detail="Dispute not found")
 
     t_stmt = select(DisputeTimeline).where(DisputeTimeline.dispute_id == dispute_id).order_by(DisputeTimeline.created_at.asc())
     t_res = await db.execute(t_stmt)
@@ -174,7 +174,7 @@ async def add_dispute_timeline(dispute_id: str, req: AddDisputeTimelineRequest, 
     dispute = res.scalar_one_or_none()
 
     if not dispute:
-        raise HTTPException(status_code=44, detail="Dispute not found")
+        raise HTTPException(status_code=404, detail="Dispute not found")
 
     timeline = DisputeTimeline(
         dispute_id=dispute.id,
@@ -201,7 +201,7 @@ async def resolve_dispute(dispute_id: str, req: ResolveDisputeRequest, db: Async
     dispute = res.scalar_one_or_none()
 
     if not dispute:
-        raise HTTPException(status_code=44, detail="Dispute not found")
+        raise HTTPException(status_code=404, detail="Dispute not found")
 
     dispute.status = "RESOLVED"
     dispute.assigned_agent_id = req.agent_id

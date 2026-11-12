@@ -22,6 +22,7 @@ from app.api.v1.communication import router as communication_router
 from app.api.v1.disputes import router as disputes_router
 from app.api.v1.documents import router as documents_router
 from app.api.v1.b2b import router as b2b_router
+from app.api.v1.vendor_b2c import router as vendor_b2c_router
 
 api_v1_router = APIRouter(prefix="/api/v1")
 api_v1_router.include_router(auth_router)
@@ -47,3 +48,4 @@ api_v1_router.include_router(communication_router)
 api_v1_router.include_router(disputes_router)
 api_v1_router.include_router(documents_router)
 api_v1_router.include_router(b2b_router)
+api_v1_router.include_router(vendor_b2c_router)

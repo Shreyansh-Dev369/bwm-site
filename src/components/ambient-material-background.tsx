@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import { usePathname } from "next/navigation";
 
 export type BackgroundIntensity = "marketing" | "customer" | "vendor" | "minimal";
@@ -9,233 +9,45 @@ interface AmbientMaterialBackgroundProps {
   intensity?: BackgroundIntensity;
 }
 
-interface MaterialParticle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  size: number;
-  alpha: number;
-  angle: number;
-  rotationSpeed: number;
-  type: "copper" | "aluminium" | "circuit_node" | "chip" | "data_stream";
-  color: string;
-}
+const PAPER_GRAIN_DATA_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.08 0 0 0 0 0.16 0 0 0 0 0.13 0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
 
+/**
+ * Multi-layered, performance-first organic backdrop:
+ * 1. Botanical sage, sky-mist & warm amber radial aurora washes.
+ * 2. Cached inline SVG fractal micro-grain tile (unbleached editorial paper feel, zero DOM filter lag).
+ * 3. Delicate circularity topographic contour arcs (only on marketing / customer views).
+ */
 export function AmbientMaterialBackground({ intensity }: AmbientMaterialBackgroundProps) {
   const pathname = usePathname() || "/";
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const mousePosRef = useRef<{ x: number; y: number }>({ x: -1000, y: -1000 });
 
-  // Automatic page-type intensity detection if not explicitly passed
   let currentIntensity: BackgroundIntensity = intensity || "marketing";
   if (!intensity) {
     if (pathname.includes("/dashboard/vendor") || pathname.includes("/admin")) {
       currentIntensity = "vendor";
     } else if (pathname.includes("/dashboard") || pathname.includes("/portal")) {
       currentIntensity = "customer";
-    } else if (pathname.includes("/qc") || pathname.includes("/auth")) {
-      currentIntensity = "minimal";
     } else {
       currentIntensity = "marketing";
     }
   }
 
-  // Opacity map tuned for readability & Apple/Awwwards subtle elegance
-  const opacityMap: Record<BackgroundIntensity, number> = {
-    marketing: 0.22,
-    customer: 0.12,
-    vendor: 0.08,
-    minimal: 0.04
+  const isMarketing = currentIntensity === "marketing";
+  const isCustomer = currentIntensity === "customer";
+
+  const auroraOpacity: Record<BackgroundIntensity, number> = {
+    marketing: 0.92,
+    customer: 0.55,
+    vendor: 0.3,
+    minimal: 0.2,
   };
 
-  const targetOpacity = opacityMap[currentIntensity];
-
-  // 1. Detect prefers-reduced-motion
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mediaQuery.matches) {
-      setPrefersReducedMotion(true);
-    }
-    const handleChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
-
-  // Mouse move tracking for subtle particle magnetic push
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-    const handleMouseMove = (e: MouseEvent) => {
-      mousePosRef.current = { x: e.clientX, y: e.clientY };
-    };
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [prefersReducedMotion]);
-
-  // 2. Ultra-HD Material Intelligence Canvas Engine
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animId: number;
-    let width = 0;
-    let height = 0;
-
-    const updateDimensions = () => {
-      if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
-    };
-
-    updateDimensions();
-    window.addEventListener("resize", updateDimensions, { passive: true });
-
-    // Initialize Material Intelligence particles: Copper, Aluminium, Circuit Nodes, Micro Chips
-    const count = Math.min(Math.floor(width / 32), 48);
-    const particles: MaterialParticle[] = [];
-
-    const particleTypes: Array<MaterialParticle["type"]> = [
-      "copper",
-      "aluminium",
-      "circuit_node",
-      "chip",
-      "data_stream"
-    ];
-
-    const colors = {
-      copper: "rgba(217, 119, 6, 0.55)",       // Metallic Warm Copper
-      aluminium: "rgba(56, 189, 248, 0.45)",   // Metallic Silver Cyan
-      circuit_node: "rgba(74, 222, 128, 0.65)",// Emerald Tech Node
-      chip: "rgba(20, 38, 31, 0.35)",         // Micro-silicon Dark Green
-      data_stream: "rgba(45, 212, 191, 0.5)"   // Teal Pulse Stream
-    };
-
-    for (let i = 0; i < count; i++) {
-      const pType = particleTypes[i % particleTypes.length];
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
-        size: pType === "chip" ? 3 : pType === "copper" ? 2.5 : 2,
-        alpha: Math.random() * 0.4 + 0.25,
-        angle: Math.random() * Math.PI * 2,
-        rotationSpeed: (Math.random() - 0.5) * 0.015,
-        type: pType,
-        color: colors[pType]
-      });
-    }
-
-    let scrollY = window.scrollY;
-    const handleScroll = () => {
-      scrollY = window.scrollY;
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      const mouseX = mousePosRef.current.x;
-      const mouseY = mousePosRef.current.y;
-
-      // Render subtle circuit trace lines between nearby nodes
-      ctx.lineWidth = 0.6;
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < 135) {
-            const lineAlpha = (1 - dist / 135) * 0.12;
-            ctx.strokeStyle = `rgba(74, 222, 128, ${lineAlpha})`;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Render Material Intelligence Particles with dynamic rotation, mouse push & parallax
-      particles.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy - scrollY * 0.00004;
-        p.angle += p.rotationSpeed;
-
-        // Subtle mouse repulsion effect
-        if (mouseX >= 0 && mouseY >= 0) {
-          const mdx = p.x - mouseX;
-          const mdy = p.y - mouseY;
-          const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
-          if (mdist < 130 && mdist > 0) {
-            const force = (130 - mdist) / 130;
-            p.x += (mdx / mdist) * force * 0.6;
-            p.y += (mdy / mdist) * force * 0.6;
-          }
-        }
-
-        if (p.x < -10) p.x = width + 10;
-        if (p.x > width + 10) p.x = -10;
-        if (p.y < -10) p.y = height + 10;
-        if (p.y > height + 10) p.y = -10;
-
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.angle);
-        ctx.fillStyle = p.color;
-
-        if (p.type === "copper") {
-          // Elongated copper wire/flake fragment
-          ctx.fillRect(-p.size, -p.size / 2, p.size * 2, p.size);
-        } else if (p.type === "aluminium") {
-          // Metallic diamond flake
-          ctx.beginPath();
-          ctx.moveTo(0, -p.size * 1.2);
-          ctx.lineTo(p.size, 0);
-          ctx.lineTo(0, p.size * 1.2);
-          ctx.lineTo(-p.size, 0);
-          ctx.closePath();
-          ctx.fill();
-        } else if (p.type === "chip") {
-          // Square micro-silicon chip
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-        } else if (p.type === "data_stream") {
-          // Glowing cyan data pulse with tail
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size * 1.1, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          // Circuit node dot
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.restore();
-      });
-
-      animId = requestAnimationFrame(render);
-    };
-
-    render();
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener("resize", updateDimensions);
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, [prefersReducedMotion]);
+  const grainOpacity: Record<BackgroundIntensity, number> = {
+    marketing: 0.62,
+    customer: 0.38,
+    vendor: 0.22,
+    minimal: 0.18,
+  };
 
   return (
     <div
@@ -245,61 +57,101 @@ export function AmbientMaterialBackground({ intensity }: AmbientMaterialBackgrou
         inset: 0,
         pointerEvents: "none",
         zIndex: 0,
-        opacity: targetOpacity,
-        transition: "opacity 0.5s ease-out",
-        overflow: "hidden"
+        overflow: "hidden",
       }}
     >
-      {/* 1. LAYER 1: AMBIENT BWM MATERIAL INTELLIGENCE VIDEO LAYER */}
-      {!prefersReducedMotion && (
-        <video
-          ref={videoRef}
-          src="/videos/bwm_ambient_flow.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="metadata"
-          style={{
-            position: "absolute",
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            top: 0,
-            left: 0,
-            filter: "contrast(1.06) brightness(0.98)",
-            mixBlendMode: "multiply"
-          }}
-        />
-      )}
-
-      {/* 2. SEAMLESS SOFT EDGE BLENDING MASK — Fades edges cleanly into #faf8f5 ivory theme */}
+      {/* Layer 1: Organic Mesh Aurora */}
       <div
         style={{
           position: "absolute",
           inset: 0,
-          background: `
-            radial-gradient(ellipse at center, transparent 25%, rgba(250, 248, 245, 0.45) 70%, #faf8f5 100%),
-            linear-gradient(to bottom, #faf8f5 0%, transparent 10%, transparent 90%, #faf8f5 100%),
-            linear-gradient(to right, #faf8f5 0%, transparent 8%, transparent 92%, #faf8f5 100%)
+          opacity: auroraOpacity[currentIntensity],
+          backgroundImage: `
+            radial-gradient(ellipse 56% 48% at 8% 10%, rgba(134, 239, 172, 0.28) 0%, rgba(187, 247, 208, 0.09) 48%, transparent 74%),
+            radial-gradient(ellipse 50% 44% at 92% 14%, rgba(125, 211, 252, 0.22) 0%, rgba(186, 230, 253, 0.08) 45%, transparent 72%),
+            radial-gradient(ellipse 54% 46% at 78% 76%, rgba(253, 230, 138, 0.22) 0%, rgba(254, 243, 199, 0.08) 46%, transparent 72%),
+            radial-gradient(ellipse 46% 40% at 18% 82%, rgba(167, 243, 208, 0.16) 0%, transparent 68%)
           `,
-          pointerEvents: "none"
         }}
       />
 
-      {/* 3. LAYER 2: INTERACTIVE MATERIAL INTELLIGENCE PARTICLE CANVAS */}
-      {!prefersReducedMotion && (
-        <canvas
-          ref={canvasRef}
+      {/* Layer 2: Cached Unbleached Editorial Paper Micro-Grain */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          opacity: grainOpacity[currentIntensity],
+          backgroundImage: PAPER_GRAIN_DATA_URI,
+          backgroundRepeat: "repeat",
+          backgroundSize: "160px 160px",
+        }}
+      />
+
+      {/* Layer 3: Delicate Topographic Circularity Contours */}
+      {(isMarketing || isCustomer) && (
+        <svg
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+          fill="none"
           style={{
+            position: "absolute",
+            inset: 0,
             width: "100%",
             height: "100%",
-            display: "block",
-            position: "relative",
-            zIndex: 2,
-            pointerEvents: "none"
+            opacity: isMarketing ? 0.55 : 0.24,
           }}
-        />
+        >
+          {/* Upper orbital contour arc */}
+          <path
+            d="M-80 260 C 260 110, 560 40, 920 150 C 1180 230, 1360 180, 1520 70"
+            stroke="#15803d"
+            strokeOpacity="0.11"
+            strokeWidth="1.25"
+            strokeDasharray="5 9"
+          />
+          <path
+            d="M-120 340 C 220 210, 540 160, 880 255 C 1160 335, 1360 285, 1540 190"
+            stroke="#152922"
+            strokeOpacity="0.065"
+            strokeWidth="1"
+          />
+
+          {/* Subtle R-Cube circular ring halo on top-right */}
+          <circle
+            cx="1190"
+            cy="210"
+            r="260"
+            stroke="#15803d"
+            strokeOpacity="0.085"
+            strokeWidth="1"
+          />
+          <circle
+            cx="1190"
+            cy="210"
+            r="345"
+            stroke="#0369a1"
+            strokeOpacity="0.065"
+            strokeWidth="1"
+            strokeDasharray="3 10"
+          />
+
+          {/* Lower gentle horizon ripple */}
+          <path
+            d="M-60 720 C 310 610, 690 790, 1080 680 C 1270 626, 1390 660, 1500 710"
+            stroke="#b45309"
+            strokeOpacity="0.08"
+            strokeWidth="1.1"
+          />
+          <circle
+            cx="210"
+            cy="740"
+            r="190"
+            stroke="#15803d"
+            strokeOpacity="0.075"
+            strokeWidth="1"
+            strokeDasharray="4 8"
+          />
+        </svg>
       )}
     </div>
   );

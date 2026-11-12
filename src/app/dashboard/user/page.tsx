@@ -1,5 +1,5 @@
-import { DashboardShell } from "@/components/dashboard-shell";
+import { CustomerHomeExperience } from "@/components/b2c/CustomerHomeExperience";
 
 export const dynamic = "force-dynamic";
 
-export default function UserDashboard() { return <DashboardShell type="user" />; }
+export default function UserDashboard() { return <CustomerHomeExperience />; }

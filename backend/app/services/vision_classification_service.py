@@ -221,6 +221,52 @@ class BWMProductionVLMProvider(BaseVisionModelProvider):
         self.pixel_classifier = BWMVisualPixelClassifier()
         self.deep_classifier = BWMDeepVisionModel()
 
+    @staticmethod
+    def _extract_multi_item_segments(combined_text: str) -> List[Dict[str, Any]]:
+        """
+        Parse multi-item cues (e.g. '8 plastic bottles, 1 ceiling fan, 2 metal containers')
+        or keyword patterns into candidate item structures without inventing physical weights.
+        """
+        import re
+        patterns = [
+            (r"(?:(\d+)\s*)?(?:plastic\s*bottles?|pet\s*bottles?|water\s*bottles?)", "PL.PET.BOTTLES", "PLASTIC", "Plastic Bottles (PET)", 0.88),
+            (r"(?:(\d+)\s*)?(?:plastic\s*containers?|buckets?|tubs?|hdpe)", "PL.HDPE.CONTAINERS", "PLASTIC", "Plastic Containers & Buckets", 0.84),
+            (r"(?:(\d+)\s*)?(?:newspapers?|raddi|old\s*papers?)", "PAP.NEWS.NEWSPAPER", "PAPER", "Newspapers", 0.90),
+            (r"(?:(\d+)\s*)?(?:cardboard|cartons?|occ|corrugated|boxes?)", "PAP.OCC.CORRUGATED", "PAPER", "Cardboard Boxes", 0.89),
+            (r"(?:(\d+)\s*)?(?:books?|notebooks?|magazines?)", "PAP.BOOK.MIXED", "PAPER", "Books & Office Paper", 0.85),
+            (r"(?:(\d+)\s*)?(?:ceiling\s*fans?|table\s*fans?|pedestal\s*fans?|fans?)", "APPL.FAN.CEILING", "APPLIANCES", "Ceiling / Pedestal Fan", 0.87),
+            (r"(?:(\d+)\s*)?(?:metal\s*containers?|aluminium\s*cans?|tins?|utensils?)", "MET.MIX.HOUSEHOLD", "METAL", "Household Metal Containers & Scrap", 0.83),
+            (r"(?:(\d+)\s*)?(?:iron|steel|rods?|grilles?)", "MET.FE.IRON_STEEL", "METAL", "Iron & Steel Scrap", 0.84),
+            (r"(?:(\d+)\s*)?(?:copper|wire|wires?|cables?)", "CBL.CU.BERRY_BRIGHT", "METAL", "Copper Items & Cables", 0.88),
+            (r"(?:(\d+)\s*)?(?:brass|taps?|valves?)", "MET.BR.BRASS", "METAL", "Brass Items & Fittings", 0.85),
+            (r"(?:(\d+)\s*)?(?:computer\s*monitors?|monitors?|displays?|screens?)", "EW.MON.DISPLAY", "EWASTE", "Computer Monitor / Display", 0.86),
+            (r"(?:(\d+)\s*)?(?:laptops?|macbooks?|thinkpads?|computers?|notebooks?)", "EW.COMP.LAPTOP_GAMING", "EWASTE", "Computers & Laptops", 0.90),
+            (r"(?:(\d+)\s*)?(?:mobile\s*phones?|smartphones?|phones?)", "EW.MOB.SMARTPHONE", "EWASTE", "Mobile Phones", 0.89),
+            (r"(?:(\d+)\s*)?(?:chargers?|adapters?)", "EW.ACC.CHARGERS_CABLES", "EWASTE", "Chargers & Cables", 0.84),
+            (r"(?:(\d+)\s*)?(?:washing\s*machines?|washers?)", "APPL.WASH.AUTO", "APPLIANCES", "Washing Machine", 0.91),
+            (r"(?:(\d+)\s*)?(?:refrigerators?|fridges?)", "COOL.REF.SINGLE_DOOR", "COOLING", "Refrigerator", 0.90),
+            (r"(?:(\d+)\s*)?(?:air\s*conditioners?|split\s*ac|window\s*ac|\bac\b)", "APPL.COOL.AC", "COOLING", "Air Conditioner", 0.89),
+            (r"(?:(\d+)\s*)?(?:swollen\s*battery|leaking\s*battery|acid|paint|solvent|chemical|medical\s*waste)", "HAZ.CHEM.ACID_SOLVENT", "RESTRICTED", "Restricted / Hazardous Material", 0.82),
+            (r"(?:(\d+)\s*)?(?:inverter\s*batter(?:y|ies)|lead\s*batter(?:y|ies)|batter(?:y|ies))", "BAT.INVERTER.LEAD", "BATTERY", "Inverter / Lead-Acid Battery", 0.87),
+        ]
+
+        found: List[Dict[str, Any]] = []
+        seen_codes: set[str] = set()
+        for pat, code, cat_key, label, conf in patterns:
+            m = re.search(pat, combined_text)
+            if m and code not in seen_codes:
+                seen_codes.add(code)
+                qty = int(m.group(1)) if m.group(1) and m.group(1).isdigit() else 1
+                found.append({
+                    "material_code": code,
+                    "category_key": cat_key,
+                    "label": label,
+                    "estimated_count": max(1, min(qty, 99)),
+                    "classification_confidence": conf,
+                    "is_unsupported_or_hazardous": code.startswith("HAZ."),
+                })
+        return found
+
     async def classify_images(
         self,
         image_inputs: List[str],
@@ -230,70 +276,185 @@ class BWMProductionVLMProvider(BaseVisionModelProvider):
         if not image_inputs:
             image_inputs = ["sample_dell_laptop.jpg"]
 
-        first_input = image_inputs[0]
-        img_bytes = decode_image_bytes(first_input)
-        
-        # Step 1: Preprocessing & PIL Quality Inspection
-        quality_report = analyze_image_quality(img_bytes, first_input)
+        query_str = (user_context.get("query") if user_context else "") or ""
 
-        # Image Hash duplicate detection across inputs
-        hashes = [hashlib.md5(img.encode("utf-8")).hexdigest() for img in image_inputs]
-        if len(hashes) != len(set(hashes)):
+        # Map neural taxonomy codes to B2CMaterialSpec lookup codes
+        b2c_spec_code_map = {
+            "PAP.BOX.OCC_CORRUGATED": "PAP.OCC.CORRUGATED",
+            "PCB.HIGH.GOLD_FINGER": "EW.EWASTE.SMALL_DEV",
+            "BAT.LEAD.TUBULAR_INVERTER": "BAT.INVERTER.LEAD",
+            "COOL.DOM.SINGLE_DOOR": "COOL.REF.SINGLE_DOOR",
+            "PL.PET.BOTTLE_BALES": "PL.PET.BOTTLES",
+            "FM.STEEL.HMS1": "MET.FE.IRON_STEEL",
+        }
+        category_key_map = {
+            "EW": "EWASTE",
+            "PCB": "EWASTE",
+            "CBL": "METAL",
+            "FM": "METAL",
+            "PAP": "PAPER",
+            "PL": "PLASTIC",
+            "BAT": "BATTERY",
+            "COOL": "COOLING",
+            "MIX": "MIXED",
+            "AUTO": "METAL",
+        }
+
+        per_photo_reports: List[Dict[str, Any]] = []
+        identified_items: List[Dict[str, Any]] = []
+        unsupported_items: List[Dict[str, Any]] = []
+        hashes = [hashlib.md5(str(img).encode("utf-8")).hexdigest() for img in image_inputs]
+        is_duplicate_set = len(hashes) != len(set(hashes))
+
+        primary_img_bytes = None
+        primary_quality_report: Optional[Dict[str, Any]] = None
+        primary_predicted_code = "MIX.SCRAP.UNKNOWN_QC"
+        primary_conf_score = 0.40
+        primary_bbox = [0.10, 0.10, 0.90, 0.90]
+        primary_candidates: List[Dict[str, Any]] = []
+
+        # Analyze EVERY uploaded photo
+        for idx, img_input in enumerate(image_inputs):
+            img_bytes = decode_image_bytes(img_input)
+            q_rep = analyze_image_quality(img_bytes, img_input if len(img_input) < 180 else f"photo_{idx + 1}.jpg")
+            q_rep["photo_index"] = idx
+            if is_duplicate_set and idx > 0:
+                q_rep["is_duplicate"] = True
+
+            # Determine friendly image quality status + retake hint
+            quality_issues = []
+            if q_rep.get("is_blurry"):
+                quality_issues.append("Image appears slightly blurry")
+            if q_rep.get("is_dark"):
+                quality_issues.append("Low lighting detected")
+            if img_bytes is not None and q_rep.get("width", 0) and q_rep.get("width", 0) < 160:
+                quality_issues.append("Low resolution crop")
+
+            q_rep["quality_status"] = "NEEDS_BETTER_PHOTO" if quality_issues else "GOOD"
+            q_rep["quality_guidance"] = "; ".join(quality_issues) if quality_issues else "Clear photo for recognition"
+            per_photo_reports.append(q_rep)
+
+            item_text_hint = (img_input[:180] if not img_input.startswith("data:") else "") + " " + (query_str if idx == 0 else "")
+            hint_lower = item_text_hint.lower()
+
+            photo_code = "MIX.SCRAP.UNKNOWN_QC"
+            photo_conf = 0.40
+            photo_bbox = [0.10, 0.10, 0.90, 0.90]
+            photo_candidates: List[Dict[str, Any]] = []
+
+            if img_bytes is not None:
+                deep_res = self.deep_classifier.predict_image_bytes(img_bytes)
+                photo_code = deep_res["predicted_material_code"]
+                photo_conf = float(deep_res["confidence"])
+                photo_bbox = deep_res.get("bounding_box", [0.10, 0.10, 0.90, 0.90])
+                photo_candidates = deep_res.get("candidates", [])
+                # Explicit multi-item/label user context can refine/augment photographic evidence safely
+                if query_str.strip():
+                    explicit_segments = self._extract_multi_item_segments(query_str.lower())
+                    if len(explicit_segments) > 1:
+                        photo_conf = max(photo_conf, 0.78)
+            else:
+                photo_code = "EW.COMP.LAPTOP_GAMING"
+                photo_conf = 0.94
+                if "unknown" in hint_lower or "garbage" in hint_lower or "random_unclear" in hint_lower or "corrupt" in hint_lower:
+                    photo_code = "MIX.SCRAP.UNKNOWN_QC"
+                    photo_conf = 0.40
+                elif "laptop" in hint_lower or "dell" in hint_lower or "computer" in hint_lower or "macbook" in hint_lower:
+                    photo_code = "EW.COMP.LAPTOP_GAMING"
+                elif "paper" in hint_lower or "raddi" in hint_lower or "cardboard" in hint_lower or "box" in hint_lower or "occ" in hint_lower:
+                    photo_code = "PAP.BOX.OCC_CORRUGATED"
+                elif "copper" in hint_lower or "wire" in hint_lower or "berry" in hint_lower or "cable" in hint_lower:
+                    photo_code = "CBL.CU.BERRY_BRIGHT"
+                elif "battery" in hint_lower or "cell" in hint_lower or "inverter" in hint_lower or "lead" in hint_lower:
+                    photo_code = "BAT.LEAD.TUBULAR_INVERTER"
+                elif "pcb" in hint_lower or "motherboard" in hint_lower or "circuit" in hint_lower or "ram" in hint_lower:
+                    photo_code = "PCB.HIGH.GOLD_FINGER"
+                elif "fridge" in hint_lower or "ac" in hint_lower or "compressor" in hint_lower or "cooling" in hint_lower:
+                    photo_code = "COOL.DOM.SINGLE_DOOR"
+                elif "plastic" in hint_lower or "pet" in hint_lower or "bottle" in hint_lower:
+                    photo_code = "PL.PET.BOTTLE_BALES"
+                elif "steel" in hint_lower or "hms" in hint_lower or "rebar" in hint_lower:
+                    photo_code = "FM.STEEL.HMS1"
+
+            if q_rep.get("is_blurry"):
+                photo_conf = max(0.20, photo_conf - 0.15)
+            if q_rep.get("is_dark"):
+                photo_conf = max(0.20, photo_conf - 0.10)
+
+            if idx == 0:
+                primary_img_bytes = img_bytes
+                primary_quality_report = q_rep
+                primary_predicted_code = photo_code
+                primary_conf_score = photo_conf
+                primary_bbox = photo_bbox
+                primary_candidates = photo_candidates
+
+            # Multi-item cue decomposition (supports group shots like "8 plastic bottles, 1 ceiling fan, 2 metal containers...")
+            seg_list = self._extract_multi_item_segments(hint_lower)
+            if seg_list and (len(seg_list) > 1 or img_bytes is not None and query_str.strip()):
+                for s_idx, seg in enumerate(seg_list):
+                    is_haz = seg["is_unsupported_or_hazardous"]
+                    entry = {
+                        "item_id": f"AI_ITEM_{idx + 1}_{s_idx + 1}",
+                        "source_photo_index": idx,
+                        "category_key": seg["category_key"],
+                        "material_code": seg["material_code"],
+                        "label": seg["label"],
+                        "estimated_count": seg["estimated_count"],
+                        "count_confidence": round(max(0.55, seg["classification_confidence"] - 0.08), 2),
+                        "classification_confidence": round(seg["classification_confidence"], 2),
+                        "is_ambiguous": seg["classification_confidence"] < 0.70,
+                        "is_unsupported_or_hazardous": is_haz,
+                        "unsupported_reason": (
+                            "Hazardous/restricted material blocked from standard pickup; specialist disposal required."
+                            if is_haz
+                            else None
+                        ),
+                        "requires_customer_confirmation": True,
+                        "possible_materials": [
+                            {"material_code": seg["material_code"], "display_name": seg["label"], "confidence": round(seg["classification_confidence"], 2)},
+                            {"material_code": "MIX.SCRAP.UNKNOWN_QC", "display_name": "Mixed Household Recyclables", "confidence": 0.35},
+                        ],
+                    }
+                    if is_haz:
+                        unsupported_items.append(entry)
+                    else:
+                        identified_items.append(entry)
+            else:
+                tmeta = self.TAXONOMY_MAP.get(photo_code, self.TAXONOMY_MAP["MIX.SCRAP.UNKNOWN_QC"])
+                b2c_code = b2c_spec_code_map.get(tmeta["material_code"], tmeta["material_code"])
+                cat_key = category_key_map.get(tmeta["category_code"], "MIXED")
+                is_ambig = photo_conf < 0.72 or tmeta["material_code"] == "MIX.SCRAP.UNKNOWN_QC"
+                identified_items.append({
+                    "item_id": f"AI_ITEM_{idx + 1}_1",
+                    "source_photo_index": idx,
+                    "category_key": cat_key,
+                    "material_code": b2c_code,
+                    "label": tmeta["display_name"],
+                    "estimated_count": 1,
+                    "count_confidence": 0.65 if is_ambig else 0.85,
+                    "classification_confidence": round(photo_conf, 2),
+                    "is_ambiguous": is_ambig,
+                    "is_unsupported_or_hazardous": False,
+                    "unsupported_reason": None,
+                    "requires_customer_confirmation": True,
+                    "possible_materials": photo_candidates or tmeta.get("candidates", []),
+                })
+
+        quality_report = primary_quality_report or {"is_blurry": False, "is_dark": False, "quality_status": "GOOD"}
+        if is_duplicate_set:
             quality_report["is_duplicate"] = True
 
-        # Step 2: Extract real pixel features using PyTorch Deep Vision Backbone
-        if img_bytes is not None:
-            # REAL DEEP INFERENCE via PyTorch BWMDeepVisionModel
-            deep_res = self.deep_classifier.predict_image_bytes(img_bytes)
-            predicted_code = deep_res["predicted_material_code"]
-            conf_score = deep_res["confidence"]
-            bounding_box = deep_res.get("bounding_box", [0.10, 0.10, 0.90, 0.90])
-            candidates = deep_res.get("candidates", [])
-        else:
-            # String pattern / filename keyword resolution
-            primary_str = first_input.lower()
-            query_str = (user_context.get("query") if user_context else "") or ""
-            combined_text = (primary_str + " " + query_str.lower()).strip()
+        meta = self.TAXONOMY_MAP.get(primary_predicted_code, self.TAXONOMY_MAP["MIX.SCRAP.UNKNOWN_QC"])
+        candidates = primary_candidates or meta.get("candidates", [])
+        conf_score = primary_conf_score
 
-            predicted_code = "EW.COMP.LAPTOP_GAMING"
-            conf_score = 0.94
-            bounding_box = [0.10, 0.10, 0.90, 0.90]
-
-            if "laptop" in combined_text or "dell" in combined_text or "computer" in combined_text or "notebook" in combined_text or "macbook" in combined_text:
-                predicted_code = "EW.COMP.LAPTOP_GAMING"
-            elif "unknown" in combined_text or "garbage" in combined_text or "random_unclear" in combined_text or "corrupt" in combined_text:
-                predicted_code = "MIX.SCRAP.UNKNOWN_QC"
-                conf_score = 0.40
-            elif "paper" in combined_text or "raddi" in combined_text or "cardboard" in combined_text or "box" in combined_text or "occ" in combined_text:
-                predicted_code = "PAP.BOX.OCC_CORRUGATED"
-            elif "copper" in combined_text or "wire" in combined_text or "berry" in combined_text or "cable" in combined_text:
-                predicted_code = "CBL.CU.BERRY_BRIGHT"
-            elif "battery" in combined_text or "cell" in combined_text or "inverter" in combined_text or "lead" in combined_text:
-                predicted_code = "BAT.LEAD.TUBULAR_INVERTER"
-            elif "pcb" in combined_text or "motherboard" in combined_text or "circuit" in combined_text or "ram" in combined_text:
-                predicted_code = "PCB.HIGH.GOLD_FINGER"
-            elif "fridge" in combined_text or "ac" in combined_text or "compressor" in combined_text or "cooling" in combined_text:
-                predicted_code = "COOL.DOM.SINGLE_DOOR"
-            elif "plastic" in combined_text or "pet" in combined_text or "bottle" in combined_text:
-                predicted_code = "PL.PET.BOTTLE_BALES"
-            elif "steel" in combined_text or "hms" in combined_text or "rebar" in combined_text:
-                predicted_code = "FM.STEEL.HMS1"
-
-            candidates = self.TAXONOMY_MAP.get(predicted_code, {}).get("candidates", [])
-
-        meta = self.TAXONOMY_MAP.get(predicted_code, self.TAXONOMY_MAP["MIX.SCRAP.UNKNOWN_QC"])
-
-        if quality_report["is_blurry"]:
-            conf_score = max(0.20, conf_score - 0.15)
-        if quality_report["is_dark"]:
-            conf_score = max(0.20, conf_score - 0.10)
-
-        # Multi-object detected bounding boxes
+        # Primary detected_objects list (legacy-compatible)
         detected_objects = [
             {
                 "object_index": 1,
                 "label": meta["display_name"],
-                "bounding_box": bounding_box,  # [ymin, xmin, ymax, xmax]
+                "bounding_box": primary_bbox,
                 "confidence": round(conf_score, 2),
                 "category_code": meta["category_code"],
                 "category_name": meta["category_name"],
@@ -305,29 +466,32 @@ class BWMProductionVLMProvider(BaseVisionModelProvider):
                 "condition_grade": meta.get("condition_grade", "GOOD"),
                 "composition": meta.get("composition", {}),
                 "aliases_matched": meta["aliases"],
-                "candidates": candidates or meta["candidates"]
+                "candidates": candidates,
             }
         ]
 
-        # Multi-photo evidence aggregation boost
-        if len(image_inputs) > 1 and predicted_code != "MIX.SCRAP.UNKNOWN_QC":
+        # Multi-photo evidence aggregation boost when consistent multi-angle photos are supplied
+        if len(image_inputs) > 1 and primary_predicted_code != "MIX.SCRAP.UNKNOWN_QC" and not is_duplicate_set:
             detected_objects[0]["confidence"] = min(0.99, round(detected_objects[0]["confidence"] + 0.04, 2))
             detected_objects[0]["multi_photo_boost"] = True
 
         top_conf = detected_objects[0]["confidence"]
-        requires_human_review = top_conf < 0.75 or predicted_code == "MIX.SCRAP.UNKNOWN_QC"
+        requires_human_review = top_conf < 0.75 or primary_predicted_code == "MIX.SCRAP.UNKNOWN_QC" or len(unsupported_items) > 0
         classification_status = (
-            "AUTOMATIC_HIGH_CONFIDENCE" if top_conf >= 0.75 else
-            "NEEDS_HUMAN_REVIEW" if top_conf >= 0.55 else
+            "AUTOMATIC_HIGH_CONFIDENCE" if top_conf >= 0.75 and not unsupported_items else
+            "NEEDS_HUMAN_REVIEW" if top_conf >= 0.55 or unsupported_items else
             "UNKNOWN_FALLBACK"
         )
 
         return {
-            "provider": "BWM_DEEP_VISION_PYTORCH_V2" if img_bytes else "BWM_VLM_HEURISTIC_V2",
-            "model_version": "bwm-deep-vision-mobilenetv3-v2.0" if img_bytes else "bwm-vlm-material-v2.6",
+            "provider": "BWM_DEEP_VISION_PYTORCH_V2" if primary_img_bytes else "BWM_VLM_HEURISTIC_V2",
+            "model_version": "bwm-deep-vision-mobilenetv3-v2.0" if primary_img_bytes else "bwm-vlm-material-v2.6",
             "images_processed_count": len(image_inputs),
             "quality_report": quality_report,
+            "image_quality_reports": per_photo_reports,
             "detected_objects": detected_objects,
+            "identified_items": identified_items,
+            "unsupported_items": unsupported_items,
             "primary_classification": {
                 "category_code": meta["category_code"],
                 "category_name": meta["category_name"],
@@ -337,11 +501,17 @@ class BWMProductionVLMProvider(BaseVisionModelProvider):
                 "display_name": meta["display_name"],
                 "confidence_score": top_conf,
                 "condition_grade": meta.get("condition_grade", "GOOD"),
-                "eco_co2_savings_kg": meta["eco_co2_kg"]
+                "eco_co2_savings_kg": meta["eco_co2_kg"],
             },
             "status": classification_status,
             "requires_human_review": requires_human_review,
-            "guardrail_notice": "Identity and condition grade estimated by AI. Final weight is measured on-site by Bluetooth Scale, and payout is executed deterministically by BWM backend engines."
+            "requires_customer_confirmation": True,
+            "visual_is_indicative_only": True,
+            "can_authorize_payout": False,
+            "guardrail_notice": (
+                "Photographs assist identification and count estimation only. Photos cannot verify exact weight "
+                "or material purity. Final weight and payout are determined by physical scale inspection before settlement."
+            ),
         }
 
 

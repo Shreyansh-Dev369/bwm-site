@@ -100,8 +100,7 @@ export function ScrollReveal({
   delay = 0,
   duration = 600,
   className = "",
-  style = {},
-  once = true
+  style = {}
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -339,17 +338,16 @@ export function GSAPHeroEntrance({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!containerRef.current) return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
     const ctx = gsap.context(() => {
-      const badge = containerRef.current?.querySelector(".gsap-hero-badge");
       const title = containerRef.current?.querySelector(".gsap-hero-title");
-      const sub = containerRef.current?.querySelectorAll(".gsap-hero-sub");
       const actions = containerRef.current?.querySelector(".gsap-hero-actions");
 
-      const tl = gsap.timeline({ defaults: { ease: "power3.out", duration: 0.7 } });
-      if (badge) tl.from(badge, { opacity: 0, y: -20, scale: 0.9 });
-      if (title) tl.from(title, { opacity: 0, y: 30, duration: 0.8 }, "-=0.4");
-      if (sub && sub.length > 0) tl.from(sub, { opacity: 0, y: 20 }, "-=0.5");
-      if (actions) tl.from(actions, { opacity: 0, y: 15, scale: 0.95 }, "-=0.4");
+      const tl = gsap.timeline({ defaults: { ease: "power2.out", duration: 0.45, clearProps: "transform" } });
+      if (title) tl.from(title, { y: 14 });
+      if (actions) tl.from(actions, { y: 10 }, "-=0.25");
     }, containerRef);
 
     return () => ctx.revert();

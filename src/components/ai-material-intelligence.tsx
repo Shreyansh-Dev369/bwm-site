@@ -1,18 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Cpu,
   Scan,
-  CheckCircle2,
   ShieldCheck,
-  Scale,
-  Sparkles,
-  ArrowRight,
-  Database,
-  Layers,
-  Search
+  Database
 } from "lucide-react";
 
 interface SampleMaterial {
@@ -76,6 +71,7 @@ const SAMPLE_MATERIALS: SampleMaterial[] = [
 export function AIMaterialIntelligence() {
   const [selectedMaterialIndex, setSelectedMaterialIndex] = useState(0);
   const [isScanning, setIsScanning] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const material = SAMPLE_MATERIALS[selectedMaterialIndex];
 
@@ -92,50 +88,53 @@ export function AIMaterialIntelligence() {
     <section
       id="ai-intelligence"
       style={{
-        padding: "clamp(48px, 7vw, 88px) 0",
-        background: "#faf8f5",
+        padding: "clamp(48px, 7vw, 80px) 0",
+        background: "rgba(255, 255, 255, 0.56)",
+        borderTop: "1px solid #e6dfd3",
+        borderBottom: "1px solid #e6dfd3",
         position: "relative",
         zIndex: 5
       }}
     >
       <div className="container">
         {/* Section Header */}
-        <div style={{ textAlign: "center", maxWidth: 760, margin: "0 auto 40px" }}>
+        <div style={{ textAlign: "center", maxWidth: 740, margin: "0 auto 36px" }}>
           <div
             style={{
               display: "inline-flex",
               alignItems: "center",
               gap: 8,
-              padding: "6px 16px",
-              borderRadius: 20,
-              background: "#152922",
-              color: "#4ade80",
+              padding: "6px 14px",
+              borderRadius: 999,
+              background: "#eef4f1",
+              border: "1px solid #d5e2da",
+              color: "#15803d",
               fontSize: 11,
-              fontWeight: 900,
+              fontWeight: 800,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
-              marginBottom: 12,
-              boxShadow: "0 4px 12px rgba(21, 41, 34, 0.12)"
+              marginBottom: 12
             }}
           >
-            <Cpu size={14} color="#4ade80" /> BWM AI MATERIAL INTELLIGENCE
+            <Cpu size={14} color="#15803d" /> BWM AI MATERIAL INTELLIGENCE
           </div>
 
           <h2
             style={{
-              fontSize: "clamp(28px, 4vw, 44px)",
-              fontWeight: 900,
+              fontFamily: "var(--font-display), Georgia, serif",
+              fontSize: "clamp(28px, 4vw, 42px)",
+              fontWeight: 600,
               color: "#12231c",
-              letterSpacing: "-0.03em",
+              letterSpacing: "-0.025em",
               lineHeight: 1.12,
-              margin: "0 0 14px"
+              margin: "0 0 12px"
             }}
           >
             Instant Vision Scanning &amp; Material Classification
           </h2>
 
-          <p style={{ color: "#4f675e", fontSize: 16, fontWeight: 600, lineHeight: 1.6, margin: 0 }}>
-            Every scrap item possesses unique elemental value. BWM&apos;s AI Vision Model scans material samples to determine estimated composition, matching CPCB material catalogs before physical inspection.
+          <p style={{ color: "#4f675e", fontSize: 15, fontWeight: 500, lineHeight: 1.6, margin: 0 }}>
+            Photos help identify items and surface indicative rate references from BWM by R-Cube (R3). Physical inspection and weighing at your doorstep determine the final valuation.
           </p>
         </div>
 
@@ -157,16 +156,16 @@ export function AIMaterialIntelligence() {
                 type="button"
                 onClick={() => handleSelectMaterial(idx)}
                 style={{
-                  padding: "10px 18px",
-                  borderRadius: 14,
+                  minHeight: 44,
+                  padding: "10px 16px",
+                  borderRadius: 999,
                   fontSize: 13,
-                  fontWeight: 900,
+                  fontWeight: 700,
                   cursor: "pointer",
-                  transition: "all 0.2s ease",
-                  border: "2px solid #152922",
+                  transition: "all 0.18s ease",
+                  border: isActive ? "1px solid #152922" : "1px solid #e6dfd3",
                   background: isActive ? "#152922" : "#ffffff",
                   color: isActive ? "#4ade80" : "#152922",
-                  boxShadow: isActive ? "0 4px 0 #0b1713" : "3px 3px 0 #152922",
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 8
@@ -183,27 +182,26 @@ export function AIMaterialIntelligence() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
             gap: 24,
             alignItems: "stretch"
           }}
         >
           {/* Left Column: Interactive Image Scan Box */}
           <div
-            className="neo-card"
             style={{
-              background: "#0d1b16",
+              background: "#10231c",
               color: "#ffffff",
-              border: "2.5px solid #152922",
-              boxShadow: "8px 8px 0 #152922",
-              borderRadius: 24,
-              padding: 24,
+              border: "1px solid #234237",
+              boxShadow: "0 16px 36px rgba(16, 35, 28, 0.14)",
+              borderRadius: 22,
+              padding: "clamp(18px, 3vw, 24px)",
               position: "relative",
               overflow: "hidden",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
-              minHeight: 380
+              minHeight: 360
             }}
           >
             {/* Top Scan Telemetry */}
@@ -261,32 +259,36 @@ export function AIMaterialIntelligence() {
               }}
             >
               {/* Image */}
-              <img
+              <Image
                 src={material.image}
                 alt={material.name}
+                width={640}
+                height={380}
+                unoptimized
                 style={{
                   width: "100%",
                   height: "100%",
                   objectFit: "cover",
-                  filter: isScanning ? "brightness(0.7) contrast(1.2)" : "brightness(0.95)",
-                  transition: "filter 0.3s ease"
+                  opacity: isScanning ? 0.65 : 0.95,
+                  transition: "opacity 0.25s ease"
                 }}
               />
 
-              {/* Laser Scanning Animation */}
-              <motion.div
-                animate={{ y: ["0%", "100%", "0%"] }}
-                transition={{ duration: 2.5, repeat: Infinity, ease: "linear" }}
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  height: 3,
-                  background: "linear-gradient(90deg, transparent, #4ade80, #38bdf8, transparent)",
-                  boxShadow: "0 0 12px #4ade80, 0 0 24px #38bdf8",
-                  zIndex: 5
-                }}
-              />
+              {/* Laser Scanning Animation (respects reduced motion) */}
+              {!reduceMotion && (
+                <motion.div
+                  animate={{ y: ["0%", "100%", "0%"] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: "linear" }}
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    right: 0,
+                    height: 3,
+                    background: "linear-gradient(90deg, transparent, #4ade80, #38bdf8, transparent)",
+                    zIndex: 5
+                  }}
+                />
+              )}
 
               {/* Bounding Box Simulation */}
               <div
@@ -340,13 +342,12 @@ export function AIMaterialIntelligence() {
 
           {/* Right Column: Intelligent Material Composition Breakdown */}
           <div
-            className="neo-card"
             style={{
               background: "#ffffff",
-              border: "2.5px solid #152922",
-              boxShadow: "8px 8px 0 #152922",
-              borderRadius: 24,
-              padding: 24,
+              border: "1px solid #e6dfd3",
+              boxShadow: "0 8px 24px rgba(21, 41, 34, 0.05)",
+              borderRadius: 22,
+              padding: "clamp(18px, 3vw, 24px)",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between"
@@ -414,8 +415,7 @@ export function AIMaterialIntelligence() {
             {/* Critical BWM Concept Banner */}
             <div
               style={{
-                background: "#f0fdf4",
-                border: "2px dashed #15803d",
+                background: "#eef4f1",
                 borderRadius: 14,
                 padding: "12px 16px",
                 display: "flex",

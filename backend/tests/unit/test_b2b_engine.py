@@ -1,11 +1,22 @@
 import pytest
 from httpx import AsyncClient, ASGITransport
 from app.main import app
+from app.core.config import settings
 from app.core.database import async_engine, Base
 
 
 @pytest.mark.asyncio
-async def test_b2b_dashboard_and_lot_creation():
+async def test_b2b_routes_are_paused_by_default():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as client:
+        res = await client.get("/api/v1/b2b/dashboard")
+        assert res.status_code == 403
+        assert res.json()["detail"]["code"] == "B2B_PAUSED"
+
+
+@pytest.mark.asyncio
+async def test_b2b_dashboard_and_lot_creation(monkeypatch):
+    monkeypatch.setattr(settings, "B2B_EXPERIENCE_ENABLED", True)
     async with async_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 

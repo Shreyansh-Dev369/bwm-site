@@ -1,14 +1,18 @@
 import asyncio
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import select, func
 from app.core.config import settings
-from app.core.database import async_engine, Base
+from app.core.database import async_engine, Base, AsyncSessionLocal
 import app.models
 from app.core.exceptions import BWMDomainError
 from app.api.v1.router import api_v1_router
 from app.api.v1.health import router as health_router
+from app.services.realtime import ws_manager
+from app.models.b2c_dispatch import B2CMaterialSpec
+from app.scripts.seed_b2c_catalog import seed_b2c_marketplace_data
 
 
 @asynccontextmanager
@@ -16,6 +20,12 @@ async def lifespan(app: FastAPI):
     # Startup: Ensure database schema tables are created
     async with async_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+    # Seed B2C catalog, Mumbai fleet & demo customer idempotently if empty
+    async with AsyncSessionLocal() as session:
+        spec_cnt = (await session.execute(select(func.count()).select_from(B2CMaterialSpec))).scalar_one()
+        if spec_cnt == 0:
+            await seed_b2c_marketplace_data()
     yield
     # Shutdown
     await async_engine.dispose()
@@ -55,37 +65,29 @@ async def domain_exception_handler(request: Request, exc: BWMDomainError):
     )
 
 
-# WebSocket connection manager
-class ConnectionManager:
-    def __init__(self):
-        self.active_connections: list[WebSocket] = []
-
-    async def connect(self, websocket: WebSocket):
-        await websocket.accept()
-        self.active_connections.append(websocket)
-
-    def disconnect(self, websocket: WebSocket):
-        if websocket in self.active_connections:
-            self.active_connections.remove(websocket)
-
-    async def broadcast(self, message: dict):
-        for connection in self.active_connections:
-            try:
-                await connection.send_json(message)
-            except Exception:
-                pass
-
-
-ws_manager = ConnectionManager()
-
-
 @app.websocket("/ws")
-async def websocket_endpoint(websocket: WebSocket):
-    await ws_manager.connect(websocket)
+async def websocket_endpoint(
+    websocket: WebSocket,
+    role: str | None = Query(None),
+    entity_id: str | None = Query(None),
+    booking_id: str | None = Query(None),
+):
+    await ws_manager.connect(websocket, role=role, entity_id=entity_id, booking_id=booking_id)
     try:
         while True:
             data = await websocket.receive_json()
-            await ws_manager.broadcast({"event": "ECHO", "data": data})
+            if isinstance(data, dict) and data.get("action") == "SUBSCRIBE":
+                ws_manager.update_subscription(
+                    websocket,
+                    role=data.get("role"),
+                    entity_id=data.get("entity_id"),
+                    booking_id=data.get("booking_id"),
+                )
+                await websocket.send_json({"event": "SUBSCRIBED", "data": data})
+            elif isinstance(data, dict) and data.get("action") == "PING":
+                await websocket.send_json({"event": "PONG"})
+            else:
+                await websocket.send_json({"event": "ECHO", "data": data})
     except WebSocketDisconnect:
         ws_manager.disconnect(websocket)
 

@@ -10,8 +10,10 @@ from sqlalchemy.orm import selectinload
 from app.core.database import get_db
 from app.models.booking import Booking, BookingItem, BookingStatusHistory
 from app.models.qc_retention import (
-    QCInspection, QCTemplate, QCVariance, QCAuditLog
+    QCInspection, QCTemplate, QCSection, QCVariance, QCAuditLog
 )
+from app.models.b2c_dispatch import BookingDispatchMeta
+from app.models.wallet import VendorWallet
 from app.engines.qc_engine import QCEngine
 from app.engines.booking_state_machine import BookingStateMachine
 from app.engines.wallet_engine import WalletEngine
@@ -101,6 +103,8 @@ async def start_qc_inspection(
         cat_id = getattr(booking, "category_id", "CAT_EWASTE") or "CAT_EWASTE"
         template_dict = await QCEngine.resolve_qc_template(db, category_id=cat_id)
 
+        dispatch_meta = await db.get(BookingDispatchMeta, booking.id)
+        est_kg = float(dispatch_meta.estimated_weight_kg) if dispatch_meta else float(getattr(booking, "estimated_weight", 10.0) or 10.0)
         inspection = QCInspection(
             booking_id=booking.id,
             vendor_id=vendor_id,
@@ -113,7 +117,7 @@ async def start_qc_inspection(
             manual_qc_json={"started_by": vendor_name, "category_code": cat_id},
             ai_pre_classification_json=body.get("ai_pre_classification", {
                 "predicted_category": cat_id,
-                "estimated_weight_kg": float(booking.estimated_weight or 10.0),
+                "estimated_weight_kg": est_kg,
                 "estimated_quantity": len(body.get("items", [1]))
             }),
             started_at=utc_now()
@@ -134,10 +138,11 @@ async def start_qc_inspection(
         )
         db.add(audit)
 
+        prev_status = booking.status
         booking.status = "QC_STARTED"
         h = BookingStatusHistory(
             booking_id=booking.id,
-            from_status=booking.status,
+            from_status=prev_status,
             to_status="QC_STARTED",
             changed_by=vendor_name,
             changed_by_role="VENDOR",
@@ -512,13 +517,15 @@ async def submit_qc_authoritative(
     )
     db.add(hist_qc)
 
-    # Lead hold to charge conversion
-    await WalletEngine.convert_hold_to_charge(
-        db,
-        vendor_id=inspection.vendor_id,
-        booking_id=booking.id,
-        commission_amount=Decimal("150.00")
-    )
+    # Lead hold to charge conversion (safe when wallet exists)
+    w_res = await db.execute(select(VendorWallet).where(VendorWallet.vendor_id == inspection.vendor_id))
+    if w_res.scalar_one_or_none():
+        await WalletEngine.convert_hold_to_charge(
+            db,
+            vendor_id=inspection.vendor_id,
+            booking_id=booking.id,
+            commission_amount=Decimal("150.00")
+        )
 
     # Automatic transition to PRICE_SUBMITTED for customer review
     booking.status = "PRICE_SUBMITTED"

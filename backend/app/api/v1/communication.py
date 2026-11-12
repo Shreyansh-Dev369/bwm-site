@@ -131,7 +131,7 @@ async def initiate_masked_call(req: MaskedCallRequest, db: AsyncSession = Depend
     booking = res.scalar_one_or_none()
 
     if not booking:
-        raise HTTPException(status_code=44, detail="Booking not found")
+        raise HTTPException(status_code=404, detail="Booking not found")
 
     receiver_id = booking.customer_id if req.initiator_role == "VENDOR" else (booking.assigned_vendor_id or "BWM_SUPPORT")
     virtual_number = "+91 8000-BWM-CALL"

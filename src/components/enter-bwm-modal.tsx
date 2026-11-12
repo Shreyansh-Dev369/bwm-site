@@ -3,7 +3,6 @@
 import {
   ArrowLeft,
   ArrowRight,
-  Building2,
   Check,
   ChevronRight,
   Truck,
@@ -33,7 +32,11 @@ export function EnterBWMModal({
   initialView?: ModalView;
 }) {
   const router = useRouter();
-  const [view, setView] = useState<ModalView>(initialView);
+  const resolvedInitialView =
+    initialView === "select_vendor" || initialView === "vendor_b2b_auth"
+      ? "vendor_b2c_auth"
+      : initialView;
+  const [view, setView] = useState<ModalView>(resolvedInitialView);
   const [authTab, setAuthTab] = useState<"login" | "create">("login");
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
@@ -140,34 +143,9 @@ export function EnterBWMModal({
   };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 1000,
-        background: "rgba(18, 35, 28, 0.75)",
-        backdropFilter: "blur(6px)",
-        WebkitBackdropFilter: "blur(6px)",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        padding: "max(12px, env(safe-area-inset-top, 12px)) max(12px, env(safe-area-inset-right, 12px)) max(16px, env(safe-area-inset-bottom, 16px)) max(12px, env(safe-area-inset-left, 12px))"
-      }}
-      onClick={onClose}
-    >
+    <div className="bwm-modal-backdrop" onClick={onClose}>
       <div
-        className="neo-card"
-        style={{
-          width: "min(600px, 100%)",
-          background: "#ffffff",
-          padding: "clamp(16px, 4vw, 30px)",
-          position: "relative",
-          maxHeight: "calc(92dvh - env(safe-area-inset-top, 0px))",
-          overflowY: "auto",
-          WebkitOverflowScrolling: "touch",
-          border: "2px solid #152922",
-          boxShadow: "0 12px 0 #152922"
-        }}
+        className="bwm-modal-sheet"
         onClick={e => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -179,9 +157,9 @@ export function EnterBWMModal({
             right: 16,
             width: 44,
             height: 44,
-            borderRadius: 10,
-            border: "1.5px solid #152922",
-            background: "#f3f5f2",
+            borderRadius: 12,
+            border: "1px solid #e6dfd3",
+            background: "#faf8f5",
             display: "grid",
             placeItems: "center",
             cursor: "pointer",
@@ -193,22 +171,22 @@ export function EnterBWMModal({
         </button>
 
 
-        {/* VIEW 1: SELECT MAIN ROLE (USER OR VENDOR) */}
+        {/* VIEW 1: SELECT MAIN ROLE (USER OR B2C VENDOR) */}
         {view === "select_role" && (
           <div>
             <div style={{ marginBottom: 24, textAlign: "center" }}>
               <span className="platform-badge doorstep" style={{ display: "inline-block", marginBottom: 8 }}>
-                BWM Access Gateway
+                BWM · R-Cube (R3) Access
               </span>
-              <h2 style={{ fontSize: 26, fontWeight: 900, margin: "0 0 6px", letterSpacing: -0.5 }}>
-                Enter BWM Platform
+              <h2 style={{ fontSize: 24, fontWeight: 800, margin: "0 0 6px", letterSpacing: -0.4 }}>
+                Enter BWM Marketplace
               </h2>
               <p style={{ color: "#61776c", fontSize: 13, margin: 0 }}>
-                Please choose your account type to login or register
+                Choose how you want to use BWM by R-Cube (R3)
               </p>
             </div>
 
-            <div style={{ display: "grid", gap: 16, marginBottom: 20 }}>
+            <div style={{ display: "grid", gap: 14, marginBottom: 20 }}>
               {/* Option A: User */}
               <button
                 type="button"
@@ -216,111 +194,74 @@ export function EnterBWMModal({
                   setView("user_auth");
                   switchTab("login");
                 }}
-                className="neo-card"
                 style={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  padding: 20,
+                  padding: 18,
+                  borderRadius: 16,
                   textAlign: "left",
-                  background: "#f0fdf4",
-                  border: "1.5px solid #152922",
+                  background: "#f2f8f4",
+                  border: "1px solid #d5e6da",
                   cursor: "pointer"
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                  <div className="metric-icon-box mint" style={{ width: 48, height: 48 }}>
-                    <User size={24} />
+                <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                  <div className="metric-icon-box mint" style={{ width: 44, height: 44 }}>
+                    <User size={22} />
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>User / Customer</h3>
+                    <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: "#152922" }}>Customer / Household</h3>
                     <p style={{ margin: "4px 0 0", fontSize: 12, color: "#4b6155" }}>
-                      Doorstep recycling, live tracking, instant estimates & green certificates
+                      Photograph or select items, book doorstep pickup &amp; track settlement
                     </p>
                   </div>
                 </div>
                 <ChevronRight size={20} color="#15803d" />
               </button>
 
-              {/* Option B: Vendor */}
+              {/* Option B: B2C Vendor */}
               <button
                 type="button"
                 onClick={() => {
-                  setView("select_vendor");
+                  setView("vendor_b2c_auth");
+                  switchTab("login");
                 }}
-                className="neo-card"
                 style={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  padding: 20,
+                  padding: 18,
+                  borderRadius: 16,
                   textAlign: "left",
-                  background: "#eff6ff",
-                  border: "1.5px solid #152922",
+                  background: "#fef9f0",
+                  border: "1px solid #efe0c8",
                   cursor: "pointer"
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                  <div className="metric-icon-box cyan" style={{ width: 48, height: 48 }}>
+                  <div className="metric-icon-box amber" style={{ width: 48, height: 48 }}>
                     <Truck size={24} />
                   </div>
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Vendor</h3>
-                      <span className="platform-badge" style={{ background: "#dbeafe", color: "#1e40af" }}>
-                        B2B & B2C
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>B2C Collection Partner</h3>
+                      <span className="platform-badge" style={{ background: "#fef3c7", color: "#92400e" }}>
+                        Doorstep Ops
                       </span>
                     </div>
-                    <p style={{ margin: "4px 0 0", fontSize: 12, color: "#3b82f6" }}>
-                      Field collection jobs, bulk e-waste bidding, wallet settlements & CPCB compliance
+                    <p style={{ margin: "4px 0 0", fontSize: 12, color: "#78350f" }}>
+                      Accept local pickup leads, verify scale weight, complete handover &amp; earnings
                     </p>
                   </div>
                 </div>
-                <ChevronRight size={20} color="#1d4ed8" />
-              </button>
-
-              {/* Option C: Admin & Staff Hub */}
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  router.push("/admin");
-                }}
-                className="neo-card"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: 20,
-                  textAlign: "left",
-                  background: "#fef2f2",
-                  border: "1.5px solid #152922",
-                  cursor: "pointer"
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                  <div className="metric-icon-box" style={{ width: 48, height: 48, backgroundColor: "#fee2e2", color: "#991b1b" }}>
-                    <Building2 size={24} />
-                  </div>
-                  <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#991b1b" }}>Admin / Staff Hub</h3>
-                      <span className="platform-badge" style={{ background: "#fecaca", color: "#991b1b" }}>
-                        22 Roles
-                      </span>
-                    </div>
-                    <p style={{ margin: "4px 0 0", fontSize: 12, color: "#991b1b" }}>
-                      Operations, Finance, Retention, KYC OCR Audit, Fraud Anomaly Signals & Copilot
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight size={20} color="#991b1b" />
+                <ChevronRight size={20} color="#b45309" />
               </button>
             </div>
 
             <div style={{ textAlign: "center", borderTop: "1px dashed #cbdad1", paddingTop: 14 }}>
               <small style={{ color: "#728a7e" }}>
-                Authorized by Central Pollution Control Board (CPCB) & MPCB · Govt. of India
+                R-Cube (R3) · Reduce · Reuse · Recycle · Authorized B2C Marketplace
               </small>
             </div>
           </div>
@@ -594,7 +535,7 @@ export function EnterBWMModal({
           </div>
         )}
 
-        {/* VIEW 3: SELECT VENDOR TYPE (B2B OR B2C) */}
+        {/* VIEW 3: B2C VENDOR ENTRY (B2B PAUSED) */}
         {view === "select_vendor" && (
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
@@ -607,50 +548,12 @@ export function EnterBWMModal({
                 <ArrowLeft size={13} /> Back
               </button>
               <div>
-                <h3 style={{ margin: 0, fontSize: 20, fontWeight: 900 }}>Select Vendor Category</h3>
-                <small style={{ color: "#61776c" }}>Choose your recycling partner classification</small>
+                <h3 style={{ margin: 0, fontSize: 20, fontWeight: 900 }}>B2C Collection Partner</h3>
+                <small style={{ color: "#61776c" }}>Doorstep recycling &amp; local collection fleet</small>
               </div>
             </div>
 
             <div style={{ display: "grid", gap: 16, marginBottom: 20 }}>
-              {/* Option B2B */}
-              <button
-                type="button"
-                onClick={() => {
-                  setView("vendor_b2b_auth");
-                  switchTab("login");
-                }}
-                className="neo-card"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  padding: 20,
-                  textAlign: "left",
-                  background: "#eff6ff",
-                  border: "1.5px solid #152922",
-                  cursor: "pointer"
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-                  <div className="metric-icon-box cyan" style={{ width: 48, height: 48 }}>
-                    <Building2 size={24} />
-                  </div>
-                  <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Vendor B2B</h3>
-                      <span className="platform-badge" style={{ background: "#bfdbfe", color: "#1d4ed8" }}>
-                        Enterprise ITAD
-                      </span>
-                    </div>
-                    <p style={{ margin: "4px 0 0", fontSize: 12, color: "#3b566e" }}>
-                      Bulk material aggregators, smelters, e-scrap processors & escrow wallet operations
-                    </p>
-                  </div>
-                </div>
-                <ChevronRight size={20} color="#0369a1" />
-              </button>
-
               {/* Option B2C */}
               <button
                 type="button"
@@ -682,7 +585,7 @@ export function EnterBWMModal({
                       </span>
                     </div>
                     <p style={{ margin: "4px 0 0", fontSize: 12, color: "#614722" }}>
-                      Local doorstep collection routes, driver dispatch, OTP verification & on-site weighing
+                      Local doorstep collection routes, driver dispatch, OTP verification &amp; on-site weighing
                     </p>
                   </div>
                 </div>

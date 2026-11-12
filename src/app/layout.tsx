@@ -3,12 +3,12 @@ import { SitePreloader } from "@/components/site-preloader";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BWM — Resources renewed, responsibly",
-  description: "A considered digital experience for Bhangarwala Waste Management.",
+  title: "BWM by R-Cube (R3) — Give your old materials a new purpose",
+  description: "BWM by R-Cube (R3): Reduce, Reuse, Recycle — doorstep B2C recycling marketplace with instant indicative estimates and verified physical inspection.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "BWM",
+    title: "BWM · R-Cube",
   },
 };
 

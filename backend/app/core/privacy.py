@@ -97,20 +97,30 @@ class PrivacyDTO:
         sanitized["customer_phone"] = "[PROTECTED — CALL VIA BWM TELEPHONY]"
         sanitized["customer_email"] = None
 
-        # Mask Pickup Address Details
+        # Mask Pickup Address Details before vendor assignment; reveal navigation address post-assignment
         address = booking_dict.get("pickup_address", {})
         pincode = booking_dict.get("pincode") or (address.get("pincode") if isinstance(address, dict) else "")
         city = address.get("city", "City Area") if isinstance(address, dict) else "City Area"
+        area = address.get("area", city) if isinstance(address, dict) else city
+
+        reveal_nav = workflow_state in {
+            "VENDOR_ASSIGNED", "PICKUP_SCHEDULED", "VENDOR_EN_ROUTE",
+            "ARRIVED", "QC_STARTED", "QC_COMPLETED", "PRICE_SUBMITTED",
+            "CUSTOMER_ACCEPTED", "PICKUP_IN_PROGRESS", "ITEMS_HANDED_OVER",
+            "PICKUP_COMPLETED", "PAYMENT_PROCESSING", "PAYMENT_COMPLETED", "COMPLETED",
+        }
 
         sanitized["pickup_address"] = {
-            "area_name": f"{city} ({pincode})",
+            "area_name": f"{area} ({pincode})",
             "city": city,
             "pincode": pincode,
             "contact_name": sanitized["customer_name"],
             "contact_phone": "[BWM MASKED CALL AVAILABLE]",
-            "line1": "[ADDRESS PROTECTED — REVEALED UPON ARRIVAL APPROVAL]",
-            "lat": 0.0,
-            "lng": 0.0,
+            "line1": (address.get("line1", "") if isinstance(address, dict) else "")
+            if reveal_nav
+            else "[ADDRESS PROTECTED — REVEALED UPON ACCEPTANCE]",
+            "lat": float(address.get("lat", 0.0) or 0.0) if (reveal_nav and isinstance(address, dict)) else 0.0,
+            "lng": float(address.get("lng", 0.0) or 0.0) if (reveal_nav and isinstance(address, dict)) else 0.0,
         }
 
         # Operational communication endpoints

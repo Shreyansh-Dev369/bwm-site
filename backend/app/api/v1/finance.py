@@ -2,13 +2,59 @@ from decimal import Decimal
 from typing import Dict, Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Body
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, desc
 from app.core.database import get_db
 from app.models.wallet import VendorWallet, WalletTransaction, CustomerPayout, VendorSettlement
 from app.models.booking import Booking, BookingStatusHistory
 from app.engines.wallet_engine import WalletEngine
 
 router = APIRouter(prefix="/finance", tags=["Financial System & Ledger"])
+
+
+@router.get("/customer/{customer_id}")
+async def get_customer_settlement_history(customer_id: str, db: AsyncSession = Depends(get_db)):
+    """Genuine DB-backed settlement payouts and booking completion ledger for a customer."""
+    p_res = await db.execute(
+        select(CustomerPayout)
+        .where(CustomerPayout.customer_id == customer_id)
+        .order_by(desc(CustomerPayout.created_at))
+    )
+    payouts = p_res.scalars().all()
+
+    b_res = await db.execute(
+        select(Booking)
+        .where(Booking.customer_id == customer_id)
+        .order_by(desc(Booking.created_at))
+    )
+    bookings = b_res.scalars().all()
+    booking_map = {b.id: b for b in bookings}
+
+    total_settled = sum(float(p.amount or 0.0) for p in payouts if p.payout_status == "PAID")
+    pending_settlement = sum(
+        float(b.final_value or b.estimated_value or 0.0)
+        for b in bookings
+        if b.status in ("CUSTOMER_ACCEPTED", "ITEMS_HANDED_OVER", "PICKUP_COMPLETED", "SETTLEMENT_PENDING", "PAYMENT_PROCESSING")
+    )
+
+    return {
+        "success": True,
+        "customer_id": customer_id,
+        "total_settled_inr": round(total_settled, 2),
+        "pending_settlement_inr": round(pending_settlement, 2),
+        "completed_pickups_count": len([b for b in bookings if b.status in ("COMPLETED", "CLOSED", "PICKUP_COMPLETED")]),
+        "payouts": [
+            {
+                "id": p.id,
+                "booking_id": p.booking_id,
+                "booking_number": booking_map[p.booking_id].booking_number if p.booking_id in booking_map else p.booking_id,
+                "amount": float(p.amount or 0.0),
+                "status": p.payout_status,
+                "reference": p.gateway_reference,
+                "created_at": p.created_at.isoformat() if p.created_at else None,
+            }
+            for p in payouts
+        ],
+    }
 
 
 @router.post("/customer-payout")

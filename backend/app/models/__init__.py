@@ -33,6 +33,7 @@ from app.models.communication import ChatMessage, MaskedCallLog, CircumventionLo
 from app.models.disputes import Dispute, DisputeTimeline
 from app.models.documents import PlatformDocument
 from app.models.b2b import CorporateLot, CorporateLotBid, RFQ, RFQBid, EnterpriseContract, FleetVehicle, WarehouseInventory
+from app.models.b2c_dispatch import VendorVehicle, DriverProfile, B2CMaterialSpec, BookingDispatchMeta, DispatchWaveLog
 
 __all__ = [
     "User",
@@ -100,4 +101,9 @@ __all__ = [
     "EnterpriseContract",
     "FleetVehicle",
     "WarehouseInventory",
+    "VendorVehicle",
+    "DriverProfile",
+    "B2CMaterialSpec",
+    "BookingDispatchMeta",
+    "DispatchWaveLog",
 ]

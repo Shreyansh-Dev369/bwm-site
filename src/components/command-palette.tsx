@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Building2,
   CalendarClock,
   LayoutDashboard,
   RefreshCw,
@@ -43,11 +42,22 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     {
       id: "nav-home",
       title: "Home Page",
-      subtitle: "BWM waste management platform overview & services",
+      subtitle: "BWM by R-Cube (R3) circular marketplace overview",
       icon: <Store size={18} color="#16a34a" />,
       category: "Navigation",
       action: () => {
         router.push("/");
+        onClose();
+      }
+    },
+    {
+      id: "nav-portal",
+      title: "Access & Onboarding Portal",
+      subtitle: "Sign in or register as Customer or B2C Doorstep Partner",
+      icon: <ShieldCheck size={18} color="#16a34a" />,
+      category: "Navigation",
+      action: () => {
+        router.push("/portal");
         onClose();
       }
     },
@@ -63,20 +73,9 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       }
     },
     {
-      id: "nav-b2b-dash",
-      title: "B2B Partner Workspace",
-      subtitle: "Corporate tenders, EPR compliance & fleet bulk dispatch",
-      icon: <Building2 size={18} color="#0284c7" />,
-      category: "Workspaces",
-      action: () => {
-        router.push("/dashboard/vendor/b2b");
-        onClose();
-      }
-    },
-    {
       id: "nav-b2c-dash",
-      title: "B2C Doorstep Driver Workspace",
-      subtitle: "Field queue, GPS route mapping & Bluetooth scale QC",
+      title: "B2C Doorstep Partner Workspace",
+      subtitle: "Accept local pickups, manage vehicle capacity & complete settlements",
       icon: <Truck size={18} color="#d97706" />,
       category: "Workspaces",
       action: () => {
@@ -86,8 +85,8 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     },
     {
       id: "act-schedule",
-      title: "Schedule Doorstep Pickup",
-      subtitle: "Book 2-hour express e-waste collection",
+      title: "Sell or Recycle Items",
+      subtitle: "Photograph items or select from household categories for pickup",
       icon: <CalendarClock size={18} color="#16a34a" />,
       category: "Quick Actions",
       action: () => {
@@ -97,8 +96,8 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     },
     {
       id: "act-vision-ai",
-      title: "Vision AI Photo Valuation",
-      subtitle: "Upload scrap photos for instant VLM condition grading",
+      title: "Vision AI Photo Recognition",
+      subtitle: "Snap item photos for editable item cards and pickup estimation",
       icon: <Sparkles size={18} color="#9333ea" />,
       category: "Quick Actions",
       action: () => {
@@ -107,20 +106,9 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       }
     },
     {
-      id: "act-cpcb",
-      title: "CPCB Form-6 Certifications",
-      subtitle: "Download official tax & hazardous waste certificates",
-      icon: <ShieldCheck size={18} color="#0284c7" />,
-      category: "Compliance",
-      action: () => {
-        router.push("/dashboard/vendor/b2b");
-        onClose();
-      }
-    },
-    {
       id: "act-scale-qc",
-      title: "Bluetooth Scale Calibration",
-      subtitle: "Live weighbridge zeroing & tare verification",
+      title: "Doorstep Weighing & Settlement",
+      subtitle: "Review verified physical scale valuation and payout history",
       icon: <RefreshCw size={18} color="#d97706" />,
       category: "Operations",
       action: () => {

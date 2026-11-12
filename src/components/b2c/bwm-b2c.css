@@ -1,0 +1,143 @@
+/* BWM by R-Cube (R3) — Shared Mobile-First & WebView Design Tokens
+ * Warm cream/ivory canvas, deep forest green primary, vivid green/cyan/amber accents.
+ * Editorial, light, fluid & spacious — selective elevation instead of heavy borders everywhere.
+ */
+
+:root {
+  --bwm-bg: #faf8f5;
+  --bwm-surface: #ffffff;
+  --bwm-surface-muted: #f4efe6;
+  --bwm-surface-tint: #eef4f1;
+  --bwm-border: #152922;
+  --bwm-border-soft: #e6dfd3;
+  --bwm-border-subtle: #efe9de;
+  --bwm-forest: #152922;
+  --bwm-forest-hover: #1e3a31;
+  --bwm-forest-soft: #eef4f1;
+  --bwm-mint: #4ade80;
+  --bwm-mint-soft: #dcfce7;
+  --bwm-cyan-soft: #e0f2fe;
+  --bwm-copper: #b45309;
+  --bwm-copper-soft: #fef3c7;
+  --bwm-ink: #14261f;
+  --bwm-ink-muted: #54665f;
+  --bwm-nav-height: 68px;
+}
+
+.bwm-b2c-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background-color: var(--bwm-bg);
+  color: var(--bwm-ink);
+  overflow-x: clip;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.bwm-b2c-main {
+  flex: 1 0 auto;
+  width: 100%;
+  padding-bottom: calc(var(--bwm-nav-height) + env(safe-area-inset-bottom, 0px) + 28px);
+}
+
+/* Open, refined surface treatments (replaces heavy cartoon offset boxes) */
+.bwm-surface-card {
+  background: var(--bwm-surface);
+  border: 1px solid var(--bwm-border-soft);
+  border-radius: 20px;
+  box-shadow: 0 2px 10px rgba(21, 41, 34, 0.04);
+}
+
+.bwm-tactile-card {
+  background: var(--bwm-surface);
+  border: 1px solid var(--bwm-border-soft);
+  border-radius: 20px;
+  box-shadow: 0 2px 12px rgba(21, 41, 34, 0.05);
+}
+
+.bwm-tactile-card-sm {
+  background: var(--bwm-surface);
+  border: 1px solid var(--bwm-border-soft);
+  border-radius: 16px;
+  box-shadow: 0 1px 6px rgba(21, 41, 34, 0.03);
+}
+
+.bwm-focal-panel {
+  background: var(--bwm-forest);
+  color: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 14px 32px rgba(21, 41, 34, 0.14);
+}
+
+.bwm-touch-btn {
+  min-height: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bwm-btn-dark,
+.bwm-b2c-shell a.text-white {
+  color: #ffffff !important;
+}
+
+.bwm-safe-header {
+  padding-top: max(0.65rem, env(safe-area-inset-top, 0px));
+}
+
+.bwm-safe-bottom-nav {
+  min-height: var(--bwm-nav-height);
+  padding-bottom: max(0.4rem, env(safe-area-inset-bottom, 0px));
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Hide scrollbar utility for clean horizontal category pills */
+.bwm-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.bwm-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Landscape & short-viewport (including open soft keyboard) adjustments */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --bwm-nav-height: 54px;
+  }
+  .bwm-safe-header {
+    padding-top: max(0.35rem, env(safe-area-inset-top, 0px));
+    padding-bottom: 0.4rem !important;
+  }
+  .bwm-safe-bottom-nav {
+    padding-bottom: max(0.2rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@keyframes bwmIllusFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.bwm-illus-float {
+  animation: bwmIllusFloat 4.2s ease-in-out infinite;
+}
+
+.bwm-illus-float-delayed {
+  animation: bwmIllusFloat 4.8s ease-in-out 0.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bwm-motion-pulse,
+  .bwm-motion-fade,
+  .bwm-illus-float,
+  .bwm-illus-float-delayed {
+    animation: none !important;
+    transition: none !important;
+  }
+}

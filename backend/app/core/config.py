@@ -35,10 +35,15 @@ class Settings(BaseSettings):
     OTP_RESEND_COOLDOWN: int = 30
 
     # Business Rules & Thresholds
+    B2B_EXPERIENCE_ENABLED: bool = False
     LEAD_BROADCAST_CAP: int = 5
     LEAD_FEE_DEFAULT: float = 250.00
     QC_VARIANCE_THRESHOLD_PERCENT: float = 15.0
     RETENTION_FIRST_CONTACT_SLA_HOURS: int = 2
+    DISPATCH_WAVE_SIZE: int = 3
+    DISPATCH_RESPONSE_WINDOW_SECONDS: int = 90
+    DISPATCH_RADIUS_STEPS_KM: List[float] = [5.0, 12.0, 25.0]
+    DISPATCH_MAX_ACTIVE_JOBS_DEFAULT: int = 5
 
     # Provider Configuration
     RAZORPAY_KEY_ID: str = ""

@@ -24,10 +24,13 @@ class BookingItemSchema(BaseModel):
     category_name: str
     product_name: str
     variant_name: str
+    material_code: Optional[str] = None
+    approx_weight_kg: Optional[float] = None
+    ai_detected: bool = False
     declared_quantity: int = 1
     declared_condition: str = "GOOD"
-    estimated_unit_price: Decimal
-    estimated_total_price: Decimal
+    estimated_unit_price: Decimal = Decimal("0.00")
+    estimated_total_price: Decimal = Decimal("0.00")
     photos: List[str] = []
     brand: Optional[str] = None
     model: Optional[str] = None
@@ -45,6 +48,10 @@ class BookingCreateRequest(BaseModel):
     scheduled_date: str
     scheduled_slot: str
     items: List[BookingItemSchema]
+    pickup_mode: str = "IMMEDIATE"
+    auto_dispatch: bool = True
+    ai_execution_id: Optional[str] = None
+    pickup_notes: Optional[str] = None
 
 
 class BookingTransitionRequest(BaseModel):

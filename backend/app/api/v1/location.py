@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Body
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.core.database import get_db
+from app.engines.matching_engine import MatchingEngine
 from app.models.user import Address
 from app.models.vendor import Vendor
 from app.providers.maps import get_map_provider, calculate_haversine_distance
@@ -16,52 +17,78 @@ async def check_serviceability(
     db: AsyncSession = Depends(get_db)
 ):
     pincode = body.get("pincode")
-    lat = float(body.get("lat", 0.0))
-    lng = float(body.get("lng", 0.0))
-    category_id = body.get("category_id")
+    lat = float(body.get("lat", 19.1197))
+    lng = float(body.get("lng", 72.9051))
 
     if not pincode and (lat == 0.0 or lng == 0.0):
         raise HTTPException(status_code=400, detail="Either pincode or valid lat/lng coordinates must be provided")
 
-    # Query active vendors
-    stmt = select(Vendor).where(
-        Vendor.approval_status == "APPROVED",
-        Vendor.operational_status == "ACTIVE",
-        Vendor.online_status == "ONLINE"
+    matched = await MatchingEngine.find_capacity_matched_b2c_vendors(
+        db=db,
+        booking_lat=lat,
+        booking_lng=lng,
+        booking_pincode=pincode or "",
+        pickup_estimate=None,
+        wave_radius_km=25.0,
+        require_registered_vehicle=True,
     )
-    res = await db.execute(stmt)
-    vendors = res.scalars().all()
-
-    matching_vendors = []
-    map_provider = get_map_provider()
-
-    for v in vendors:
-        pincodes = v.service_pincodes or []
-        pincode_match = pincode in pincodes if pincodes else True
-
-        dist = calculate_haversine_distance(lat, lng, v.lat, v.lng) if (lat != 0.0 and lng != 0.0) else 0.0
-        radius_match = dist <= v.service_radius_km if (lat != 0.0 and lng != 0.0) else True
-
-        if pincode_match or radius_match:
-            eta_data = await map_provider.get_distance_and_eta(v.lat, v.lng, lat, lng) if (lat != 0.0 and lng != 0.0) else {"distance_km": dist, "eta_minutes": 25}
-            matching_vendors.append({
-                "vendor_id": v.id,
-                "display_name": v.display_name,
-                "vendor_type": v.vendor_type,
-                "distance_km": round(dist, 2),
-                "eta_minutes": eta_data.get("eta_minutes", 30)
-            })
-
-    serviceable = len(matching_vendors) > 0
+    available_vendors = [
+        {
+            "vendor_id": m["id"],
+            "display_name": m["display_name"],
+            "vendor_type": m["vendor_type"],
+            "distance_km": m["approx_distance_km"],
+            "eta_minutes": m["eta_minutes"],
+            "vehicle": m.get("matched_vehicle"),
+        }
+        for m in matched
+    ]
+    serviceable = len(available_vendors) > 0
 
     return {
         "success": True,
         "serviceable": serviceable,
         "pincode": pincode,
         "location": {"lat": lat, "lng": lng},
-        "available_vendors_count": len(matching_vendors),
-        "estimated_arrival_minutes": min([v["eta_minutes"] for v in matching_vendors]) if matching_vendors else None,
-        "available_vendors": matching_vendors
+        "available_vendors_count": len(available_vendors),
+        "estimated_arrival_minutes": min([v["eta_minutes"] for v in available_vendors]) if available_vendors else None,
+        "available_vendors": available_vendors,
+    }
+
+
+@router.get("/serviceability")
+async def check_serviceability_query(
+    pincode: Optional[str] = None,
+    lat: float = 19.1197,
+    lng: float = 72.9051,
+    db: AsyncSession = Depends(get_db),
+):
+    return await check_serviceability({"pincode": pincode, "lat": lat, "lng": lng}, db=db)
+
+
+@router.get("/addresses/{user_id}")
+async def get_saved_addresses(user_id: str, db: AsyncSession = Depends(get_db)):
+    res = await db.execute(select(Address).where(Address.user_id == user_id))
+    addrs = res.scalars().all()
+    return {
+        "success": True,
+        "addresses": [
+            {
+                "id": a.id,
+                "label": a.label,
+                "line1": a.line1,
+                "line2": a.line2,
+                "city": a.city,
+                "state": a.state,
+                "pincode": a.pincode,
+                "lat": a.lat,
+                "lng": a.lng,
+                "contact_name": a.contact_name,
+                "contact_phone": a.contact_phone,
+                "is_default": a.is_default,
+            }
+            for a in addrs
+        ],
     }
 
 
