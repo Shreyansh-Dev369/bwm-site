@@ -75,10 +75,13 @@ async def handle_lead_action(body: Dict[str, Any] = Body(...), db: AsyncSession 
 
     if action == "RECHARGE_WALLET":
         vendor_id = body.get("vendorId", "VEND_METRO_2003")
-        amount = Decimal(str(body.get("amount", 5000)))
+        amount = Decimal(str(body.get("amount", 0)))
+        if amount <= Decimal("0.00"):
+            raise HTTPException(status_code=400, detail="Recharge amount must be greater than zero")
         payment_ref = body.get("paymentRef", "PAY_DEMO_UPI")
+        idempotency_key = body.get("idempotencyKey")
 
-        wallet = await WalletEngine.recharge_wallet(db, vendor_id, amount, payment_ref)
+        wallet = await WalletEngine.recharge_wallet(db, vendor_id, amount, payment_ref, idempotency_key=idempotency_key)
         await db.commit()
         return {
             "success": True,

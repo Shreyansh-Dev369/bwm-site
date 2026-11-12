@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     const { action, vendorId, amount, paymentRef } = body;
 
     let endpoint = `${FASTAPI_BASE_URL}/finance/wallet/recharge`;
-    let payload = { vendor_id: vendorId, amount, payment_reference: paymentRef };
+    const payload = { vendor_id: vendorId, amount, payment_reference: paymentRef };
 
     if (action === "GET_WALLET") {
       endpoint = `${FASTAPI_BASE_URL}/finance/wallet/${vendorId}`;

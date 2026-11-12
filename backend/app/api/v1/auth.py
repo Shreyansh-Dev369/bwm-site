@@ -59,12 +59,14 @@ async def request_otp(req: OTPRequest, db: AsyncSession = Depends(get_db)):
 
     # Cooldown check (60s)
     if user and user.last_otp_sent_at:
-        elapsed = (now - user.last_otp_sent_at).total_seconds()
+        last_sent = user.last_otp_sent_at if user.last_otp_sent_at.tzinfo else user.last_otp_sent_at.replace(tzinfo=timezone.utc)
+        elapsed = (now - last_sent).total_seconds()
         if elapsed < 60:
             raise HTTPException(status_code=429, detail=f"Please wait {int(60 - elapsed)} seconds before requesting a new OTP")
 
+    demo_mode = settings.EXPLICIT_DEMO_AUTH and settings.APP_ENV.lower() != "production"
     otp_code = generate_6digit_otp()
-    if settings.EXPLICIT_DEMO_AUTH:
+    if demo_mode:
         otp_code = "4819"
 
     hashed = hash_otp(otp_code)
@@ -129,10 +131,11 @@ async def request_otp(req: OTPRequest, db: AsyncSession = Depends(get_db)):
     db.add(audit)
     await db.commit()
 
+    demo_mode = settings.EXPLICIT_DEMO_AUTH and settings.APP_ENV.lower() != "production"
     return AuthResponse(
         success=True,
         message="OTP sent successfully via SMS & WhatsApp",
-        otp_demo_code=otp_code if settings.EXPLICIT_DEMO_AUTH else None,
+        otp_demo_code=otp_code if demo_mode else None,
         expires_in_seconds=settings.OTP_EXPIRY_SECONDS
     )
 
@@ -145,7 +148,8 @@ async def verify_otp(
     db: AsyncSession = Depends(get_db)
 ):
     now = datetime.now(timezone.utc)
-    is_valid_demo = settings.EXPLICIT_DEMO_AUTH and req.otp in ("4819", "1234", "0000")
+    demo_mode = settings.EXPLICIT_DEMO_AUTH and settings.APP_ENV.lower() != "production"
+    is_valid_demo = demo_mode and req.otp in ("4819", "1234", "0000")
 
     stmt = select(User).where(User.mobile == req.mobile)
     res = await db.execute(stmt)
@@ -156,10 +160,12 @@ async def verify_otp(
 
     if user and not is_valid_demo:
         # 1. Expiry check
-        if user.otp_expires_at and now > user.otp_expires_at:
-            user.hashed_otp = None
-            await db.commit()
-            raise HTTPException(status_code=400, detail="OTP has expired. Please request a new OTP.")
+        if user.otp_expires_at:
+            expires_at = user.otp_expires_at if user.otp_expires_at.tzinfo else user.otp_expires_at.replace(tzinfo=timezone.utc)
+            if now > expires_at:
+                user.hashed_otp = None
+                await db.commit()
+                raise HTTPException(status_code=400, detail="OTP has expired. Please request a new OTP.")
 
         # 2. Max attempts check
         if user.otp_attempts >= 3:

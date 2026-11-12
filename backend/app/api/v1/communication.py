@@ -62,10 +62,13 @@ async def send_chat_message(req: SendChatMessageRequest, db: AsyncSession = Depe
     # If blocked by policy
     if action == "BLOCK_MESSAGE":
         await db.commit()
+        blocked_msg = "Message blocked by BWM Privacy Gateway. Sharing direct phone, email, or off-platform payment details is strictly prohibited."
         return {
             "success": False,
             "blocked": True,
-            "message": "Message blocked by BWM Privacy Gateway. Sharing direct phone, email, or off-platform payment details is strictly prohibited."
+            "sanitized_text": "",
+            "warning": blocked_msg,
+            "message": blocked_msg,
         }
 
     chat_msg = ChatMessage(
@@ -87,6 +90,8 @@ async def send_chat_message(req: SendChatMessageRequest, db: AsyncSession = Depe
         "success": True,
         "message_id": chat_msg.id,
         "sanitized_text": sanitized_text,
+        "blocked": False,
+        "warning": None,
         "pii_detected": not is_safe,
         "action_taken": action
     }
@@ -112,6 +117,8 @@ async def get_chat_history(booking_id: str, db: AsyncSession = Depends(get_db)):
                 "sender_name": m.sender_name,
                 "sender_role": m.sender_role,
                 "text": m.sanitized_text,
+                "sanitized_text": m.sanitized_text,
+                "blocked": m.is_blocked,
                 "attachment_url": m.attachment_url,
                 "created_at": m.created_at.isoformat()
             }
@@ -148,11 +155,13 @@ async def initiate_masked_call(req: MaskedCallRequest, db: AsyncSession = Depend
     db.add(call_log)
     await db.commit()
 
+    bridge_notice = "Call bridge initiated cleanly. Neither party will see the other's real phone number."
     return {
         "success": True,
         "call_id": call_log.id,
         "virtual_bridge_number": virtual_number,
-        "message": "Call bridge initiated cleanly. Neither party will see the other's real phone number."
+        "notice": bridge_notice,
+        "message": bridge_notice,
     }
 
 

@@ -66,11 +66,16 @@ async def execute_customer_payout(body: Dict[str, Any] = Body(...), db: AsyncSes
     if not booking_id or amount <= Decimal("0.00"):
         raise HTTPException(status_code=400, detail="bookingId and positive amount are required")
 
-    # Idempotency check
-    dup_stmt = select(CustomerPayout).where(CustomerPayout.idempotency_key == idempotency_key)
+    # Idempotency & duplicate booking payout check
+    dup_stmt = select(CustomerPayout).where(
+        (CustomerPayout.idempotency_key == idempotency_key) | (CustomerPayout.booking_id == booking_id)
+    )
     dup_res = await db.execute(dup_stmt)
-    if dup_res.scalar_one_or_none():
-        return {"success": True, "message": "Payout already processed idempotently", "idempotent": True}
+    existing_payout = dup_res.scalar_one_or_none()
+    if existing_payout:
+        if existing_payout.idempotency_key == idempotency_key:
+            return {"success": True, "message": "Payout already processed idempotently", "idempotent": True}
+        raise HTTPException(status_code=409, detail="Customer payout already exists for this booking")
 
     b_stmt = select(Booking).where(Booking.id == booking_id)
     b_res = await db.execute(b_stmt)

@@ -542,6 +542,9 @@ async def share_driver_location(
     booking = await db.get(Booking, booking_id)
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
+    vendor_id = body.get("vendor_id")
+    if vendor_id and booking.assigned_vendor_id != vendor_id:
+        raise HTTPException(status_code=403, detail="Booking is not assigned to this vendor")
 
     meta = await db.get(BookingDispatchMeta, booking_id)
     if not meta:
@@ -590,6 +593,9 @@ async def mark_driver_arrived(
     booking = await db.get(Booking, booking_id)
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
+    vendor_id = body.get("vendor_id")
+    if vendor_id and booking.assigned_vendor_id != vendor_id:
+        raise HTTPException(status_code=403, detail="Booking is not assigned to this vendor")
 
     try:
         BookingStateMachine.validate_transition(booking.status, "ARRIVED", actor_role="VENDOR")
@@ -636,9 +642,12 @@ async def verify_otp_and_begin_inspection(
     booking = await db.get(Booking, booking_id)
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
+    vendor_id = body.get("vendor_id")
+    if vendor_id and booking.assigned_vendor_id != vendor_id:
+        raise HTTPException(status_code=403, detail="Booking is not assigned to this vendor")
 
     entered_otp = str(body.get("otp") or "").strip()
-    if booking.arrival_otp and entered_otp != str(booking.arrival_otp).strip():
+    if not booking.arrival_otp or entered_otp != str(booking.arrival_otp).strip():
         raise HTTPException(status_code=400, detail="Invalid Arrival OTP. Please ask the customer for the 4-digit OTP shown in their app.")
 
     try:
@@ -648,6 +657,7 @@ async def verify_otp_and_begin_inspection(
 
     old_status = booking.status
     booking.status = "QC_STARTED"
+    booking.arrival_otp_verified_at = datetime.now(timezone.utc)
     db.add(
         BookingStatusHistory(
             booking_id=booking.id,
@@ -681,6 +691,9 @@ async def submit_physical_inspection_and_offer(
     booking = await db.get(Booking, booking_id)
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
+    vendor_id = body.get("vendor_id")
+    if vendor_id and booking.assigned_vendor_id != vendor_id:
+        raise HTTPException(status_code=403, detail="Booking is not assigned to this vendor")
 
     if booking.status not in ("QC_STARTED", "PICKUP_IN_PROGRESS", "CUSTOMER_REJECTED"):
         raise HTTPException(status_code=400, detail=f"Cannot submit inspection in state '{booking.status}'")
@@ -781,6 +794,23 @@ async def confirm_handover_and_settle(
     booking = await db.get(Booking, booking_id)
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found")
+    vendor_id = body.get("vendor_id")
+    if vendor_id and booking.assigned_vendor_id != vendor_id:
+        raise HTTPException(status_code=403, detail="Booking is not assigned to this vendor")
+
+    existing_payout_res = await db.execute(
+        select(CustomerPayout).where(CustomerPayout.booking_id == booking.id)
+    )
+    existing_payout = existing_payout_res.scalar_one_or_none()
+    if existing_payout:
+        return {
+            "success": True,
+            "idempotent": True,
+            "status": booking.status,
+            "settled_amount": float(existing_payout.amount or 0.0),
+            "payout_mode": str(body.get("payout_mode") or "UPI_INSTANT").upper(),
+            "settlement_ref": f"STL-{booking.booking_number}",
+        }
 
     if booking.status not in ("CUSTOMER_ACCEPTED", "PAYMENT_PROCESSING", "PICKUP_IN_PROGRESS"):
         raise HTTPException(

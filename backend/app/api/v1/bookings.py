@@ -381,7 +381,7 @@ async def handle_booking_state_action(body: Dict[str, Any] = Body(...), db: Asyn
         if not booking:
             raise HTTPException(status_code=404, detail="Booking not found")
 
-        if booking.arrival_otp and str(booking.arrival_otp).strip() != str(otp or "").strip():
+        if not booking.arrival_otp or str(booking.arrival_otp).strip() != str(otp or "").strip():
             raise HTTPException(status_code=400, detail="Incorrect arrival OTP code")
 
         booking.arrival_otp_verified_at = datetime.now(timezone.utc)

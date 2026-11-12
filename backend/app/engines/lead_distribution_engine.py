@@ -101,17 +101,18 @@ class LeadDistributionEngine:
                 )
                 db.add(hold)
 
-            tx = WalletTransaction(
-                wallet_id=wallet.id,
-                vendor_id=vendor_id,
-                transaction_type="LEAD_HOLD",
-                amount=lead_fee,
-                balance_after=wallet.available_balance,
-                hold_balance_after=wallet.blocked_balance,
-                reference_id=booking.booking_number,
-                description=f"Lead fee hold placed for booking {booking.booking_number}"
-            )
-            db.add(tx)
+            if wallet is not None:
+                tx = WalletTransaction(
+                    wallet_id=wallet.id,
+                    vendor_id=vendor_id,
+                    transaction_type="LEAD_HOLD",
+                    amount=lead_fee,
+                    balance_after=wallet.available_balance,
+                    hold_balance_after=wallet.blocked_balance,
+                    reference_id=booking.booking_number,
+                    description=f"Lead fee hold placed for booking {booking.booking_number}"
+                )
+                db.add(tx)
 
             # B) Vendor assignment on booking
             old_status = booking.status

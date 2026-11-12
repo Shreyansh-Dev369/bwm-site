@@ -386,7 +386,7 @@ async def submit_qc_authoritative(
         raise HTTPException(status_code=404, detail="Associated Booking not found")
 
     # Ensure Arrival OTP was verified
-    if not inspection.arrival_otp_verified and not body.get("bypass_otp", False):
+    if not inspection.arrival_otp_verified:
         if not getattr(booking, "arrival_otp_verified_at", None):
             raise HTTPException(
                 status_code=400,

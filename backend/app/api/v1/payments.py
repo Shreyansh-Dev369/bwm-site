@@ -3,6 +3,7 @@ from typing import Dict, Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, Body, Header
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from app.core.config import settings
 from app.core.database import get_db
 from app.providers.payments import get_payment_provider
 from app.models.wallet import Payment, VendorWallet
@@ -17,12 +18,16 @@ async def create_razorpay_order(
     db: AsyncSession = Depends(get_db)
 ):
     amount = Decimal(str(body.get("amount", 5000)))
+    if amount <= Decimal("0.00"):
+        raise HTTPException(status_code=400, detail="Payment order amount must be positive")
     receipt = body.get("receipt", "rcpt_wallet_recharge")
 
     provider = get_payment_provider()
     order_data = await provider.create_order(amount=amount, currency="INR", receipt=receipt)
 
     payment = Payment(
+        booking_id=body.get("booking_id"),
+        vendor_id=body.get("vendor_id"),
         payment_type=body.get("payment_type", "WALLET_RECHARGE"),
         amount=amount,
         status="CREATED",
@@ -46,7 +51,10 @@ async def handle_razorpay_webhook(
     raw_body = await request.body()
     provider = get_payment_provider()
 
-    # Signature verification
+    # Signature verification (mandatory whenever webhook secret is configured or in production)
+    requires_sig = bool(settings.RAZORPAY_WEBHOOK_SECRET) or settings.APP_ENV.lower() == "production"
+    if requires_sig and not x_razorpay_signature:
+        raise HTTPException(status_code=400, detail="Missing X-Razorpay-Signature header")
     if x_razorpay_signature and not await provider.verify_webhook_signature(raw_body, x_razorpay_signature):
         raise HTTPException(status_code=400, detail="Invalid Razorpay webhook signature")
 
