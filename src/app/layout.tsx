@@ -1,14 +1,57 @@
 import type { Metadata, Viewport } from "next";
-import { SitePreloader } from "@/components/site-preloader";
+import { Fraunces, Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
+import { getConfiguredSiteUrl } from "@/lib/public-site-config";
 import "./globals.css";
 
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-plex-mono",
+  display: "swap",
+});
+
+const siteUrl = getConfiguredSiteUrl();
+
 export const metadata: Metadata = {
-  title: "BWM by R-Cube (R3) — Give your old materials a new purpose",
-  description: "BWM by R-Cube (R3): Reduce, Reuse, Recycle — doorstep B2C recycling marketplace with instant indicative estimates and verified physical inspection.",
+  ...(siteUrl ? { metadataBase: siteUrl } : {}),
+  title: {
+    default: "R CUBE — Everything has another life.",
+    template: "%s | R CUBE",
+  },
+  description:
+    "One connected material collection and recovery ecosystem. From a single recyclable item at home to bulk material requirements across businesses, R Cube connects material owners with suitable collection partners and recovery channels through one unified ecosystem. Reuse · Reduce · Recycle.",
+  openGraph: {
+    title: "R CUBE — Everything has another life.",
+    description:
+      "From a single recyclable item at home to bulk material requirements across businesses, R Cube connects material owners with suitable collection partners and recovery channels through one unified ecosystem. Reuse · Reduce · Recycle.",
+    ...(siteUrl ? { url: "/" } : {}),
+    siteName: "R CUBE",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "R CUBE — Everything has another life.",
+    description:
+      "From a single recyclable item at home to bulk material requirements across businesses, R Cube connects material owners with suitable collection partners and recovery channels through one unified ecosystem. Reuse · Reduce · Recycle.",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "BWM · R-Cube",
+    title: "R CUBE",
   },
 };
 
@@ -18,14 +61,18 @@ export const viewport: Viewport = {
   maximumScale: 5,
   userScalable: true,
   viewportFit: "cover",
-  themeColor: "#173630",
+  themeColor: "#0F1613",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body><SitePreloader />{children}</body>
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${plusJakarta.variable} ${ibmPlexMono.variable}`}
+    >
+      <body>
+        {children}
+      </body>
     </html>
   );
 }
-

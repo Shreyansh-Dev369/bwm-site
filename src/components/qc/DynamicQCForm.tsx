@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   ShieldCheck,
   Scale,
@@ -46,14 +46,41 @@ export interface QCTemplateSchema {
   fields?: QCFieldSchema[];
 }
 
+export interface QCInitialData {
+  estimated_value?: number;
+  [key: string]: unknown;
+}
+
+export interface QCValidationResult {
+  success?: boolean;
+  ai_comparison?: AIComparisonState | null;
+  quality_score?: number;
+  detail?: string;
+  [key: string]: unknown;
+}
+
+export interface AIComparisonState {
+  severity: "NONE" | "CRITICAL" | string;
+  match?: boolean;
+  discrepancies?: string[];
+}
+
+export interface WeightMathStatus {
+  valid: boolean;
+  computedNet: string;
+  usableNet: string;
+  discrepancy: string;
+  error: string | null;
+}
+
 export interface DynamicQCFormProps {
   bookingId: string;
   categoryCode?: string;
   materialId?: string;
   vendorId?: string;
   vendorName?: string;
-  initialData?: any;
-  onSubmitted?: (result: any) => void;
+  initialData?: QCInitialData;
+  onSubmitted?: (result: QCValidationResult) => void;
   onCancel?: () => void;
 }
 
@@ -69,24 +96,23 @@ export function DynamicQCForm({
 }: DynamicQCFormProps) {
   const [loading, setLoading] = useState(true);
   const [template, setTemplate] = useState<QCTemplateSchema | null>(null);
-  const [formData, setFormData] = useState<Record<string, any>>({});
+  const [formData, setFormData] = useState<Record<string, string | number | boolean>>({});
   const [grossWeight, setGrossWeight] = useState<number | "">("");
   const [tareWeight, setTareWeight] = useState<number | "">("");
-  const [netWeight, setNetWeight] = useState<number | "">("");
+  const [manualNetWeight, setManualNetWeight] = useState<number | "">("");
   const [contaminationPct, setContaminationPct] = useState<number>(0);
-  
+
   // Media states
-  const [beforePhotos, setBeforePhotos] = useState<string[]>(["/qc-before.jpg"]);
-  const [afterPhotos, setAfterPhotos] = useState<string[]>(["/qc-after.jpg"]);
-  const [weightSlipPhoto, setWeightSlipPhoto] = useState<string>("/weight-slip.jpg");
+  const [beforePhotos] = useState<string[]>(["/qc-before.jpg"]);
+  const [afterPhotos] = useState<string[]>(["/qc-after.jpg"]);
+  const [weightSlipPhoto] = useState<string>("/weight-slip.jpg");
   const [serialNumbers, setSerialNumbers] = useState<string[]>([]);
   const [serialInput, setSerialInput] = useState("");
 
   // Live status
-  const [arrivalOtpVerified, setArrivalOtpVerified] = useState(true);
-  const [qualityScore, setQualityScore] = useState<number>(100);
-  const [aiComparison, setAiComparison] = useState<any>(null);
-  const [weightMathStatus, setWeightMathStatus] = useState<any>(null);
+  const [arrivalOtpVerified] = useState(true);
+  const [serverQualityScore, setServerQualityScore] = useState<number | null>(null);
+  const [aiComparison, setAiComparison] = useState<AIComparisonState | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error" | "info"; msg: string } | null>(null);
 
@@ -111,43 +137,48 @@ export function DynamicQCForm({
     loadTemplate();
   }, [categoryCode, materialId]);
 
+  const netWeight: number | "" = useMemo(() => {
+    if (typeof manualNetWeight === "number") return manualNetWeight;
+    const gross = typeof grossWeight === "number" ? grossWeight : 0;
+    const tare = typeof tareWeight === "number" ? tareWeight : 0;
+    if (gross > 0 && tare >= 0) return Math.max(0, gross - tare);
+    return "";
+  }, [grossWeight, tareWeight, manualNetWeight]);
+
   // Dynamic Net Weight math calculation
-  useEffect(() => {
+  const weightMathStatus: WeightMathStatus | null = useMemo(() => {
     const gross = typeof grossWeight === "number" ? grossWeight : 0;
     const tare = typeof tareWeight === "number" ? tareWeight : 0;
     if (gross > 0 && tare >= 0) {
       const computedNet = Math.max(0, gross - tare);
-      setNetWeight(computedNet);
-      
       const submittedN = typeof netWeight === "number" ? netWeight : computedNet;
       const discrepancy = Math.abs(submittedN - computedNet);
       const usableNet = computedNet * (1 - contaminationPct / 100);
 
-      setWeightMathStatus({
+      return {
         valid: discrepancy <= 0.05,
         computedNet: computedNet.toFixed(2),
         usableNet: usableNet.toFixed(2),
         discrepancy: discrepancy.toFixed(3),
         error: discrepancy > 0.05 ? `Net weight (${submittedN} kg) differs from Gross - Tare (${computedNet.toFixed(2)} kg)` : null
-      });
-    } else {
-      setWeightMathStatus(null);
+      };
     }
+    return null;
   }, [grossWeight, tareWeight, netWeight, contaminationPct]);
 
-  // Recalculate Quality Score
-  useEffect(() => {
+  // Derived Quality Score (falls back to server score if validated)
+  const qualityScore = useMemo(() => {
+    if (serverQualityScore !== null) return serverQualityScore;
     let score = 100;
     if (weightMathStatus && !weightMathStatus.valid) score -= 20;
     if (formData.acid_leakage_present || formData.swollen_battery_flag) score -= 30;
     if (beforePhotos.length === 0) score -= 10;
     if (afterPhotos.length === 0) score -= 10;
     if (!weightSlipPhoto) score -= 10;
+    return Math.max(0, Math.min(100, score));
+  }, [serverQualityScore, formData, weightMathStatus, beforePhotos, afterPhotos, weightSlipPhoto]);
 
-    setQualityScore(Math.max(0, Math.min(100, score)));
-  }, [formData, weightMathStatus, beforePhotos, afterPhotos, weightSlipPhoto]);
-
-  const handleInputChange = (fieldId: string, val: any) => {
+  const handleInputChange = (fieldId: string, val: string | number | boolean) => {
     setFormData((prev) => ({ ...prev, [fieldId]: val }));
   };
 
@@ -186,10 +217,10 @@ export function DynamicQCForm({
       const data = await res.json();
       if (data.success) {
         setAiComparison(data.ai_comparison);
-        setQualityScore(data.quality_score);
+        setServerQualityScore(data.quality_score);
         setFeedback({ type: "success", msg: "QC measurement validation complete!" });
       }
-    } catch (err) {
+    } catch {
       setFeedback({ type: "error", msg: "Validation request failed." });
     }
   };
@@ -243,8 +274,9 @@ export function DynamicQCForm({
       } else {
         setFeedback({ type: "error", msg: data.detail || "QC submission failed." });
       }
-    } catch (err: any) {
-      setFeedback({ type: "error", msg: err?.message || "An error occurred during submission." });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "An error occurred during submission.";
+      setFeedback({ type: "error", msg });
     } finally {
       setSubmitting(false);
     }
@@ -366,7 +398,7 @@ export function DynamicQCForm({
                   {/* Field Input Renderers */}
                   {fld.type === "select" ? (
                     <select
-                      value={formData[fld.field_id] || ""}
+                      value={String(formData[fld.field_id] ?? "")}
                       onChange={(e) => handleInputChange(fld.field_id, e.target.value)}
                       required={fld.required}
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
@@ -438,7 +470,7 @@ export function DynamicQCForm({
                       <input
                         type={fld.type === "number" ? "number" : "text"}
                         step="any"
-                        value={formData[fld.field_id] ?? ""}
+                        value={typeof formData[fld.field_id] === "boolean" ? "" : (formData[fld.field_id] as string | number | undefined) ?? ""}
                         onChange={(e) => handleInputChange(fld.field_id, fld.type === "number" ? (e.target.value ? parseFloat(e.target.value) : "") : e.target.value)}
                         required={fld.required}
                         className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono"
@@ -494,7 +526,7 @@ export function DynamicQCForm({
                 type="number"
                 step="any"
                 value={netWeight}
-                onChange={(e) => setNetWeight(e.target.value ? parseFloat(e.target.value) : "")}
+                onChange={(e) => setManualNetWeight(e.target.value ? parseFloat(e.target.value) : "")}
                 placeholder="Auto Net"
                 className="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-emerald-400 font-mono font-bold focus:border-cyan-500"
               />

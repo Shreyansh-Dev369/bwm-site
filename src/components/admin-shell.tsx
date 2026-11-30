@@ -27,7 +27,7 @@ import { API_BASE_URL, bwmApiClient } from "@/lib/api-client";
 
 export function AdminShell() {
   const [apiConnected, setApiConnected] = useState<boolean | null>(null);
-  const [backendStats, setBackendStats] = useState<any>(null);
+  const [backendStats, setBackendStats] = useState<Record<string, unknown> | null>(null);
   const [loadingStats, setLoadingStats] = useState(false);
 
   useEffect(() => {

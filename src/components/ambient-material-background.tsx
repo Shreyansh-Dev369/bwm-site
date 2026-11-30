@@ -67,10 +67,10 @@ export function AmbientMaterialBackground({ intensity }: AmbientMaterialBackgrou
           inset: 0,
           opacity: auroraOpacity[currentIntensity],
           backgroundImage: `
-            radial-gradient(ellipse 56% 48% at 8% 10%, rgba(134, 239, 172, 0.28) 0%, rgba(187, 247, 208, 0.09) 48%, transparent 74%),
-            radial-gradient(ellipse 50% 44% at 92% 14%, rgba(125, 211, 252, 0.22) 0%, rgba(186, 230, 253, 0.08) 45%, transparent 72%),
-            radial-gradient(ellipse 54% 46% at 78% 76%, rgba(253, 230, 138, 0.22) 0%, rgba(254, 243, 199, 0.08) 46%, transparent 72%),
-            radial-gradient(ellipse 46% 40% at 18% 82%, rgba(167, 243, 208, 0.16) 0%, transparent 68%)
+            radial-gradient(ellipse 60% 45% at 12% 8%, rgba(55, 85, 73, 0.06) 0%, rgba(238, 244, 241, 0.02) 50%, transparent 75%),
+            radial-gradient(ellipse 50% 40% at 90% 12%, rgba(120, 105, 56, 0.04) 0%, transparent 70%),
+            radial-gradient(ellipse 55% 45% at 75% 80%, rgba(244, 239, 234, 0.3) 0%, transparent 75%),
+            radial-gradient(ellipse 45% 35% at 15% 85%, rgba(55, 85, 73, 0.04) 0%, transparent 70%)
           `,
         }}
       />

@@ -517,44 +517,75 @@ export function EmptyStateIllustration({
 }) {
   return (
     <svg
-      width="120"
-      height="92"
-      viewBox="0 0 120 92"
+      width="130"
+      height="100"
+      viewBox="0 0 130 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       style={{ margin: "0 auto", display: "block" }}
       aria-hidden="true"
     >
-      <ellipse cx="60" cy="82" rx="42" ry="5" fill="#EAE3D6" />
+      <defs>
+        <radialGradient id="emptySageGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#dcfce7" stopOpacity="0.8" />
+          <stop offset="100%" stopColor="#f0fdf4" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="emptyAmberGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fef3c7" stopOpacity="0.8" />
+          <stop offset="100%" stopColor="#fffbeb" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Soft ground reflection */}
+      <ellipse cx="65" cy="88" rx="46" ry="5" fill="#e9e3d8" opacity="0.6" />
+
       {variant === "pickups" || variant === "jobs" ? (
         <>
-          <rect x="26" y="34" width="54" height="34" rx="9" fill="#DCFCE7" stroke="#152922" strokeWidth="2" />
-          <path d="M80 44H93L99 54V68H80V44Z" fill="#E0F2FE" stroke="#152922" strokeWidth="2" strokeLinejoin="round" />
-          <circle cx="42" cy="70" r="8" fill="#FFFFFF" stroke="#152922" strokeWidth="2" />
-          <circle cx="84" cy="70" r="8" fill="#FFFFFF" stroke="#152922" strokeWidth="2" />
-          <path d="M44 48H62" stroke="#152922" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="96" cy="20" r="9" fill="#FEF3C7" stroke="#152922" strokeWidth="1.8" />
+          <circle cx="65" cy="46" r="38" fill="url(#emptySageGlow)" />
+          {/* Subtle radar pulse ring */}
+          <circle cx="65" cy="46" r="32" stroke="#86efac" strokeWidth="1" strokeDasharray="3 3" opacity="0.6" />
+
+          {/* Electric Van Silhouette */}
+          <rect x="36" y="36" width="38" height="26" rx="6" fill="#14261f" />
+          <path d="M74 44h14l8 9v9H74V44z" fill="#1e3a2f" />
+          <path d="M76 46h10l6 7H76v-7z" fill="#dcfce7" opacity="0.85" />
+          
+          {/* Wheels */}
+          <circle cx="48" cy="62" r="6" fill="#2d4a3e" stroke="#ffffff" strokeWidth="1.5" />
+          <circle cx="86" cy="62" r="6" fill="#2d4a3e" stroke="#ffffff" strokeWidth="1.5" />
+          <circle cx="48" cy="62" r="2.5" fill="#4ade80" />
+          <circle cx="86" cy="62" r="2.5" fill="#4ade80" />
+
+          {/* Eco badge */}
+          <rect x="42" y="44" width="16" height="5" rx="2" fill="#4ade80" />
+          <circle cx="98" cy="24" r="8" fill="#fef3c7" stroke="#f59e0b" strokeWidth="1" />
+          <path d="M98 21v6M95 24h6" stroke="#b45309" strokeWidth="1.2" strokeLinecap="round" />
         </>
       ) : variant === "wallet" ? (
         <>
-          <rect x="26" y="24" width="68" height="46" rx="12" fill="#FEF3C7" stroke="#152922" strokeWidth="2" />
-          <rect x="66" y="39" width="30" height="16" rx="6" fill="#4ADE80" stroke="#152922" strokeWidth="1.8" />
-          <circle cx="76" cy="47" r="3" fill="#152922" />
-          <circle cx="42" cy="18" r="8" fill="#DCFCE7" stroke="#152922" strokeWidth="1.8" />
+          <circle cx="65" cy="46" r="38" fill="url(#emptyAmberGlow)" />
+          {/* Subtle Card */}
+          <rect x="32" y="30" width="66" height="42" rx="8" fill="#14261f" stroke="#2d4a3e" strokeWidth="1.5" />
+          <rect x="40" y="40" width="12" height="9" rx="2" fill="#fbbf24" opacity="0.9" />
+          <path d="M32 46h66" stroke="#2d4a3e" strokeWidth="1.5" />
+          <circle cx="82" cy="56" r="6" fill="#166534" />
+          <circle cx="76" cy="56" r="6" fill="#4ade80" opacity="0.75" />
+          <path d="M42 58h18" stroke="#86efac" strokeWidth="1.5" strokeLinecap="round" />
         </>
-      ) : variant === "success" ? (
+      ) : variant === "success" || variant === "completed" ? (
         <>
-          <circle cx="60" cy="44" r="28" fill="#DCFCE7" stroke="#152922" strokeWidth="2.1" />
-          <path d="M47 45L56 54L74 35" stroke="#15803D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="24" cy="26" r="5" fill="#F59E0B" stroke="#152922" strokeWidth="1.6" />
-          <circle cx="96" cy="28" r="4" fill="#38BDF8" stroke="#152922" strokeWidth="1.6" />
+          <circle cx="65" cy="48" r="34" fill="url(#emptySageGlow)" />
+          <circle cx="65" cy="48" r="26" fill="#166534" stroke="#4ade80" strokeWidth="2" />
+          <path d="M54 48l8 8 16-16" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
         </>
       ) : (
         <>
-          <rect x="30" y="26" width="60" height="44" rx="10" fill="#FFFFFF" stroke="#152922" strokeWidth="2" />
-          <path d="M42 42H78M42 52H66" stroke="#152922" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="84" cy="24" r="10" fill="#4ADE80" stroke="#152922" strokeWidth="1.8" />
-          <path d="M84 19V29M79 24H89" stroke="#152922" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="65" cy="46" r="36" fill="url(#emptySageGlow)" />
+          <rect x="38" y="28" width="54" height="46" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+          <rect x="52" y="24" width="26" height="7" rx="3.5" fill="#14261f" />
+          <path d="M48 42h34M48 50h24M48 58h18" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="84" cy="62" r="8" fill="#22c55e" />
+          <path d="M81 62l2 2 4-4" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </>
       )}
     </svg>
@@ -574,13 +605,14 @@ export function SearchingPartnerIllustration({ size = 52 }: { size?: number }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <circle cx="32" cy="32" r="28" fill="#EEF4F1" />
-      <circle cx="32" cy="32" r="20" stroke="#C6DCD0" strokeWidth="1.4" strokeDasharray="4 4" />
-      <rect x="18" y="25" width="20" height="13" rx="3.5" fill="#FFFFFF" stroke="#152922" strokeWidth="1.7" />
-      <path d="M38 29H44L47 33V38H38V29Z" fill="#DCFCE7" stroke="#152922" strokeWidth="1.7" strokeLinejoin="round" />
-      <circle cx="24" cy="40" r="3" fill="#FFFFFF" stroke="#152922" strokeWidth="1.7" />
-      <circle cx="42" cy="40" r="3" fill="#FFFFFF" stroke="#152922" strokeWidth="1.7" />
-      <circle cx="46" cy="18" r="5" fill="#FEF3C7" stroke="#B45309" strokeWidth="1.4" />
+      <circle cx="32" cy="32" r="28" fill="#f0fdf4" />
+      <circle cx="32" cy="32" r="20" stroke="#86efac" strokeWidth="1" strokeDasharray="3 3" />
+      <circle cx="32" cy="32" r="12" fill="#dcfce7" />
+      <rect x="22" y="27" width="16" height="11" rx="3" fill="#14261f" />
+      <path d="M38 30h5l3 4v4h-8v-8z" fill="#1e3a2f" />
+      <circle cx="26" cy="38" r="2.5" fill="#4ade80" />
+      <circle cx="42" cy="38" r="2.5" fill="#4ade80" />
+      <circle cx="48" cy="18" r="4" fill="#f59e0b" />
     </svg>
   );
 }

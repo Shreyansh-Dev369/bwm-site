@@ -2,10 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  typescript: {
-    ignoreBuildErrors: true,
+  images: {
+    unoptimized: true,
   },
   experimental: {
+    cpus: 1,
     workerThreads: false,
     proxyClientMaxBodySize: "20mb",
   },

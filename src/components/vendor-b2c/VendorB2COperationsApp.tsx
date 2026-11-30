@@ -39,9 +39,20 @@ const DEMO_PARTNERS = [
   { id: "VEND_SAHYADRI_2005", label: "Sahyadri (Pickup Truck)" },
 ];
 
-export function VendorB2COperationsApp() {
+export function VendorB2COperationsApp({ initialTab }: { initialTab?: VendorTab } = {}) {
   const [vendorId, setVendorId] = useState("VEND_METRO_2003");
-  const [activeTab, setActiveTab] = useState<VendorTab>("dispatch");
+  const [activeTab, setActiveTab] = useState<VendorTab>(() => {
+    if (initialTab) return initialTab;
+    if (typeof window !== "undefined") {
+      try {
+        const p = new URLSearchParams(window.location.search).get("tab");
+        if (p === "dispatch" || p === "fleet" || p === "earnings" || p === "profile") {
+          return p as VendorTab;
+        }
+      } catch {}
+    }
+    return "dispatch";
+  });
   const [workspace, setWorkspace] = useState<VendorWorkspaceResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyMsg, setBusyMsg] = useState<string | null>(null);
@@ -699,150 +710,195 @@ export function VendorB2COperationsApp() {
           </div>
         ) : (
           <>
-            {/* Unified KPI Strip */}
-            <div className="grid grid-cols-3 divide-x divide-[#e6dfd3] rounded-2xl border border-[#e6dfd3] bg-white">
-              <div className="p-3 sm:p-4">
-                <div className="text-[11px] font-medium text-[#54665f]">Active Load</div>
-                <div className="mt-0.5 text-lg font-bold text-[#152922]">
-                  {workspace.vendor.current_load}/{workspace.vendor.capacity}
+            {/* Executive Operational Telemetry Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#e6dfd3] rounded-2xl border border-[#e6dfd3] bg-white shadow-xs">
+              <div className="p-3.5 sm:p-4">
+                <div className="text-[10px] font-bold text-[#54665f] uppercase tracking-wider">Status</div>
+                <div className="mt-1 flex items-center gap-2">
+                  <span
+                    className={`inline-block w-2.5 h-2.5 rounded-full ${
+                      workspace.vendor.online_status
+                        ? "bg-[#16a34a] shadow-[0_0_8px_rgba(22,163,74,0.6)]"
+                        : "bg-stone-400"
+                    }`}
+                  />
+                  <span className="text-base font-black text-[#152922]">
+                    {workspace.vendor.online_status ? "ONLINE" : "OFFLINE"}
+                  </span>
                 </div>
               </div>
-              <div className="p-3 sm:p-4">
-                <div className="text-[11px] font-medium text-[#54665f]">Radius</div>
-                <div className="mt-0.5 text-lg font-bold text-[#152922]">
-                  {workspace.vendor.service_radius_km} km
+
+              <div className="p-3.5 sm:p-4">
+                <div className="text-[10px] font-bold text-[#54665f] uppercase tracking-wider">Active Capacity</div>
+                <div className="mt-1 text-base font-black text-[#152922]">
+                  {workspace.vendor.current_load} / {workspace.vendor.capacity} <span className="text-xs font-semibold text-[#54665f]">jobs</span>
                 </div>
               </div>
-              <div className="p-3 sm:p-4">
-                <div className="text-[11px] font-medium text-[#54665f]">Trust Score</div>
-                <div className="mt-0.5 text-lg font-bold text-[#15803d]">
-                  {workspace.vendor.trust_score}%
+
+              <div className="p-3.5 sm:p-4">
+                <div className="text-[10px] font-bold text-[#54665f] uppercase tracking-wider">Coverage Radius</div>
+                <div className="mt-1 text-base font-black text-[#152922]">
+                  {workspace.vendor.service_radius_km} <span className="text-xs font-semibold text-[#54665f]">km</span>
+                </div>
+              </div>
+
+              <div className="p-3.5 sm:p-4">
+                <div className="text-[10px] font-bold text-[#54665f] uppercase tracking-wider">CPCB Trust Score</div>
+                <div className="mt-1 text-base font-black text-[#15803d]">
+                  {workspace.vendor.trust_score}% <span className="text-xs font-bold text-[#166534]">Verified</span>
                 </div>
               </div>
             </div>
 
             {/* TAB 1: DISPATCH & ACTIVE JOBS */}
             {activeTab === "dispatch" && (
-              <div className="space-y-6">
-                {/* Incoming Queue */}
-                <section className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-bold tracking-wider text-[#b45309] uppercase">
-                      Incoming Dispatch Requests ({workspace.incoming_requests?.length || 0})
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={loadWorkspace}
-                      className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[#152922]"
-                    >
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      <span>Refresh</span>
-                    </button>
-                  </div>
-
-                  {(workspace.incoming_requests?.length || 0) === 0 ? (
-                    <div className="rounded-2xl border border-[#e6dfd3] bg-white p-6 text-center text-xs text-[#54665f]">
-                      {workspace.vendor.online_status
-                        ? "No pending requests matching your vehicle right now. New requests appear here automatically."
-                        : "Switch your status to ONLINE above to receive nearby vehicle-matched pickups."}
-                    </div>
-                  ) : (
-                    (workspace.incoming_requests || []).map((req, idx) => {
-                      const remaining = Number.isFinite(Number(req.seconds_remaining))
-                        ? `${Math.max(0, Number(req.seconds_remaining) - elapsedSec)}s`
-                        : "Live";
-                      const waveLabel = [
-                        `Wave ${req.current_wave ?? 1}`,
-                        req.approx_distance_km != null ? `${req.approx_distance_km} km` : null,
-                        req.eta_minutes != null ? `~${req.eta_minutes} min ETA` : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ");
-                      const titleArea = req.area_name || "Doorstep Pickup Zone";
-                      return (
-                      <div
-                        key={req.lead_id || `lead-${idx}`}
-                        className="space-y-3 rounded-2xl border border-[#e8d5b7] bg-[#fefaf3] p-4"
+              <div className="lg:grid lg:grid-cols-12 lg:gap-8 items-start space-y-6 lg:space-y-0">
+                {/* Left 6-col: Incoming Dispatch Queue & Operational Controls */}
+                <div className="lg:col-span-6 space-y-5">
+                  <section className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-xs font-bold tracking-wider text-[#b45309] uppercase flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-[#b45309] animate-pulse" />
+                        Incoming Dispatch Requests ({workspace.incoming_requests?.length || 0})
+                      </h2>
+                      <button
+                        type="button"
+                        onClick={loadWorkspace}
+                        className="inline-flex min-h-[32px] items-center gap-1 text-xs font-semibold text-[#152922] hover:text-[#15803d]"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0 flex-1">
-                            <span className="inline-block rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#b45309]">
-                              {waveLabel}
-                            </span>
-                            <h3 className="mt-1.5 text-base font-bold text-[#152922]">
-                              {titleArea} ({req.pincode})
-                            </h3>
-                            <p className="text-xs text-[#54665f]">
-                              {[
-                                req.category_summary || null,
-                                req.estimated_weight_kg != null ? `~${req.estimated_weight_kg} kg` : null,
-                                req.recommended_vehicle_label
-                                  ? `Vehicle: ${req.recommended_vehicle_label}`
-                                  : null,
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </p>
-                          </div>
-                          <div className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-xs font-bold text-[#152922]">
-                            <Clock className="h-3.5 w-3.5 text-[#b45309]" />
-                            <span>{remaining}</span>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2.5">
-                          <button
-                            type="button"
-                            disabled={busyMsg !== null}
-                            onClick={() =>
-                              runAction("Accepting Pickup...", async () => {
-                                await b2cApi.acceptPickupRequest(req.lead_id, vendorId);
-                                setToastMsg(`Accepted Pickup #${req.booking_number}!`);
-                              })
-                            }
-                            className="bwm-touch-btn flex items-center justify-center gap-1.5 rounded-xl bg-[#152922] px-4 py-2.5 text-sm font-bold text-white"
-                          >
-                            <CheckCircle2 className="h-4 w-4" />
-                            <span>Accept Pickup</span>
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busyMsg !== null}
-                            onClick={() =>
-                              runAction("Declining...", async () => {
-                                await b2cApi.rejectPickupRequest(
-                                  req.lead_id,
-                                  vendorId,
-                                  "Busy with another pickup"
-                                );
-                                setToastMsg("Request declined & passed to next nearby partner.");
-                              })
-                            }
-                            className="bwm-touch-btn flex items-center justify-center gap-1.5 rounded-xl border border-[#e6dfd3] bg-white px-4 py-2.5 text-sm font-semibold text-red-700"
-                          >
-                            <XCircle className="h-4 w-4" />
-                            <span>Decline</span>
-                          </button>
-                        </div>
-                      </div>
-                      );
-                    })
-                  )}
-                </section>
-
-                {/* Assigned Active Jobs */}
-                <section className="space-y-3">
-                  <h2 className="text-xs font-bold tracking-wider text-[#152922] uppercase">
-                    Active Assigned Pickups ({workspace.active_jobs?.length || 0})
-                  </h2>
-                  {(workspace.active_jobs?.length || 0) === 0 ? (
-                    <div className="rounded-2xl border border-[#e6dfd3] bg-white p-6 text-center text-xs text-[#54665f]">
-                      No active pickup assigned yet.
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        <span>Refresh</span>
+                      </button>
                     </div>
-                  ) : (
-                    (workspace.active_jobs || []).map(renderActiveJobCard)
-                  )}
-                </section>
+
+                    {(workspace.incoming_requests?.length || 0) === 0 ? (
+                      <div className="rounded-2xl border border-[#e6dfd3] bg-white p-6 text-center shadow-xs">
+                        <div className="w-10 h-10 rounded-full bg-[#f4efe6] text-[#152922] flex items-center justify-center mx-auto mb-2.5">
+                          <Truck size={18} />
+                        </div>
+                        <div className="font-bold text-xs text-[#152922]">
+                          {workspace.vendor.online_status
+                            ? "Fleet Standing By · Listening for Nearby Pickups"
+                            : "Offline — Switch to ONLINE to Receive Dispatches"}
+                        </div>
+                        <p className="mt-1 text-[11px] text-[#54665f] max-w-sm mx-auto leading-relaxed">
+                          {workspace.vendor.online_status
+                            ? "New doorstep requests in your 12 km radius will appear here with vehicle weight matches and live countdowns."
+                            : "Enable your status to begin receiving real-time doorstep collection leads."}
+                        </p>
+                      </div>
+                    ) : (
+                      (workspace.incoming_requests || []).map((req, idx) => {
+                        const remaining = Number.isFinite(Number(req.seconds_remaining))
+                          ? `${Math.max(0, Number(req.seconds_remaining) - elapsedSec)}s`
+                          : "Live";
+                        const waveLabel = [
+                          `Wave ${req.current_wave ?? 1}`,
+                          req.approx_distance_km != null ? `${req.approx_distance_km} km` : null,
+                          req.eta_minutes != null ? `~${req.eta_minutes} min ETA` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ");
+                        const titleArea = req.area_name || "Doorstep Pickup Zone";
+                        return (
+                          <div
+                            key={req.lead_id || `lead-${idx}`}
+                            className="space-y-3 rounded-2xl border border-[#e8d5b7] bg-[#fefaf3] p-4 shadow-sm"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0 flex-1">
+                                <span className="inline-block rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#b45309] border border-[#e8d5b7]">
+                                  {waveLabel}
+                                </span>
+                                <h3 className="mt-1.5 text-base font-bold text-[#152922]">
+                                  {titleArea} ({req.pincode})
+                                </h3>
+                                <p className="text-xs text-[#54665f] mt-0.5">
+                                  {[
+                                    req.category_summary || null,
+                                    req.estimated_weight_kg != null ? `~${req.estimated_weight_kg} kg` : null,
+                                    req.recommended_vehicle_label
+                                      ? `Vehicle: ${req.recommended_vehicle_label}`
+                                      : null,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                </p>
+                              </div>
+                              <div className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-xs font-bold text-[#b45309] border border-[#e8d5b7]">
+                                <Clock className="h-3.5 w-3.5" />
+                                <span>{remaining}</span>
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2.5 pt-1">
+                              <button
+                                type="button"
+                                disabled={busyMsg !== null}
+                                onClick={() =>
+                                  runAction("Accepting Pickup...", async () => {
+                                    await b2cApi.acceptPickupRequest(req.lead_id, vendorId);
+                                    setToastMsg(`Accepted Pickup #${req.booking_number}!`);
+                                  })
+                                }
+                                className="bwm-touch-btn flex items-center justify-center gap-1.5 rounded-xl bg-[#152922] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1f3b31] transition"
+                              >
+                                <CheckCircle2 className="h-4 w-4 text-[#4ade80]" />
+                                <span>Accept Pickup</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busyMsg !== null}
+                                onClick={() =>
+                                  runAction("Declining...", async () => {
+                                    await b2cApi.rejectPickupRequest(
+                                      req.lead_id,
+                                      vendorId,
+                                      "Busy with another pickup"
+                                    );
+                                    setToastMsg("Request declined & passed to next nearby partner.");
+                                  })
+                                }
+                                className="bwm-touch-btn flex items-center justify-center gap-1.5 rounded-xl border border-[#e6dfd3] bg-white px-4 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-50 transition"
+                              >
+                                <XCircle className="h-4 w-4" />
+                                <span>Decline</span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </section>
+                </div>
+
+                {/* Right 6-col: Active Assigned Pickups & Physical Inspection */}
+                <div className="lg:col-span-6 space-y-5">
+                  <section className="space-y-3">
+                    <h2 className="text-xs font-bold tracking-wider text-[#152922] uppercase flex items-center justify-between">
+                      <span>Active Assigned Pickups ({workspace.active_jobs?.length || 0})</span>
+                      <span className="text-[10px] font-semibold text-[#54665f] hidden sm:inline">
+                        Doorstep Scale &amp; QC
+                      </span>
+                    </h2>
+
+                    {(workspace.active_jobs?.length || 0) === 0 ? (
+                      <div className="rounded-2xl border border-[#e6dfd3] bg-white p-6 text-center shadow-xs">
+                        <div className="w-10 h-10 rounded-full bg-[#eaf6ef] text-[#15803d] flex items-center justify-center mx-auto mb-2.5">
+                          <CheckCircle2 size={18} />
+                        </div>
+                        <div className="font-bold text-xs text-[#152922]">
+                          No Active Pickup in Progress
+                        </div>
+                        <p className="mt-1 text-[11px] text-[#54665f] max-w-sm mx-auto leading-relaxed">
+                          Accept an incoming dispatch request to start driver routing, doorstep OTP verification, and physical scale weighing.
+                        </p>
+                      </div>
+                    ) : (
+                      (workspace.active_jobs || []).map(renderActiveJobCard)
+                    )}
+                  </section>
+                </div>
               </div>
             )}
 

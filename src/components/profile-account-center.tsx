@@ -388,7 +388,7 @@ export function ProfileAccountCenter({ role, setNotice }: ProfileAccountCenterPr
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as "personal" | "addresses" | "documents" | "security")}
               style={{
                 display: "inline-flex",
                 alignItems: "center",

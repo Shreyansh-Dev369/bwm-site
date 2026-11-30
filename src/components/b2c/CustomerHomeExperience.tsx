@@ -10,7 +10,6 @@ import {
   Clock,
   History,
   Home,
-  IndianRupee,
   Layers,
   MapPin,
   Minus,
@@ -36,7 +35,6 @@ import { PhotoAndCatalogSelector, SelectedPickupItem } from "./PhotoAndCatalogSe
 import { PickupTrackingCard } from "./PickupTrackingCard";
 import { BwmAppShell, BwmNavItem } from "./BwmAppShell";
 import {
-  DoorstepInspectionIllustration,
   EmptyStateIllustration,
   MaterialCategorySpotIllustration,
 } from "@/components/bwm-illustrations";
@@ -222,17 +220,28 @@ const FALLBACK_ITEMS: B2CMaterialItem[] = [
   },
 ];
 
-export function CustomerHomeExperience() {
-  const [activeTab, setActiveTab] = useState<CustomerTab>("home");
+export function CustomerHomeExperience({ initialTab }: { initialTab?: CustomerTab } = {}) {
+  const [activeTab, setActiveTab] = useState<CustomerTab>(() => {
+    if (initialTab) return initialTab;
+    if (typeof window !== "undefined") {
+      try {
+        const p = new URLSearchParams(window.location.search).get("tab");
+        if (p === "home" || p === "sell" || p === "pickups" || p === "wallet" || p === "profile") {
+          return p as CustomerTab;
+        }
+      } catch {}
+    }
+    return "home";
+  });
   const [sellEntryMode, setSellEntryMode] = useState<"camera" | "browse">("camera");
   const [sellInitialCategory, setSellInitialCategory] = useState<string>("ALL");
   const [receiptBooking, setReceiptBooking] = useState<B2CBooking | null>(null);
   const [backendOfflinePreview, setBackendOfflinePreview] = useState(false);
 
-  // Core data fetched strictly from backend
-  const [categories, setCategories] = useState<B2CCategorySummary[]>([]);
-  const [catalogItems, setCatalogItems] = useState<B2CMaterialItem[]>([]);
-  const [popularItems, setPopularItems] = useState<B2CMaterialItem[]>([]);
+  // Core data initialized with high-fidelity fallback catalog and updated from backend
+  const [categories, setCategories] = useState<B2CCategorySummary[]>(FALLBACK_CATEGORIES);
+  const [catalogItems, setCatalogItems] = useState<B2CMaterialItem[]>(FALLBACK_ITEMS);
+  const [popularItems, setPopularItems] = useState<B2CMaterialItem[]>(FALLBACK_ITEMS);
   const [restrictedItems, setRestrictedItems] = useState<B2CMaterialItem[]>([]);
   const [bookings, setBookings] = useState<B2CBooking[]>([]);
   const [settlements, setSettlements] = useState<CustomerSettlementHistory | null>(null);
@@ -697,224 +706,309 @@ export function CustomerHomeExperience() {
 
         {/* TAB 1: CUSTOMER HOME */}
         {activeTab === "home" && (
-          <div className="space-y-6">
-            {/* Active Pickup Spotlight */}
-            {primaryActive &&
-              (["NO_VENDOR_AVAILABLE", "ARRIVED", "PRICE_SUBMITTED"].includes(
-                primaryActive.status
-              ) ? (
-                <section className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-bold tracking-wider text-[#b45309] uppercase">
-                      Action Needed · Doorstep Pickup
-                    </h2>
-                    {activeBookings.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("pickups")}
-                        className="text-xs font-semibold text-[#152922] underline"
-                      >
-                        View all {activeBookings.length} active
-                      </button>
-                    )}
-                  </div>
-                  <PickupTrackingCard
-                    booking={primaryActive}
-                    customerName={DEFAULT_CUSTOMER.name}
-                    onRefresh={loadAllCustomerData}
-                  />
-                </section>
-              ) : (
-                <section className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#d5e2da] bg-[#eef4f1] px-3.5 py-2.5 sm:px-4 sm:py-3">
-                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#152922] text-[#4ade80]">
-                      <Truck className="h-4 w-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-bold text-[#152922]">
-                          #{primaryActive.booking_number}
-                        </span>
-                        <span className="rounded-full bg-[#dcfce7] px-2 py-0.5 text-[10px] font-bold text-[#166534]">
-                          {primaryActive.stage_info?.label ||
-                            primaryActive.status.replace(/_/g, " ")}
-                        </span>
-                      </div>
-                      <p className="truncate text-[11px] text-[#54665f] sm:text-xs">
-                        {primaryActive.scheduled_slot || "Instant Pickup"} · PIN{" "}
-                        {primaryActive.pincode || primaryActive.pickup_address?.pincode || "—"}
-                        {activeBookings.length > 1
-                          ? ` (+${activeBookings.length - 1} more)`
-                          : ""}
-                      </p>
+          <div className="lg:grid lg:grid-cols-12 lg:gap-8 items-start">
+            {/* Left 8-col: Main Operational Flow & Discovery */}
+            <div className="lg:col-span-8 space-y-6">
+              {/* Active Pickup Spotlight */}
+              {primaryActive &&
+                (["NO_VENDOR_AVAILABLE", "ARRIVED", "PRICE_SUBMITTED"].includes(
+                  primaryActive.status
+                ) ? (
+                  <section className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                      <h2 className="text-xs font-bold tracking-wider text-[#b45309] uppercase">
+                        Action Needed · Doorstep Pickup
+                      </h2>
+                      {activeBookings.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("pickups")}
+                          className="text-xs font-semibold text-[#152922] underline shrink-0"
+                        >
+                          View all {activeBookings.length} active
+                        </button>
+                      )}
                     </div>
-                  </div>
+                    <PickupTrackingCard
+                      booking={primaryActive}
+                      customerName={DEFAULT_CUSTOMER.name}
+                      onRefresh={loadAllCustomerData}
+                    />
+                  </section>
+                ) : (
+                  <section className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#d5e2da] bg-[#eef4f1] px-3.5 py-2.5 sm:px-4 sm:py-3">
+                    <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#152922] text-[#4ade80]">
+                        <Truck className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs font-bold text-[#152922]">
+                            #{primaryActive.booking_number}
+                          </span>
+                          <span className="rounded-full bg-[#dcfce7] px-2 py-0.5 text-[10px] font-bold text-[#166534]">
+                            {primaryActive.stage_info?.label ||
+                              primaryActive.status.replace(/_/g, " ")}
+                          </span>
+                        </div>
+                        <p className="truncate text-[11px] text-[#54665f] sm:text-xs">
+                          {primaryActive.scheduled_slot || "Instant Pickup"} · PIN{" "}
+                          {primaryActive.pincode || primaryActive.pickup_address?.pincode || "—"}
+                          {activeBookings.length > 1
+                            ? ` (+${activeBookings.length - 1} more)`
+                            : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("pickups")}
+                      className="bwm-touch-btn inline-flex shrink-0 items-center gap-1 rounded-full bg-[#152922] px-3 py-2 text-xs font-bold text-[#4ade80] transition hover:bg-[#1f3b31]"
+                    >
+                      <span>Track</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </section>
+                ))}
+
+              {/* Primary Focal Hero Panel */}
+              <section className="bwm-focal-panel overflow-hidden p-5 sm:p-7">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-100/90">
+                  <span className="inline-flex items-center gap-1.5 font-medium">
+                    <MapPin className="h-3.5 w-3.5 text-[#4ade80]" />
+                    <span>
+                      {address.city} · PIN {address.pincode}
+                    </span>
+                  </span>
+                  {serviceability && (
+                    <span className="rounded-full bg-white/10 px-2.5 py-1 font-medium text-white">
+                      {serviceability.serviceable
+                        ? `${serviceability.count} partner${serviceability.count === 1 ? "" : "s"} nearby${
+                            serviceability.eta ? ` · ~${serviceability.eta} min` : ""
+                          }`
+                        : "Checking availability"}
+                    </span>
+                  )}
+                </div>
+
+                <h1
+                  className="mt-4 text-2xl leading-tight font-bold tracking-tight sm:text-3xl"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  Give your old materials a <span className="italic text-[#4ade80]">new purpose.</span>
+                </h1>
+                <p className="mt-2 max-w-xl text-xs leading-relaxed text-stone-200 sm:text-sm">
+                  Snap photos or browse categories for an indicative estimate. A matched B2C partner
+                  weighs items in person at your doorstep before final valuation and settlement.
+                </p>
+
+                <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <button
                     type="button"
-                    onClick={() => setActiveTab("pickups")}
-                    className="bwm-touch-btn inline-flex shrink-0 items-center gap-1 rounded-full bg-[#152922] px-3 py-2 text-xs font-bold text-[#4ade80] transition hover:bg-[#1f3b31]"
+                    onClick={() => quickOpenSell("camera")}
+                    className="bwm-touch-btn flex items-center justify-center gap-2 rounded-xl bg-[#4ade80] px-5 py-3 text-sm font-bold text-[#152922] transition hover:bg-[#b9dc67]"
                   >
-                    <span>Track</span>
+                    <Camera className="h-4 w-4" />
+                    <span>Photograph Items</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => quickOpenSell("browse")}
+                    className="bwm-touch-btn flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#152922] transition hover:bg-stone-100"
+                  >
+                    <Layers className="h-4 w-4" />
+                    <span>Browse Material Catalogue</span>
+                  </button>
+                </div>
+              </section>
+
+              {/* Tap-to-Browse Categories */}
+              <section className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-bold text-[#152922]">Browse by Category</h2>
+                  <span className="text-[11px] font-medium text-[#54665f]">R-Cube (R3) Accepted</span>
+                </div>
+                <div className="bwm-no-scrollbar flex gap-2.5 overflow-x-auto pb-1 md:grid md:grid-cols-5 md:overflow-visible md:pb-0">
+                  {categories.map((cat) => (
+                    <button
+                      key={cat.category_key}
+                      type="button"
+                      onClick={() => quickOpenSell("browse", undefined, cat.category_key)}
+                      className="bwm-touch-btn flex shrink-0 items-center gap-2 rounded-2xl border border-[#e6dfd3] bg-white px-3 py-2 text-left transition hover:border-[#152922]/30 hover:bg-[#f5faf6] md:shrink"
+                    >
+                      <MaterialCategorySpotIllustration categoryKey={cat.category_key} size={30} />
+                      <div className="min-w-0">
+                        <div className="whitespace-nowrap text-xs leading-snug font-bold text-[#152922] md:whitespace-normal">
+                          {cat.category_label}
+                        </div>
+                        <div className="text-[11px] text-[#54665f]">{cat.items_count} item(s)</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {/* Popular Recyclables */}
+              <section className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-bold text-[#152922]">Popular Items Accepted</h2>
+                  <button
+                    type="button"
+                    onClick={() => quickOpenSell("browse")}
+                    className="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold text-[#15803d]"
+                  >
+                    <span>Full Catalogue</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
-                </section>
-              ))}
+                </div>
 
-            {/* Primary Focal Hero Panel */}
-            <section className="bwm-focal-panel overflow-hidden p-5 sm:p-7">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-100/90">
-                <span className="inline-flex items-center gap-1.5 font-medium">
-                  <MapPin className="h-3.5 w-3.5 text-[#4ade80]" />
-                  <span>
-                    {address.city} · PIN {address.pincode}
-                  </span>
-                </span>
-                {serviceability && (
-                  <span className="rounded-full bg-white/10 px-2.5 py-1 font-medium text-white">
-                    {serviceability.serviceable
-                      ? `${serviceability.count} partner${serviceability.count === 1 ? "" : "s"} nearby${
-                          serviceability.eta ? ` · ~${serviceability.eta} min` : ""
-                        }`
-                      : "Checking availability"}
-                  </span>
-                )}
-              </div>
-
-              <h1
-                className="mt-4 text-2xl leading-tight font-bold tracking-tight sm:text-3xl"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                Give your old materials a <span className="italic text-[#4ade80]">new purpose.</span>
-              </h1>
-              <p className="mt-2 max-w-xl text-xs leading-relaxed text-stone-200 sm:text-sm">
-                Snap photos or browse categories for an indicative estimate. A matched B2C partner
-                weighs items in person at your doorstep before final valuation and settlement.
-              </p>
-
-              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => quickOpenSell("camera")}
-                  className="bwm-touch-btn flex items-center justify-center gap-2 rounded-xl bg-[#4ade80] px-5 py-3 text-sm font-bold text-[#152922] transition hover:bg-[#b9dc67]"
-                >
-                  <Camera className="h-4 w-4" />
-                  <span>Photograph Items</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => quickOpenSell("browse")}
-                  className="bwm-touch-btn flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#152922] transition hover:bg-stone-100"
-                >
-                  <Layers className="h-4 w-4" />
-                  <span>Browse Material Catalogue</span>
-                </button>
-              </div>
-            </section>
-
-            {/* Tap-to-Browse Categories */}
-            <section className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-[#152922]">Browse by Category</h2>
-                <span className="text-[11px] font-medium text-[#54665f]">R-Cube (R3) Accepted</span>
-              </div>
-              <div className="bwm-no-scrollbar flex gap-2.5 overflow-x-auto pb-1 md:grid md:grid-cols-5 md:overflow-visible md:pb-0">
-                {categories.map((cat) => (
-                  <button
-                    key={cat.category_key}
-                    type="button"
-                    onClick={() => quickOpenSell("browse", undefined, cat.category_key)}
-                    className="bwm-touch-btn flex shrink-0 items-center gap-2 rounded-2xl border border-[#e6dfd3] bg-white px-3 py-2 text-left transition hover:border-[#152922]/30 hover:bg-[#f5faf6] md:shrink"
-                  >
-                    <MaterialCategorySpotIllustration categoryKey={cat.category_key} size={30} />
-                    <div className="min-w-0">
-                      <div className="whitespace-nowrap text-xs leading-snug font-bold text-[#152922] md:whitespace-normal">
-                        {cat.category_label}
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {popularItems.slice(0, 8).map((item) => (
+                    <button
+                      key={item.material_code}
+                      type="button"
+                      onClick={() => quickOpenSell("browse", item)}
+                      className="bwm-touch-btn flex flex-col justify-between rounded-2xl border border-[#e6dfd3] bg-white p-3.5 text-left transition hover:border-[#152922]/30 hover:bg-[#f5faf6]"
+                    >
+                      <div>
+                        <span className="text-[10px] font-bold tracking-wide text-[#b45309] uppercase">
+                          {item.category_label}
+                        </span>
+                        <div className="mt-1 text-sm font-bold text-[#152922]">
+                          {item.display_name}
+                        </div>
                       </div>
-                      <div className="text-[11px] text-[#54665f]">{cat.items_count} item(s)</div>
+                      <div className="mt-2.5 text-xs font-semibold text-[#15803d]">
+                        {item.indicative_rate_min != null && item.indicative_rate_max != null
+                          ? `~₹${item.indicative_rate_min}–${item.indicative_rate_max}/${item.rate_unit}`
+                          : "Doorstep quote"}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {/* Transparent Valuation Explainer - Editorial 3-Step Physical Inspection Card */}
+              <section className="rounded-2xl border border-[#e6dfd3] bg-white p-5 shadow-xs">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-sm font-bold text-[#152922]">Physical Doorstep Valuation Standard</h2>
+                  <span className="text-[11px] font-semibold text-[#15803d] bg-[#eaf6ef] px-2.5 py-0.5 rounded-full">
+                    CPCB Calibrated Scales
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="p-3.5 rounded-xl bg-[#faf8f5] border border-[#f0eae1]">
+                    <div className="w-7 h-7 rounded-lg bg-[#eef4f1] text-[#15803d] font-bold text-xs flex items-center justify-center mb-2">
+                      01
                     </div>
-                  </button>
-                ))}
-              </div>
-            </section>
+                    <div className="font-bold text-xs text-[#152922]">Digital Tare Zeroing</div>
+                    <p className="text-[11px] text-[#54665f] mt-1 leading-relaxed">
+                      Partner zeroes the calibrated digital scale in front of you. Tare weight deducted.
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-[#faf8f5] border border-[#f0eae1]">
+                    <div className="w-7 h-7 rounded-lg bg-[#fef3c7] text-[#b45309] font-bold text-xs flex items-center justify-center mb-2">
+                      02
+                    </div>
+                    <div className="font-bold text-xs text-[#152922]">Live Weight &amp; Purity</div>
+                    <p className="text-[11px] text-[#54665f] mt-1 leading-relaxed">
+                      Exact kilograms logged live on your screen. Rates locked to daily approved benchmark.
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-[#faf8f5] border border-[#f0eae1]">
+                    <div className="w-7 h-7 rounded-lg bg-[#e0f2fe] text-[#0369a1] font-bold text-xs flex items-center justify-center mb-2">
+                      03
+                    </div>
+                    <div className="font-bold text-xs text-[#152922]">Instant UPI Cashout</div>
+                    <p className="text-[11px] text-[#54665f] mt-1 leading-relaxed">
+                      One-tap approval on your phone. Money sent directly to bank before partner leaves.
+                    </p>
+                  </div>
+                </div>
+              </section>
+            </div>
 
-            {/* Transparent Valuation Explainer */}
-            <section className="space-y-2">
-              <h2 className="text-sm font-bold text-[#152922]">How Doorstep Valuation Works</h2>
-              <div className="mx-auto max-w-xl">
-                <DoorstepInspectionIllustration />
-              </div>
-            </section>
-
-            {/* Popular Recyclables */}
-            <section className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-[#152922]">Popular Items Accepted</h2>
-                <button
-                  type="button"
-                  onClick={() => quickOpenSell("browse")}
-                  className="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold text-[#15803d]"
-                >
-                  <span>Full Catalogue</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {popularItems.slice(0, 8).map((item) => (
-                  <button
-                    key={item.material_code}
-                    type="button"
-                    onClick={() => quickOpenSell("browse", item)}
-                    className="bwm-touch-btn flex flex-col justify-between rounded-2xl border border-[#e6dfd3] bg-white p-3.5 text-left transition hover:border-[#152922]/30 hover:bg-[#f5faf6]"
-                  >
+            {/* Right 4-col: Operational Widgets, Financial Ledger & Trust */}
+            <div className="lg:col-span-4 space-y-5 mt-6 lg:mt-0">
+              {/* Account & Serviceability Card */}
+              <div className="rounded-2xl border border-[#e6dfd3] bg-white p-5 shadow-xs">
+                <div className="flex items-center justify-between pb-3 border-b border-[#efe9de]">
+                  <div className="flex items-center gap-2">
+                    <span className="w-8 h-8 rounded-full bg-[#152922] text-[#4ade80] font-bold text-xs flex items-center justify-center">
+                      AM
+                    </span>
                     <div>
-                      <span className="text-[10px] font-bold tracking-wide text-[#b45309] uppercase">
-                        {item.category_label}
-                      </span>
-                      <div className="mt-1 text-sm font-bold text-[#152922]">
-                        {item.display_name}
-                      </div>
+                      <div className="text-xs font-bold text-[#152922]">{DEFAULT_CUSTOMER.name}</div>
+                      <div className="text-[10px] text-[#54665f]">{DEFAULT_CUSTOMER.phone}</div>
                     </div>
-                    <div className="mt-2.5 text-xs font-semibold text-[#15803d]">
-                      {item.indicative_rate_min != null && item.indicative_rate_max != null
-                        ? `~₹${item.indicative_rate_min}–${item.indicative_rate_max}/${item.rate_unit}`
-                        : "Doorstep quote"}
-                    </div>
-                  </button>
-                ))}
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#eaf6ef] text-[#15803d]">
+                    Verified Individual
+                  </span>
+                </div>
+
+                <div className="mt-3.5 space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[#54665f] flex items-center gap-1.5">
+                      <MapPin size={13} className="text-[#b45309]" /> Pickup Area
+                    </span>
+                    <span className="font-semibold text-[#152922]">{address.city} · {address.pincode}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[#54665f] flex items-center gap-1.5">
+                      <Truck size={13} className="text-[#15803d]" /> Fleet Availability
+                    </span>
+                    <span className="font-bold text-[#15803d]">
+                      {serviceability?.serviceable ? `${serviceability.count} EV Vehicles Active` : "Online"}
+                    </span>
+                  </div>
+                </div>
               </div>
-            </section>
 
-            {/* Clean Unified Summary Strip */}
-            <section className="grid grid-cols-2 divide-x divide-[#e6dfd3] rounded-2xl border border-[#e6dfd3] bg-white">
-              <button
-                type="button"
-                onClick={() => setActiveTab("wallet")}
-                className="bwm-touch-btn p-4 text-left transition hover:bg-[#faf8f5]"
-              >
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#54665f]">
-                  <IndianRupee className="h-3.5 w-3.5 text-[#15803d]" />
-                  <span>Total Settled</span>
+              {/* Financial Wallet Summary Strip */}
+              <div className="rounded-2xl border border-[#e6dfd3] bg-white p-5 shadow-xs">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold text-[#54665f] uppercase tracking-wider">
+                    Settlement Ledger
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("wallet")}
+                    className="text-xs font-bold text-[#15803d] hover:underline"
+                  >
+                    View Wallet →
+                  </button>
                 </div>
-                <div className="mt-1 text-xl font-black text-[#152922]">
-                  ₹{(settlements?.total_settled_inr ?? 0).toLocaleString("en-IN")}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 rounded-xl bg-[#faf8f5] border border-[#f0eae1]">
+                    <div className="text-[10px] font-semibold text-[#54665f]">Total Settled</div>
+                    <div className="text-lg font-black text-[#152922] mt-0.5">
+                      ₹{(settlements?.total_settled_inr ?? 0).toLocaleString("en-IN")}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#faf8f5] border border-[#f0eae1]">
+                    <div className="text-[10px] font-semibold text-[#54665f]">Pickups Done</div>
+                    <div className="text-lg font-black text-[#152922] mt-0.5">
+                      {settlements?.completed_pickups_count ?? pastBookings.length}
+                    </div>
+                  </div>
                 </div>
-              </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab("pickups")}
-                className="bwm-touch-btn p-4 text-left transition hover:bg-[#faf8f5]"
-              >
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#54665f]">
-                  <History className="h-3.5 w-3.5 text-[#b45309]" />
-                  <span>Pickups Completed</span>
+              {/* Environmental Circularity Card */}
+              <div className="rounded-2xl border border-[#d5e2da] bg-gradient-to-br from-[#f0f8f3] to-[#e6f4ec] p-5 shadow-xs">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#166534] mb-2">
+                  <ShieldCheck size={16} /> 100% Zero-Landfill Guarantee
                 </div>
-                <div className="mt-1 text-xl font-black text-[#152922]">
-                  {settlements?.completed_pickups_count ?? pastBookings.length}
+                <p className="text-xs text-[#355246] leading-relaxed">
+                  Every gram of material handed over through BWM by R-Cube (R3) receives an official State Pollution Control Board Form-6 electronic manifest.
+                </p>
+                <div className="mt-3 pt-3 border-t border-[#d2e7db] flex items-center justify-between text-[11px] font-semibold text-[#166534]">
+                  <span>Authorized Recycler</span>
+                  <span>CPCB / MPCB Valid</span>
                 </div>
-              </button>
-            </section>
+              </div>
+            </div>
           </div>
         )}
 

@@ -41,6 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /scratch
+/.chrome-profile/
 
 # python & local db / keys
 __pycache__/

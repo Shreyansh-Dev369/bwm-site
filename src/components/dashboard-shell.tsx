@@ -64,13 +64,86 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { SRSAIIntelligenceLayer } from "@/lib/ai-intelligence";
 import { VisionAIAnalysis } from "@/lib/types";
-import { Brand } from "./home-experience";
+import { Brand } from "./bwm-brand";
 import { CommandPalette } from "./command-palette";
 import { ToastSystem, type ToastMessage } from "./toast-system";
 import { NetworkMap } from "./network-map";
 import { ProfileAccountCenter } from "./profile-account-center";
-import { bwmApiClient } from "@/lib/api-client";
+import { bwmApiClient, type ApiBookingItem, type ApiBookingRecord, type ApiCategoryRecord, type ApiMaterialRecord, type ApiMaterialVariant, type ApiPayload } from "@/lib/api-client";
 import { DynamicQCForm } from "./qc/DynamicQCForm";
+
+interface QuickMaterialView {
+  icon: string;
+  name: string;
+  code: string;
+  baseRate: number;
+  rate: number;
+  unit: string;
+  category: string;
+  categoryCode: string;
+  subcategory: string;
+  aliases: string[];
+  variants: ApiMaterialVariant[];
+  composition?: unknown[];
+}
+
+interface VisionDetectedObject {
+  label?: string;
+  material_code?: string;
+  estimated_unit_rate_range?: [number, number];
+  unit?: string;
+  condition_grade?: string;
+}
+
+interface VisionResultState {
+  condition_grade?: string;
+  confidence_score?: number;
+  detected_brand?: string;
+  primary_classification?: {
+    display_name?: string;
+    material_code?: string;
+    unit?: string;
+    condition_grade?: string;
+    eco_co2_savings_kg?: number;
+    confidence_score?: number;
+  };
+  detected_objects?: VisionDetectedObject[];
+  quality_report?: {
+    passed?: boolean;
+    warnings?: string[];
+    quality_score?: number;
+    resolution_status?: string;
+  };
+  [key: string]: unknown;
+}
+
+interface CertSummary {
+  certNo?: string;
+  co2?: string | number;
+  date?: string;
+  weight?: string | number;
+}
+
+interface TimelineStep {
+  step: string;
+  time: string;
+  done: boolean;
+  active?: boolean;
+}
+
+interface PickupModalRecord extends ApiBookingRecord {
+  timeline?: TimelineStep[];
+  agent_phone?: string;
+  agent_rating?: string | number;
+  created_at?: string;
+  scheduled_date?: string;
+  scheduled_slot?: string;
+  estimated_total?: number;
+  revised_offer_total?: number;
+  payout_tx_ref?: string;
+  form6_cert_id?: string;
+  action_required?: boolean | { type: string; title: string; desc: string };
+}
 
 type Kind = "user" | "b2b" | "b2c";
 
@@ -815,7 +888,7 @@ function UserDashboardView({
   const [showWalletModal, setShowWalletModal] = useState(false);
   const [showVisionModal, setShowVisionModal] = useState(false);
   const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
-  const [visionResult, setVisionResult] = useState<VisionAIAnalysis | any | null>(null);
+  const [visionResult, setVisionResult] = useState<VisionAIAnalysis | VisionResultState | null>(null);
   const [selectedImageBase64, setSelectedImageBase64] = useState<string | null>(null);
   const [imageFileName, setImageFileName] = useState<string | null>(null);
 
@@ -860,21 +933,21 @@ function UserDashboardView({
   const [checkoutStep, setCheckoutStep] = useState<1 | 2 | 3 | 4 | 5>(1);
 
   // Dynamic Material Master Taxonomy State
-  const [materialCategories, setMaterialCategories] = useState<any[]>([]);
-  const [allMaterialsList, setAllMaterialsList] = useState<any[]>([]);
+  const [materialCategories, setMaterialCategories] = useState<ApiCategoryRecord[]>([]);
+  const [allMaterialsList, setAllMaterialsList] = useState<ApiMaterialRecord[]>([]);
   const [selectedCategoryCode, setSelectedCategoryCode] = useState<string | null>(null);
   const [selectedSubcategoryCode, setSelectedSubcategoryCode] = useState<string | null>(null);
-  const [backendSearchResults, setBackendSearchResults] = useState<any[]>([]);
+  const [backendSearchResults, setBackendSearchResults] = useState<ApiMaterialRecord[]>([]);
   const [isSearchingMaterials, setIsSearchingMaterials] = useState(false);
   const [loadingCategories, setLoadingCategories] = useState(false);
-  const [selectedMaterialQuickView, setSelectedMaterialQuickView] = useState<any | null>(null);
+  const [selectedMaterialQuickView, setSelectedMaterialQuickView] = useState<QuickMaterialView | null>(null);
   const [sortByRate, setSortByRate] = useState<"default" | "high_low" | "low_high">("default");
   const [calcSelItem, setCalcSelItem] = useState("Laptops & IT Computers");
   const [calcQtyInput, setCalcQtyInput] = useState(5);
 
   // My Pickups Management State
   const [selectedPickupFilter, setSelectedPickupFilter] = useState<"ALL" | "ACTIVE" | "ACTION_REQUIRED" | "COMPLETED" | "CANCELLED">("ALL");
-  const [selectedPickupDetailModal, setSelectedPickupDetailModal] = useState<any | null>(null);
+  const [selectedPickupDetailModal, setSelectedPickupDetailModal] = useState<PickupModalRecord | null>(null);
   const [pickupSearchQuery, setPickupSearchQuery] = useState("");
 
   // Interactive Modals & State for Address, Wallet, Chat, Certificates, and B2B Bidding
@@ -982,10 +1055,10 @@ function UserDashboardView({
   const [isSendingChat, setIsSendingChat] = useState(false);
 
   const [showCertModal, setShowCertModal] = useState(false);
-  const [selectedCert, setSelectedCert] = useState<any | null>(null);
+  const [selectedCert, setSelectedCert] = useState<CertSummary | null>(null);
 
   const [showBidModal, setShowBidModal] = useState(false);
-  const [selectedLotForBid, setSelectedLotForBid] = useState<any | null>(null);
+  const [selectedLotForBid, setSelectedLotForBid] = useState<ApiPayload | null>(null);
   const [bidAmountInput, setBidAmountInput] = useState("48500");
   const [bidNotesInput, setBidNotesInput] = useState("Immediate dispatch ready with 14T E-Truck");
 
@@ -1089,15 +1162,17 @@ function UserDashboardView({
     const textToSend = customText || chatInputText;
     if (!textToSend.trim()) return;
 
-    const userMsg = {
-      id: "msg-" + Date.now(),
-      sender: "user" as const,
-      name: "Aarav Mehta",
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      text: textToSend.trim()
-    };
-
-    setConciergeMessages(prev => [...prev, userMsg]);
+    const currentTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    setConciergeMessages(prev => [
+      ...prev,
+      {
+        id: "msg-" + (prev.length + 1),
+        sender: "user" as const,
+        name: "Aarav Mehta",
+        time: currentTime,
+        text: textToSend.trim()
+      }
+    ]);
     if (!customText) setChatInputText("");
     setIsSendingChat(true);
 
@@ -1117,7 +1192,7 @@ function UserDashboardView({
       setConciergeMessages(prev => [
         ...prev,
         {
-          id: "msg-bot-" + Date.now(),
+          id: "msg-bot-" + (prev.length + 1),
           sender: "officer",
           name: "BWM Support Officer",
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
@@ -1132,7 +1207,7 @@ function UserDashboardView({
   useEffect(() => {
     if (activeTab === "sell_material") {
       if (materialCategories.length === 0) {
-        setLoadingCategories(true);
+        Promise.resolve().then(() => setLoadingCategories(true));
         bwmApiClient.getMaterialCategories()
           .then(res => {
             if (res?.success && Array.isArray(res.categories)) {
@@ -1153,14 +1228,16 @@ function UserDashboardView({
           .catch(err => console.warn("[BWM Materials UI] Error fetching all materials:", err));
       }
     }
-  }, [activeTab]);
+  }, [activeTab, materialCategories.length, allMaterialsList.length]);
 
   // Live backend material search when user types in search bar
   useEffect(() => {
     if (!itemSearchQuery.trim() || itemSearchQuery.length < 2) {
-      setBackendSearchResults([]);
-      setIsSearchingMaterials(false);
-      return;
+      const clearTimer = setTimeout(() => {
+        setBackendSearchResults([]);
+        setIsSearchingMaterials(false);
+      }, 0);
+      return () => clearTimeout(clearTimer);
     }
 
     const timer = setTimeout(() => {
@@ -1219,7 +1296,7 @@ function UserDashboardView({
         setVisionResult(res.vision_ai_analysis);
         setNotice(`Vision AI Classification Completed (Provider: ${res.vision_ai_analysis.provider}, Model: ${res.vision_ai_analysis.model_version})!`);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn("Vision AI Scan API error:", err);
       const fallbackRes = SRSAIIntelligenceLayer.analyzeEWastePhoto("Laptop", fileName || "sample_dell.jpg");
       setVisionResult(fallbackRes);
@@ -1235,8 +1312,9 @@ function UserDashboardView({
 
   const handleAddVisionResultToCart = () => {
     if (!visionResult) return;
-    const primary = visionResult.primary_classification || {};
-    const obj = visionResult.detected_objects?.[0] || {};
+    const vr = visionResult as VisionResultState;
+    const primary = vr.primary_classification || {};
+    const obj = vr.detected_objects?.[0] || {};
     const name = primary.display_name || obj.label || "Dell / HP Business & Gaming Laptop";
     const code = primary.material_code || obj.material_code || "EW.COMP.LAPTOP_GAMING";
     const rate = obj.estimated_unit_rate_range ? Math.round((obj.estimated_unit_rate_range[0] + obj.estimated_unit_rate_range[1]) / 2) : 3500;
@@ -1250,15 +1328,15 @@ function UserDashboardView({
     setNotice(`Added AI Verified Material "${name}" (${code}) to your Pickup Cart!`);
   };
 
-  const [customerBookings, setCustomerBookings] = useState<any[]>([]);
-  const [createdBooking, setCreatedBooking] = useState<any>(null);
+  const [customerBookings, setCustomerBookings] = useState<PickupModalRecord[]>([]);
+  const [createdBooking, setCreatedBooking] = useState<{ id: string; booking_number: string; status: string; arrival_otp?: string } | null>(null);
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
 
   const fetchCustomerBookings = async () => {
     try {
       const res = await bwmApiClient.getBookings("CUSTOMER");
       if (res.success && res.bookings) {
-        setCustomerBookings(res.bookings);
+        setCustomerBookings(res.bookings as PickupModalRecord[]);
       }
     } catch (e) {
       console.warn("Failed to fetch customer bookings:", e);
@@ -1266,7 +1344,19 @@ function UserDashboardView({
   };
 
   useEffect(() => {
-    fetchCustomerBookings();
+    let active = true;
+    bwmApiClient.getBookings("CUSTOMER")
+      .then((res) => {
+        if (active && res.success && res.bookings) {
+          setCustomerBookings(res.bookings as PickupModalRecord[]);
+        }
+      })
+      .catch((e) => {
+        console.warn("Failed to fetch customer bookings:", e);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleCreateBookingApi = async () => {
@@ -1307,8 +1397,9 @@ function UserDashboardView({
         setNotice(`Booking ${res.booking.booking_number} created in PostgreSQL DB! Status: ${res.booking.status}`);
         fetchCustomerBookings();
       }
-    } catch (err: any) {
-      setNotice(`Booking creation error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setNotice(`Booking creation error: ${msg}`);
     } finally {
       setIsSubmittingBooking(false);
     }
@@ -1425,7 +1516,7 @@ function UserDashboardView({
     ];
 
     // Combine DB bookings with defaults
-    let allPickups = [...customerBookings];
+    const allPickups = [...customerBookings];
     defaultPickups.forEach(dp => {
       if (!allPickups.some(b => b.booking_number === dp.booking_number)) {
         allPickups.push(dp);
@@ -1449,7 +1540,7 @@ function UserDashboardView({
       filteredPickups = filteredPickups.filter(p =>
         (p.booking_number && p.booking_number.toLowerCase().includes(q)) ||
         (p.agent_name && p.agent_name.toLowerCase().includes(q)) ||
-        (p.items && p.items.some((i: any) => (i.name || i.product_name || "").toLowerCase().includes(q)))
+        (p.items && p.items.some((i: ApiBookingItem) => (i.name || i.product_name || "").toLowerCase().includes(q)))
       );
     }
 
@@ -1493,7 +1584,7 @@ function UserDashboardView({
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setSelectedPickupFilter(tab.id as any)}
+                  onClick={() => setSelectedPickupFilter(tab.id as "ALL" | "ACTIVE" | "ACTION_REQUIRED" | "COMPLETED" | "CANCELLED")}
                   style={{
                     padding: "6px 14px",
                     borderRadius: 10,
@@ -1641,7 +1732,7 @@ function UserDashboardView({
                     Recyclable Materials Summary:
                   </div>
                   <div style={{ display: "grid", gap: 6 }}>
-                    {(pickup.items || []).map((item: any, iIdx: number) => (
+                    {(pickup.items || []).map((item: ApiBookingItem, iIdx: number) => (
                       <div key={iIdx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", background: "#faf8f5", borderRadius: 8, border: "1px solid #e2e8f0" }}>
                         <div>
                           <strong style={{ fontSize: 13, color: "#152922" }}>{item.name || item.product_name}</strong>
@@ -1724,7 +1815,7 @@ function UserDashboardView({
                       { step: "Customer Valuation Acceptance", time: "Pending", done: false, active: true },
                       { step: "Instant 60-Sec UPI Payout", time: "Next Step", done: false },
                       { step: "CPCB Form-6 Manifest Documented", time: "Final Step", done: false }
-                    ]).map((t: any, tIdx: number) => (
+                    ]).map((t: TimelineStep, tIdx: number) => (
                       <div key={tIdx} style={{ display: "flex", gap: 10, alignItems: "center" }}>
                         <div style={{
                           width: 24,
@@ -2149,7 +2240,7 @@ function UserDashboardView({
 
         {/* Material Master Grid */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 14 }}>
-          {allMaterialsList.slice(0, 16).map((m: any, idx: number) => (
+          {allMaterialsList.slice(0, 16).map((m: ApiMaterialRecord, idx: number) => (
             <div key={m.id || idx} style={{ padding: 16, background: "#faf8f5", border: "1.5px solid #152922", borderRadius: 12 }}>
               <div style={{ fontSize: 11, fontWeight: 900, color: "#0369a1", textTransform: "uppercase" }}>{m.category_name || m.category_code || "E-Waste"}</div>
               <h4 style={{ margin: "4px 0", fontSize: 15, fontWeight: 900, color: "#152922" }}>{m.display_name || m.name}</h4>
@@ -2331,7 +2422,7 @@ function UserDashboardView({
     };
 
     // Determine displayed items from complete PostgreSQL database (allMaterialsList)
-    let rawItems: any[] = [];
+    let rawItems: QuickMaterialView[] = [];
 
     if (backendSearchResults.length > 0) {
       rawItems = backendSearchResults.map(res => {
@@ -2339,11 +2430,12 @@ function UserDashboardView({
         const catMeta = getCatStyle(catCode);
         return {
           icon: catMeta.icon,
-          name: res.display_name,
-          code: res.material_code,
+          name: res.display_name || res.name || "Material Item",
+          code: res.material_code || res.code || "MAT",
           baseRate: 250,
+          rate: 250,
           unit: res.unit || "kg",
-          category: res.category_name || res.category_code,
+          category: res.category_name || res.category_code || "E-Waste",
           categoryCode: catCode,
           subcategory: res.subcategory_name || "Canonical Search",
           variants: [],
@@ -2361,9 +2453,9 @@ function UserDashboardView({
       if (itemSearchQuery.trim()) {
         const q = itemSearchQuery.toLowerCase();
         filtered = filtered.filter(m =>
-          m.display_name.toLowerCase().includes(q) ||
-          m.name.toLowerCase().includes(q) ||
-          m.material_code.toLowerCase().includes(q) ||
+          (m.display_name || "").toLowerCase().includes(q) ||
+          (m.name || "").toLowerCase().includes(q) ||
+          (m.material_code || "").toLowerCase().includes(q) ||
           (m.aliases && m.aliases.some((a: string) => a.toLowerCase().includes(q)))
         );
       }
@@ -2371,16 +2463,19 @@ function UserDashboardView({
       rawItems = filtered.map(m => {
         const catCode = m.category_code || "EW";
         const catMeta = getCatStyle(catCode);
-        const baseRate = m.variants && m.variants.length > 0 ? m.variants[0].base_rate : (m.unit === "kg" ? 150 : 350);
+        const baseRate = m.variants && m.variants.length > 0 && typeof m.variants[0].base_rate === "number"
+          ? m.variants[0].base_rate
+          : (m.unit === "kg" ? 150 : 350);
         return {
           icon: catMeta.icon,
-          name: m.display_name,
-          code: m.material_code,
+          name: m.display_name || m.name || "Material Item",
+          code: m.material_code || m.code || "MAT",
           baseRate: baseRate,
+          rate: baseRate,
           unit: m.unit || "kg",
-          category: m.category_name,
+          category: m.category_name || catCode,
           categoryCode: catCode,
-          subcategory: m.subcategory_name,
+          subcategory: m.subcategory_name || "General",
           variants: m.variants || [],
           aliases: m.aliases || [],
           composition: m.compositions || []
@@ -2407,6 +2502,7 @@ function UserDashboardView({
         name: item.name,
         code: item.cpcb,
         baseRate: item.rate,
+        rate: item.rate,
         unit: item.unit,
         category: item.category,
         categoryCode: item.categoryCode || "EW",
@@ -2417,8 +2513,8 @@ function UserDashboardView({
     }
 
     // Apply Rate Calculation & Sort
-    let displayedItems = rawItems.map(item => {
-      const calcRate = Math.round(item.baseRate * multiplier);
+    const displayedItems = rawItems.map(item => {
+      const calcRate = Math.round((item.baseRate ?? 0) * multiplier);
       const ecoCO2 = item.unit === "piece" || item.unit === "unit" ? 12.4 : item.unit === "ton" ? 1450 : 2.8;
       return {
         ...item,
@@ -2714,7 +2810,7 @@ function UserDashboardView({
                 >
                   All Subcategories
                 </button>
-                {activeSubcategories.map((sub: any) => (
+                {activeSubcategories.map((sub) => (
                   <button
                     key={sub.code}
                     type="button"
@@ -2756,7 +2852,7 @@ function UserDashboardView({
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <select
                   value={sortByRate}
-                  onChange={e => setSortByRate(e.target.value as any)}
+                  onChange={e => setSortByRate(e.target.value as "default" | "high_low" | "low_high")}
                   style={{ height: 46, padding: "0 12px", border: "2px solid #152922", borderRadius: 10, fontWeight: 800, fontSize: 12, background: "#ffffff", cursor: "pointer" }}
                 >
                   <option value="default">Sort by: Default Taxonomy</option>
@@ -2904,7 +3000,7 @@ function UserDashboardView({
                       {/* Variants list if available */}
                       {item.variants && item.variants.length > 0 && (
                         <div style={{ marginTop: 6, display: "flex", gap: 4, flexWrap: "wrap" }}>
-                          {item.variants.slice(0, 3).map((v: any, vIdx: number) => (
+                          {item.variants.slice(0, 3).map((v: ApiMaterialVariant, vIdx: number) => (
                             <span key={vIdx} style={{ fontSize: 9, fontWeight: 800, background: "#f0f4f1", color: "#152922", padding: "1px 6px", borderRadius: 4, border: "1px solid #d5e0d9" }}>
                               {v.variant_name || v.name}
                             </span>
@@ -4223,25 +4319,28 @@ function UserDashboardView({
                 </small>
               )}
 
-              {visionResult && (
-                <div style={{ marginTop: 16, padding: 14, background: "#ffffff", border: "1.5px solid #152922", borderRadius: 12, textAlign: "left" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: 13, color: "#166534" }}>
-                    <span>{visionResult.primary_classification?.display_name || visionResult.detected_brand || "Material Detected"}</span>
-                    <span>Confidence: {Math.round((visionResult.primary_classification?.confidence_score || visionResult.confidence_score || 0.94) * 100)}%</span>
-                  </div>
-                  <div style={{ marginTop: 6, fontSize: 12, color: "#365446" }}>
-                    Code: <strong>{visionResult.primary_classification?.material_code || "EW.COMP.LAPTOP_GAMING"}</strong> · Verified DB: <span style={{ color: "#15803d", fontWeight: 800 }}>✓ Canonical</span>
-                  </div>
-                  <div style={{ marginTop: 4, fontSize: 12, color: "#365446" }}>
-                    Condition Grade: <strong>{visionResult.primary_classification?.condition_grade || visionResult.condition_grade || "GOOD"}</strong> · CO2 Offset: <strong>{visionResult.primary_classification?.eco_co2_savings_kg || 12.4} kg</strong>
-                  </div>
-                  {visionResult.quality_report && (
-                    <div style={{ marginTop: 6, fontSize: 11, color: "#61776c", background: "#f8faf9", padding: "6px 8px", borderRadius: 6 }}>
-                      Quality Score: {visionResult.quality_report.quality_score} · Resolution: {visionResult.quality_report.resolution_status}
+              {visionResult && (() => {
+                const vr = visionResult as VisionResultState;
+                return (
+                  <div style={{ marginTop: 16, padding: 14, background: "#ffffff", border: "1.5px solid #152922", borderRadius: 12, textAlign: "left" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: 13, color: "#166534" }}>
+                      <span>{vr.primary_classification?.display_name || vr.detected_brand || "Material Detected"}</span>
+                      <span>Confidence: {Math.round((vr.primary_classification?.confidence_score || vr.confidence_score || 0.94) * 100)}%</span>
                     </div>
-                  )}
-                </div>
-              )}
+                    <div style={{ marginTop: 6, fontSize: 12, color: "#365446" }}>
+                      Code: <strong>{vr.primary_classification?.material_code || "EW.COMP.LAPTOP_GAMING"}</strong> · Verified DB: <span style={{ color: "#15803d", fontWeight: 800 }}>✓ Canonical</span>
+                    </div>
+                    <div style={{ marginTop: 4, fontSize: 12, color: "#365446" }}>
+                      Condition Grade: <strong>{vr.primary_classification?.condition_grade || vr.condition_grade || "GOOD"}</strong> · CO2 Offset: <strong>{vr.primary_classification?.eco_co2_savings_kg || 12.4} kg</strong>
+                    </div>
+                    {vr.quality_report && (
+                      <div style={{ marginTop: 6, fontSize: 11, color: "#61776c", background: "#f8faf9", padding: "6px 8px", borderRadius: 6 }}>
+                        Quality Score: {vr.quality_report.quality_score} · Resolution: {vr.quality_report.resolution_status}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
 
             {visionResult ? (
@@ -4354,7 +4453,7 @@ function UserDashboardView({
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                       {selectedMaterialQuickView.aliases.map((alias: string, aIdx: number) => (
                         <span key={aIdx} style={{ fontSize: 11, fontWeight: 700, background: "#f1f5f9", color: "#334155", padding: "3px 8px", borderRadius: 6, border: "1px solid #cbd5e1" }}>
-                          "{alias}"
+                          &ldquo;{alias}&rdquo;
                         </span>
                       ))}
                     </div>
@@ -4966,10 +5065,11 @@ function VendorB2BDashboardView({
                       if (res.success) {
                         setNotice(`Sealed bid ₹${res.current_highest_bid.toLocaleString("en-IN")} submitted for ${lot.id} in PostgreSQL DB!`);
                       } else {
-                        setNotice(`Failed to submit bid for ${lot.id}: ${(res as any)?.message || "B2B bid submission error"}`);
+                        setNotice(`Failed to submit bid for ${lot.id}: ${(res as { message?: string })?.message || "B2B bid submission error"}`);
                       }
-                    } catch (err: any) {
-                      setNotice(`Error submitting bid for ${lot.id}: ${err?.message || "Connection error"}`);
+                    } catch (err: unknown) {
+                      const msg = err instanceof Error ? err.message : "Connection error";
+                      setNotice(`Error submitting bid for ${lot.id}: ${msg}`);
                     }
                   }}
                 >
@@ -5845,10 +5945,11 @@ function VendorB2CDashboardView({
                               setAcceptedLeads(prev => [...prev, item.id]);
                               setNotice(`Lead ${item.id} accepted & stored in PostgreSQL DB! Status: VENDOR_ASSIGNED.`);
                             } else {
-                              setNotice(`Failed to accept lead: ${(res as any)?.message || "Vendor wallet or concurrency error"}`);
+                              setNotice(`Failed to accept lead: ${(res as { message?: string })?.message || "Vendor wallet or concurrency error"}`);
                             }
-                          } catch (err: any) {
-                            setNotice(`Error accepting lead ${item.id}: ${err?.message || "Connection error"}`);
+                          } catch (err: unknown) {
+                            const msg = err instanceof Error ? err.message : "Connection error";
+                            setNotice(`Error accepting lead ${item.id}: ${msg}`);
                           }
                         }}
                       >

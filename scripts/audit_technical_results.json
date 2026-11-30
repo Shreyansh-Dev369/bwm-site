@@ -1,0 +1,54 @@
+{
+  "1_customer_pickup_creation": {
+    "status": "PASS",
+    "booking_id": "2eed183c-1092-43ea-871e-3eb6379abc80",
+    "booking_number": "BM-96419",
+    "otp": "1242"
+  },
+  "2_vendor_lead_assignment": {
+    "status": "PASS",
+    "method": "accepted_incoming_lead",
+    "lead_id": "0d89512e-0df1-46ae-9972-dfb377490ab0"
+  },
+  "3_pickup_status_updates": {
+    "status": "PASS",
+    "journey_status": "VENDOR_EN_ROUTE",
+    "arrived_status": "ARRIVED"
+  },
+  "4_arrival_otp_verification": {
+    "status": "PASS",
+    "status_after_otp": "QC_STARTED"
+  },
+  "5_physical_weight_recording": {
+    "status": "PASS",
+    "verified_weight_kg": 4.6,
+    "final_offer": 750.0
+  },
+  "6_final_offer_acceptance": {
+    "status": "CUSTOMER_ACCEPTED"
+  },
+  "7_handover_confirmation": {
+    "status": "PASS",
+    "settled_amount": 750.0,
+    "settlement_ref": "STL-BM-96419"
+  },
+  "8_vendor_wallet_accounting": {
+    "status": "PASS",
+    "wallet": {
+      "available_balance": 4500.0,
+      "blocked_balance": 0.0,
+      "total_settled_value": 750.0
+    }
+  },
+  "9_customer_payment_settlement": {
+    "status": "PASS",
+    "amount": 750.0,
+    "ref": "UPI_INSTANT:STL-BM-96419",
+    "payout_status": "PAID"
+  },
+  "10_transaction_history": {
+    "status": "PASS",
+    "payouts_count": 1,
+    "total_settled_inr": 750.0
+  }
+}

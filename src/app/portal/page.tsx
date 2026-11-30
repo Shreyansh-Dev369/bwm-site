@@ -1,3 +1,5 @@
+import "@/app/bwm.css";
+import "@/app/access-improvements.css";
 import { PortalExperience } from "@/components/portal-experience";
 
 export const dynamic = "force-dynamic";
