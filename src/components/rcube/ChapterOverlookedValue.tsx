@@ -21,7 +21,7 @@ const DEVICE_LAYERS: AnatomyLayer[] = [
     id: "chassis",
     code: "LAYER 01",
     pinLabel: "01 · Chassis",
-    pinClass: "top-[14%] right-[5%]",
+    pinClass: "top-[16%] right-[10%]",
     name: "Enclosure & Structural Frames",
     material: "Aluminium alloys & steel brackets",
     explanation:
@@ -33,7 +33,7 @@ const DEVICE_LAYERS: AnatomyLayer[] = [
     id: "conductors",
     code: "LAYER 02",
     pinLabel: "02 · Copper Pipe",
-    pinClass: "top-[30%] left-[8%] sm:left-[18%]",
+    pinClass: "top-[16%] left-[10%]",
     name: "Heat Pipes, Motors & Wiring",
     material: "Bare & insulated copper conductors",
     explanation:
@@ -45,7 +45,7 @@ const DEVICE_LAYERS: AnatomyLayer[] = [
     id: "boards",
     code: "LAYER 03",
     pinLabel: "03 · Logic Board",
-    pinClass: "bottom-[28%] right-[12%] sm:right-[20%]",
+    pinClass: "bottom-[26%] right-[12%]",
     name: "Circuit Boards & Assemblies",
     material: "Multi-layer PCBs & silicon",
     explanation:
@@ -57,7 +57,7 @@ const DEVICE_LAYERS: AnatomyLayer[] = [
     id: "cooling",
     code: "LAYER 04",
     pinLabel: "04 · Cooling & Power",
-    pinClass: "bottom-[10%] left-[6%] sm:left-[12%]",
+    pinClass: "bottom-[16%] left-[10%]",
     name: "Cooling Unit & Power Interface",
     material: "Fans, heat sinks & battery headers",
     explanation:
@@ -108,43 +108,42 @@ export function ChapterOverlookedValue() {
   return (
     <section
       id="anatomy"
-      className="scroll-mt-20 rcube-dark-zone rcube-studio-mat-dark text-[#F6F3EC] py-16 sm:py-22 border-b border-[#F6F3EC]/10"
+      className="scroll-mt-20 rcube-dark-zone rcube-studio-mat-dark text-[#EAE3D5] py-16 sm:py-24 border-b border-[#EAE3D5]/12"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-11">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-          <div className="lg:col-span-7 space-y-2.5">
-            <span className="rcube-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#B88C3E] block">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end border-b border-[#EAE3D5]/12 pb-8">
+          <div className="lg:col-span-7 space-y-3">
+            <span className="rcube-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#C49445] block">
               01 · Material Anatomy
             </span>
-            <h2 className="rcube-serif text-[clamp(2rem,4.1vw,3.35rem)] leading-[1.04] tracking-[-0.03em] text-white font-normal">
-              What looks finished is{" "}
-              <span className="italic text-[#C8F35B]">layered</span> with resources.
+            <h2 className="rcube-serif text-[clamp(2.05rem,4.1vw,3.4rem)] leading-[1.03] tracking-[-0.03em] text-[#EAE3D5] font-normal">
+              What looks finished holds distinct recoverable layers.
             </h2>
           </div>
 
           <div className="lg:col-span-5">
-            <p className="text-sm sm:text-base text-[#D5E2DA]/80 leading-relaxed max-w-md">
-              One retired device holds distinct alloys, copper conductors, and boards—each belonging in its own reuse or recovery channel.
+            <p className="text-sm sm:text-base text-[#BCCAC2] leading-relaxed max-w-md">
+              A single retired device combines alloys, copper conductors, silicon boards, and restricted cells—each routed to its own recovery lane.
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left: Studio-Graded Hardware Teardown + Connected Streams */}
+          {/* Left: Precision Flat-Lay Hardware Teardown on Dark Slate */}
           <div className="lg:col-span-6 space-y-5">
             <div className="relative rounded-3xl rcube-dark-plate bg-[#0D1511] p-3">
-              <div className="relative aspect-[16/10] rounded-2xl overflow-hidden">
+              <div className="relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#0D1511]">
                 <Image
-                  src="/images/materials/ewaste-laptop.webp"
-                  alt="Disassembled laptop interior exposing outer chassis, copper heat pipe, cooling fan, logic board, and battery power header"
+                  src="/images/studio/anatomy-teardown.jpg"
+                  alt="Overhead flat-lay laptop teardown on dark slate displaying copper heat pipe, aluminium chassis, cooling fan with battery pack, and green logic board"
                   fill
                   loading="lazy"
                   decoding="async"
                   sizes="(max-width: 1024px) 100vw, 48vw"
-                  className="object-cover contrast-[1.04] saturate-[0.88] brightness-[0.94]"
+                  className="object-cover"
                 />
                 <div
-                  className="pointer-events-none absolute inset-0 shadow-[inset_0_0_48px_rgba(13,21,17,0.65)]"
+                  className="pointer-events-none absolute inset-0 shadow-[inset_0_0_42px_rgba(13,21,17,0.55)]"
                   aria-hidden="true"
                 />
                 {DEVICE_LAYERS.map((layer, idx) => {
@@ -158,7 +157,7 @@ export function ChapterOverlookedValue() {
                       className={`absolute ${layer.pinClass} px-2.5 py-1 rounded-full text-[10px] rcube-mono font-semibold border backdrop-blur-md transition-all min-h-[28px] whitespace-nowrap inline-flex items-center gap-1.5 ${
                         active
                           ? "bg-[#C8F35B] text-[#0D1511] border-[#C8F35B] shadow-lg z-10 scale-105"
-                          : "bg-[#0D1511]/82 text-[#F6F3EC] border-[#F6F3EC]/25 hover:border-[#C8F35B]"
+                          : "bg-[#0D1511]/86 text-[#EAE3D5] border-[#EAE3D5]/28 hover:border-[#C8F35B]"
                       }`}
                     >
                       <span
@@ -173,20 +172,20 @@ export function ChapterOverlookedValue() {
                 })}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1.5 text-xs text-[#D5E2DA]/75">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-[#BCCAC2]">
                 <span className="rcube-mono text-[10px] uppercase tracking-wider">
                   Select reticle to inspect hardware layer
                 </span>
-                <span className="rcube-mono text-[10px] px-2.5 py-0.5 rounded bg-[#162820] border border-[#F6F3EC]/14 text-[#C8F35B]">
+                <span className="rcube-mono text-[10px] px-2.5 py-0.5 rounded bg-[#14241C] border border-[#EAE3D5]/16 text-[#C8F35B]">
                   {currentLayer.materialTag}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#F6F3EC]/12 bg-[#0D1511]/70 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-2xl border border-[#EAE3D5]/14 bg-[#0D1511]/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-2.5 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rcube-mono text-[10px] uppercase tracking-[0.14em] text-[#B88C3E]">
+                  <span className="rcube-mono text-[10px] uppercase tracking-[0.14em] text-[#C49445]">
                     08 Streams Connected
                   </span>
                   <a
@@ -197,7 +196,7 @@ export function ChapterOverlookedValue() {
                     <ArrowRight className="w-3 h-3" aria-hidden="true" />
                   </a>
                 </div>
-                <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11.5px] text-[#D5E2DA]/90">
+                <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11.5px] text-[#D2DFD6]">
                   {CAPABILITY_MATRIX.map((cap) => (
                     <li key={cap} className="flex items-center gap-1.5 truncate">
                       <span className="w-1 h-1 rounded-full bg-[#C8F35B] shrink-0" aria-hidden="true" />
@@ -207,7 +206,7 @@ export function ChapterOverlookedValue() {
                 </ul>
               </div>
               <div
-                className="rcube-serif text-4xl sm:text-5xl leading-none text-[#F6F3EC] font-normal shrink-0 select-none"
+                className="rcube-serif text-4xl sm:text-5xl leading-none text-[#EAE3D5] font-normal shrink-0 select-none"
                 aria-hidden="true"
               >
                 08<span className="text-[#C8F35B]">.</span>
@@ -215,8 +214,8 @@ export function ChapterOverlookedValue() {
             </div>
           </div>
 
-          {/* Right: Cohesive Dark-Luxury Architectural Hairline Rows */}
-          <div className="lg:col-span-6 border-y border-[#F6F3EC]/14 divide-y divide-[#F6F3EC]/12">
+          {/* Right: Dark Architectural Hairline Ledger */}
+          <div className="lg:col-span-6 border-y border-[#EAE3D5]/16 divide-y divide-[#EAE3D5]/12">
             {DEVICE_LAYERS.map((layer, index) => {
               const isSelected = activeLayerIdx === index;
               return (
@@ -224,8 +223,8 @@ export function ChapterOverlookedValue() {
                   key={layer.id}
                   className={`transition-colors ${
                     isSelected
-                      ? "bg-[#162820] border-l-2 border-l-[#C8F35B]"
-                      : "hover:bg-[#162820]/45"
+                      ? "bg-[#14241C] border-l-2 border-l-[#C8F35B]"
+                      : "hover:bg-[#14241C]/50"
                   }`}
                 >
                   <h3 className="m-0">
@@ -244,17 +243,17 @@ export function ChapterOverlookedValue() {
                       <span className="flex flex-wrap items-center justify-between gap-2">
                         <span
                           className={`rcube-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${
-                            isSelected ? "text-[#C8F35B]" : "text-[#B88C3E]"
+                            isSelected ? "text-[#C8F35B]" : "text-[#C49445]"
                           }`}
                         >
                           {layer.code}
                         </span>
-                        <span className="rcube-mono text-[11px] text-[#D5E2DA]/70">
+                        <span className="rcube-mono text-[11px] text-[#BCCAC2]">
                           {layer.material}
                         </span>
                       </span>
 
-                      <span className="rcube-serif text-xl sm:text-[23px] mt-1.5 text-white font-normal block">
+                      <span className="rcube-serif text-xl sm:text-[23px] mt-1.5 text-[#EAE3D5] font-normal block">
                         {layer.name}
                       </span>
                     </button>
@@ -267,12 +266,12 @@ export function ChapterOverlookedValue() {
                       aria-labelledby={`anatomy-trigger-${layer.id}`}
                       className="px-5 pb-5"
                     >
-                      <div className="pt-2.5 border-t border-[#F6F3EC]/10 space-y-2">
-                        <p className="text-sm text-[#D5E2DA]/90 leading-relaxed">
+                      <div className="pt-2.5 border-t border-[#EAE3D5]/12 space-y-2">
+                        <p className="text-sm text-[#D2DFD6] leading-relaxed">
                           {layer.explanation}
                         </p>
                         <div className="rcube-mono text-[11px] text-[#C8F35B] font-medium">
-                          Route → <span className="text-white">{layer.destination}</span>
+                          Route → <span className="text-[#EAE3D5]">{layer.destination}</span>
                         </div>
                       </div>
                     </div>

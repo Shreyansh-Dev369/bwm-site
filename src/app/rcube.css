@@ -1,33 +1,46 @@
-/* R CUBE Architectural Luxury Design System — Scoped cleanly so app routes remain untouched */
+/* R CUBE Architectural Materiality Design System — Scoped cleanly so app routes remain untouched */
+
+html:has(.rcube-site),
+body:has(.rcube-site) {
+  background-color: #ddd5c5;
+}
 
 .rcube-site {
-  --rc-paper: #f6f3ec;
-  --rc-paper-alt: #ebe6da;
-  --rc-card: #ffffff;
-  --rc-ink: #0d1511;
-  --rc-ink-soft: #37453e;
-  --rc-ink-muted: #56665e;
-  --rc-forest: #101e18;
-  --rc-forest-elevated: #162820;
-  --rc-sage: #d5e2da;
-  --rc-sage-deep: #1e4d3b;
-  --rc-lime: #c8f35b;
-  --rc-brass: #b88c3e;
-  --rc-copper: #8c4a27;
-  --rc-line: rgba(13, 21, 17, 0.11);
+  /* Warm Mineral Stone & Deep Basalt Palette — Zero stark bleached white */
+  --rc-stone: #ddd5c5;
+  --rc-stone-light: #e5ded0;
+  --rc-stone-deep: #cfc5b2;
+  --rc-sage-stone: #d3dbd1;
+  --rc-surface: #eae3d5;
+  --rc-surface-high: #efe9dc;
+  --rc-surface-sunken: #d3cab8;
 
-  background-color: var(--rc-paper);
+  --rc-ink: #0d1511;
+  --rc-ink-soft: #2b3a32;
+  --rc-ink-muted: #46574f;
+
+  --rc-forest: #0e1813;
+  --rc-forest-mid: #14241c;
+  --rc-forest-elevated: #1b3026;
+  --rc-sage: #d2dfd6;
+  --rc-sage-deep: #184734;
+  --rc-lime: #c8f35b;
+  --rc-brass: #c49445;
+  --rc-copper: #9b512a;
+  --rc-line: rgba(13, 21, 17, 0.14);
+
+  background-color: var(--rc-stone);
   color: var(--rc-ink);
   font-family: var(--font-sans);
   overflow-x: clip;
   position: relative;
 }
 
-/* Tactile fine-grain paper materiality (zero extra DOM nodes, GPU-cached) */
+/* Tactile fine-grain mineral materiality (zero extra DOM nodes, GPU-cached) */
 .rcube-paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.05 0 0 0 0 0.08 0 0 0 0 0.07 0 0 0 0.032 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.06 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 0.048 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   background-repeat: repeat;
-  background-size: 140px 140px;
+  background-size: 160px 160px;
 }
 
 .rcube-serif {
@@ -45,37 +58,51 @@
   scroll-margin-top: calc(74px + env(safe-area-inset-top, 0px));
 }
 
-/* Subtle architectural drafting lines */
+/* Warm Architectural Mineral Canvas with subtle drafting grid & directional light */
 .rcube-studio-mat {
-  background-color: var(--rc-paper);
+  background-color: var(--rc-stone);
   background-image:
-    linear-gradient(to right, rgba(13, 21, 17, 0.026) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(13, 21, 17, 0.026) 1px, transparent 1px);
-  background-size: 48px 48px;
+    radial-gradient(ellipse 85% 65% at 18% 12%, rgba(239, 233, 220, 0.72), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 88% 85%, rgba(196, 148, 69, 0.12), transparent 65%),
+    linear-gradient(to right, rgba(13, 21, 17, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 21, 17, 0.036) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+}
+
+.rcube-sage-mat {
+  background-color: var(--rc-sage-stone);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 82% 18%, rgba(234, 227, 213, 0.55), transparent 68%),
+    linear-gradient(to right, rgba(13, 21, 17, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 21, 17, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 56px 56px, 56px 56px;
 }
 
 .rcube-studio-mat-dark {
   background-color: var(--rc-forest);
   background-image:
-    linear-gradient(to right, rgba(246, 243, 236, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(246, 243, 236, 0.032) 1px, transparent 1px);
-  background-size: 48px 48px;
+    radial-gradient(ellipse 75% 55% at 22% 16%, rgba(30, 77, 59, 0.34), transparent 70%),
+    radial-gradient(ellipse 65% 50% at 85% 88%, rgba(196, 148, 69, 0.08), transparent 65%),
+    linear-gradient(to right, rgba(234, 227, 213, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(234, 227, 213, 0.036) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
 }
 
-/* Gallery-grade elevation with subtle inset specular edge */
+/* Mineral Architectural Folio Elevation (warm stone surface, never bleached white) */
 .rcube-plate {
-  border: 1px solid rgba(13, 21, 17, 0.12);
+  background-color: var(--rc-surface);
+  border: 1px solid rgba(13, 21, 17, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.75),
-    0 1px 2px rgba(13, 21, 17, 0.04),
-    0 24px 48px -28px rgba(13, 21, 17, 0.18);
+    inset 0 1px 0 rgba(255, 252, 245, 0.55),
+    0 1px 2px rgba(13, 21, 17, 0.05),
+    0 24px 48px -28px rgba(13, 21, 17, 0.22);
 }
 
 .rcube-dark-plate {
-  border: 1px solid rgba(246, 243, 236, 0.12);
+  border: 1px solid rgba(234, 227, 213, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 24px 48px -28px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 28px 54px -26px rgba(0, 0, 0, 0.65);
 }
 
 .rcube-cutout-multiply {
@@ -93,12 +120,10 @@
   outline-offset: 2px;
 }
 
-.rcube-dark-zone .bg-\[\#F6F3EC\]:focus-visible,
-.rcube-dark-zone .bg-\[\#F6F3EC\] :focus-visible,
-.rcube-dark-zone .bg-white:focus-visible,
-.rcube-dark-zone .bg-white :focus-visible,
-.rcube-dark-zone .bg-\[\#D5E2DA\]:focus-visible,
-.rcube-dark-zone .bg-\[\#D5E2DA\] :focus-visible,
+.rcube-dark-zone .bg-\[\#EAE3D5\]:focus-visible,
+.rcube-dark-zone .bg-\[\#EAE3D5\] :focus-visible,
+.rcube-dark-zone .bg-\[\#D2DFD6\]:focus-visible,
+.rcube-dark-zone .bg-\[\#D2DFD6\] :focus-visible,
 .rcube-dark-zone .bg-\[\#C8F35B\]:focus-visible,
 .rcube-dark-zone .bg-\[\#C8F35B\] :focus-visible,
 .rcube-dark-zone .rcube-btn-lime:focus-visible {
@@ -112,10 +137,10 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* Luxury architectural buttons */
+/* Architectural Tactile Buttons */
 .rcube-btn-primary {
   background-color: var(--rc-ink);
-  color: var(--rc-paper);
+  color: var(--rc-surface-high);
   border: 1px solid var(--rc-ink);
   transition:
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
@@ -128,13 +153,13 @@
   background-color: var(--rc-sage-deep);
   border-color: var(--rc-sage-deep);
   transform: translateY(-1px);
-  box-shadow: 0 14px 28px -12px rgba(13, 21, 17, 0.38);
+  box-shadow: 0 14px 28px -12px rgba(13, 21, 17, 0.42);
 }
 
 .rcube-btn-secondary {
-  background-color: rgba(255, 255, 255, 0.68);
+  background-color: rgba(239, 233, 220, 0.72);
   color: var(--rc-ink);
-  border: 1px solid rgba(13, 21, 17, 0.18);
+  border: 1px solid rgba(13, 21, 17, 0.24);
   transition:
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.22s ease,
@@ -142,8 +167,8 @@
 }
 
 .rcube-btn-secondary:hover {
-  background-color: #ffffff;
-  border-color: rgba(13, 21, 17, 0.5);
+  background-color: var(--rc-surface-high);
+  border-color: rgba(13, 21, 17, 0.55);
   transform: translateY(-1px);
 }
 
@@ -173,13 +198,13 @@
 }
 
 .rcube-spin-slow {
-  animation: rcubeSpinSlow 30s linear infinite;
+  animation: rcubeSpinSlow 32s linear infinite;
 }
 
 @keyframes rcubeSpreadEnter {
   from {
-    opacity: 0.45;
-    transform: translateY(4px);
+    opacity: 0.4;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -188,7 +213,7 @@
 }
 
 .rcube-spread-enter {
-  animation: rcubeSpreadEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: rcubeSpreadEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes rcubeMarqueeSlide {

@@ -5,24 +5,76 @@ import Image from "next/image";
 import { ArrowDownRight, ArrowRight, Layers, PackageCheck } from "lucide-react";
 import { ArchitecturalSealBadge } from "./RCubeIllustrations";
 
+interface HeroSpecimen {
+  id: string;
+  code: string;
+  name: string;
+  composition: string;
+  scaleTag: string;
+  routeNote: string;
+  pinPosition: string;
+}
+
+const HERO_SPECIMENS: HeroSpecimen[] = [
+  {
+    id: "chassis",
+    code: "01",
+    name: "Aluminium Frame",
+    composition: "Machined 6061 Alloy",
+    scaleTag: "ENTERPRISE",
+    routeNote: "Clean structural housings sorted straight to secondary alloy recovery.",
+    pinPosition: "top-[46%] left-[22%]",
+  },
+  {
+    id: "copper",
+    code: "02",
+    name: "Copper Heat Pipe",
+    composition: "Bare Cu Conductor",
+    scaleTag: "SMALL LOT",
+    routeNote: "High-conductivity thermal tubing handled without open cable burning.",
+    pinPosition: "top-[61%] left-[37%]",
+  },
+  {
+    id: "pcb",
+    code: "03",
+    name: "Logic Board",
+    composition: "AU · CU · FR-4",
+    scaleTag: "SINGLE ITEM",
+    routeNote: "Viable modules evaluated for reuse; spent PCBs directed to specialised recovery.",
+    pinPosition: "top-[57%] left-[60%]",
+  },
+  {
+    id: "carton",
+    code: "04",
+    name: "Kraft Fibre",
+    composition: "20 PAP Dry Fibre",
+    scaleTag: "HOME / SHOP",
+    routeNote: "Dry unsoiled corrugated fibre consolidated for paper repulping channels.",
+    pinPosition: "top-[53%] left-[80%]",
+  },
+];
+
 const SCALE_PROFILES = [
   {
     id: "home",
     label: "Home · 1 Item",
     mode: "assembled" as const,
     focusSpecimen: "pcb",
+    summary: "Single laptop, cables, or home bundles — no truckload minimum.",
   },
   {
     id: "shop",
     label: "Shop & Studio",
     mode: "layers" as const,
     focusSpecimen: "carton",
+    summary: "Dry packaging cartons, fixtures, and light commercial off-cuts.",
   },
   {
     id: "bulk",
     label: "Bulk Enterprise",
     mode: "layers" as const,
-    focusSpecimen: "metals",
+    focusSpecimen: "chassis",
+    summary: "Multi-workstation refreshes, alloy lots, and coordinated site pickups.",
   },
 ];
 
@@ -32,6 +84,10 @@ export function HeroMaterialsInMotion() {
   const [selectedSpecimen, setSelectedSpecimen] = useState<string>("pcb");
 
   const isLayers = collageMode === "layers";
+  const currentSpecimen =
+    HERO_SPECIMENS.find((s) => s.id === selectedSpecimen) || HERO_SPECIMENS[2];
+  const currentProfile =
+    SCALE_PROFILES.find((p) => p.id === activeProfileId) || SCALE_PROFILES[0];
 
   const handleProfileSelect = (profile: (typeof SCALE_PROFILES)[number]) => {
     setActiveProfileId(profile.id);
@@ -40,59 +96,68 @@ export function HeroMaterialsInMotion() {
   };
 
   const toggleSpecimenMode = (specimenId?: string) => {
-    if (specimenId) setSelectedSpecimen(specimenId);
+    if (specimenId) {
+      setSelectedSpecimen(specimenId);
+      setCollageMode("layers");
+      return;
+    }
     setCollageMode((prev) => (prev === "assembled" ? "layers" : "assembled"));
   };
 
   return (
     <section
       id="top"
-      className="relative rcube-studio-mat rcube-paper-grain border-b border-[#0D1511]/10 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:py-14"
+      className="relative rcube-studio-mat rcube-paper-grain border-b border-[#0D1511]/14 pt-8 pb-14 sm:pt-12 sm:pb-18 lg:py-16"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-          {/* LEFT — Restrained Luxury Editorial Typography */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-12 items-center">
+          {/* LEFT — Editorial Typography & Mineral Surface Hierarchy */}
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2.5 text-[#1E4D3B]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B88C3E] inline-block shrink-0" aria-hidden="true" />
-              <span className="rcube-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase">
+            <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#EAE3D5] border border-[#0D1511]/14 text-[#184734]">
+              <span className="w-2 h-2 rounded-full bg-[#9B512A] inline-block shrink-0" aria-hidden="true" />
+              <span className="rcube-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
                 R Cube · Material Recovery Ecosystem
               </span>
             </div>
 
-            <h1 className="rcube-serif text-[clamp(2.9rem,5.4vw,4.9rem)] leading-[0.98] tracking-[-0.035em] text-[#0D1511] font-normal">
+            <h1 className="rcube-serif text-[clamp(2.9rem,5.4vw,4.95rem)] leading-[0.97] tracking-[-0.035em] text-[#0D1511] font-normal">
               Everything has{" "}
-              <span className="block mt-1 italic text-[#1E4D3B]">another life.</span>
+              <span className="block mt-1 italic text-[#184734]">another life.</span>
             </h1>
 
-            <p className="text-base sm:text-[17px] text-[#37453E] leading-relaxed max-w-md font-normal">
-              From one retired device at home to bulk enterprise clearances—one curated route to reuse and clean recovery.
+            <p className="text-base sm:text-[17px] text-[#2B3A32] leading-relaxed max-w-md font-normal">
+              From one retired device at home to bulk enterprise clearances—one curated route to reuse and clean material recovery.
             </p>
 
-            {/* Architectural Segmented Scale Switcher */}
-            <div
-              className="inline-flex flex-wrap gap-1 rounded-2xl sm:rounded-full bg-[#EBE6DA]/80 border border-[#0D1511]/10 p-1"
-              role="group"
-              aria-label="Scale prompt examples"
-            >
-              {SCALE_PROFILES.map((profile) => {
-                const selected = activeProfileId === profile.id;
-                return (
-                  <button
-                    key={profile.id}
-                    type="button"
-                    onClick={() => handleProfileSelect(profile)}
-                    aria-pressed={selected}
-                    className={`px-3 sm:px-4 py-2 rounded-xl sm:rounded-full text-xs font-semibold transition-all min-h-[36px] ${
-                      selected
-                        ? "bg-[#0D1511] text-[#F6F3EC] shadow-sm"
-                        : "text-[#37453E] hover:text-[#0D1511]"
-                    }`}
-                  >
-                    {profile.label}
-                  </button>
-                );
-              })}
+            {/* Warm Stone Scale Switcher with Live Contextual Preview */}
+            <div className="space-y-2.5 max-w-lg">
+              <div
+                className="inline-flex flex-wrap gap-1 rounded-2xl sm:rounded-full bg-[#CFC5B2]/75 border border-[#0D1511]/14 p-1"
+                role="group"
+                aria-label="Scale prompt examples"
+              >
+                {SCALE_PROFILES.map((profile) => {
+                  const selected = activeProfileId === profile.id;
+                  return (
+                    <button
+                      key={profile.id}
+                      type="button"
+                      onClick={() => handleProfileSelect(profile)}
+                      aria-pressed={selected}
+                      className={`px-3 sm:px-4 py-2 rounded-xl sm:rounded-full text-xs font-semibold transition-all min-h-[36px] ${
+                        selected
+                          ? "bg-[#0D1511] text-[#EAE3D5] shadow-sm"
+                          : "text-[#2B3A32] hover:text-[#0D1511] hover:bg-[#EAE3D5]/60"
+                      }`}
+                    >
+                      {profile.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-[#46574F] pl-1 leading-relaxed">
+                {currentProfile.summary}
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-0.5">
@@ -113,36 +178,36 @@ export function HeroMaterialsInMotion() {
               </a>
             </div>
 
-            <div className="pt-5 border-t border-[#0D1511]/10 grid grid-cols-3 gap-5 max-w-lg">
+            <div className="pt-5 border-t border-[#0D1511]/14 grid grid-cols-3 gap-4 sm:gap-5 max-w-lg">
               <div>
-                <div className="rcube-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1E4D3B]">
+                <div className="rcube-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9B512A]">
                   B2C + B2B
                 </div>
-                <p className="text-xs text-[#56665E] mt-1 leading-snug">
+                <p className="text-xs text-[#2B3A32] mt-1 leading-snug">
                   1 item to bulk lots
                 </p>
               </div>
               <div>
-                <div className="rcube-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1E4D3B]">
+                <div className="rcube-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9B512A]">
                   On-Demand
                 </div>
-                <p className="text-xs text-[#56665E] mt-1 leading-snug">
+                <p className="text-xs text-[#2B3A32] mt-1 leading-snug">
                   Planned 5-step flow
                 </p>
               </div>
               <div>
-                <div className="rcube-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1E4D3B]">
+                <div className="rcube-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9B512A]">
                   R³ Priority
                 </div>
-                <p className="text-xs text-[#56665E] mt-1 leading-snug">
+                <p className="text-xs text-[#2B3A32] mt-1 leading-snug">
                   Reuse before recovery
                 </p>
               </div>
             </div>
           </div>
 
-          {/* RIGHT — Architectural Gallery Specimen Tray (No cards-inside-cards) */}
-          <div className="lg:col-span-6 relative lg:mt-3">
+          {/* RIGHT — Museum-Grade Basalt Sculpture Plinth with Interactive Specimen Reticles */}
+          <div className="lg:col-span-6 relative lg:mt-2">
             <button
               type="button"
               onClick={() => toggleSpecimenMode()}
@@ -152,18 +217,18 @@ export function HeroMaterialsInMotion() {
               <ArchitecturalSealBadge size={82} tone="light" />
             </button>
 
-            <div className="relative rounded-3xl bg-white rcube-plate overflow-hidden">
-              {/* Gallery Header Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[#0D1511]/10 bg-[#F6F3EC]/65 sm:pr-24">
+            <div className="relative rounded-3xl bg-[#0E1813] text-[#EAE3D5] rcube-dark-plate overflow-hidden">
+              {/* Plinth Header Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[#EAE3D5]/12 bg-[#14241C] sm:pr-24">
                 <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#1E4D3B]" aria-hidden="true" />
-                  <span className="rcube-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#0D1511]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C8F35B]" aria-hidden="true" />
+                  <span className="rcube-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#EAE3D5]">
                     Specimen Archive · 01–04
                   </span>
                 </div>
 
                 <div
-                  className="inline-flex rounded-full border border-[#0D1511]/14 bg-white p-0.5"
+                  className="inline-flex rounded-full border border-[#EAE3D5]/16 bg-[#0D1511] p-0.5"
                   role="group"
                   aria-label="Collage composition view"
                 >
@@ -173,12 +238,12 @@ export function HeroMaterialsInMotion() {
                     aria-pressed={!isLayers}
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold transition-colors min-h-[30px] ${
                       !isLayers
-                        ? "bg-[#0D1511] text-[#F6F3EC]"
-                        : "text-[#56665E] hover:text-[#0D1511]"
+                        ? "bg-[#EAE3D5] text-[#0D1511]"
+                        : "text-[#BCCAC2] hover:text-[#EAE3D5]"
                     }`}
                   >
                     <PackageCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Assembled</span>
+                    <span>Overview</span>
                   </button>
                   <button
                     type="button"
@@ -186,198 +251,120 @@ export function HeroMaterialsInMotion() {
                     aria-pressed={isLayers}
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold transition-colors min-h-[30px] ${
                       isLayers
-                        ? "bg-[#1E4D3B] text-[#C8F35B]"
-                        : "text-[#56665E] hover:text-[#0D1511]"
+                        ? "bg-[#C8F35B] text-[#0D1511]"
+                        : "text-[#BCCAC2] hover:text-[#EAE3D5]"
                     }`}
                   >
                     <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Inspect Layers</span>
+                    <span>Inspect Materials</span>
                   </button>
                 </div>
               </div>
 
-              {/* Architectural Hairline Bento Specimen Grid */}
-              <div className="relative p-4 sm:p-5 bg-[#FAF8F3]">
+              {/* Hero Studio Sculpture Canvas */}
+              <div className="relative aspect-[16/10] bg-[#0D1511] overflow-hidden">
+                <Image
+                  src="/images/studio/hero-sculpture.jpg"
+                  alt="Aluminium chassis, bare copper heat pipes, printed circuit board, and folded kraft cardboard arranged on a dark basalt stone plinth"
+                  fill
+                  loading="eager"
+                  fetchPriority="high"
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                  className={`object-cover transition-transform duration-700 ease-out ${
+                    isLayers ? "scale-[1.03] brightness-[0.88]" : "scale-100"
+                  }`}
+                />
+                <div
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1511]/85 via-transparent to-[#0D1511]/25"
+                  aria-hidden="true"
+                />
+
+                {/* Architectural dashed calibration guide in inspect mode */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-4 border border-dashed border-[#B88C3E]/45 rounded-2xl transition-opacity duration-300 ${
+                  className={`pointer-events-none absolute inset-3.5 border border-dashed border-[#C49445]/50 rounded-2xl transition-opacity duration-300 ${
                     isLayers ? "opacity-100" : "opacity-0"
                   }`}
                 />
 
-                <div className="grid grid-cols-12 gap-3.5 items-stretch">
-                  {/* Specimen 1: Circuit Board Macro */}
-                  <button
-                    type="button"
-                    aria-pressed={isLayers}
-                    aria-label="Toggle specimen layer inspection for logic board"
-                    onClick={() => toggleSpecimenMode("pcb")}
-                    style={{
-                      transform: isLayers
-                        ? "translate(-6px, -6px) scale(1.01)"
-                        : "translate(0, 0) scale(1)",
-                      transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
-                    }}
-                    className={`col-span-7 group relative z-10 rounded-2xl overflow-hidden text-left border transition-colors bg-white ${
-                      selectedSpecimen === "pcb"
-                        ? "border-[#0D1511] shadow-md"
-                        : "border-[#0D1511]/12 hover:border-[#0D1511]/35"
-                    }`}
-                  >
-                    <span className="block relative aspect-[16/10] bg-[#101E18] overflow-hidden">
-                      <Image
-                        src="/images/materials/pcb-macro.webp"
-                        alt="Close-up of a printed circuit board showing soldered components and metallic traces"
-                        fill
-                        loading="eager"
-                        fetchPriority="high"
-                        sizes="(max-width: 768px) 60vw, 28vw"
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                {/* Interactive specimen reticles directly aligned to the 4 physical materials */}
+                {HERO_SPECIMENS.map((spec) => {
+                  const active = selectedSpecimen === spec.id;
+                  return (
+                    <button
+                      key={spec.id}
+                      type="button"
+                      onClick={() => toggleSpecimenMode(spec.id)}
+                      aria-pressed={active && isLayers}
+                      aria-label={`Inspect ${spec.name} specimen (${spec.composition})`}
+                      className={`absolute ${spec.pinPosition} -translate-x-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1.5 rounded-full rcube-mono text-[10px] font-semibold border backdrop-blur-md transition-all min-h-[28px] whitespace-nowrap ${
+                        isLayers
+                          ? active
+                            ? "px-2.5 py-1 bg-[#C8F35B] text-[#0D1511] border-[#C8F35B] shadow-lg scale-105"
+                            : "px-2.5 py-1 bg-[#0D1511]/88 text-[#EAE3D5] border-[#EAE3D5]/35 hover:border-[#C8F35B]"
+                          : active
+                          ? "px-2 py-1 bg-[#C8F35B]/95 text-[#0D1511] border-[#C8F35B] shadow-md"
+                          : "px-2 py-1 bg-[#0D1511]/75 text-[#EAE3D5] border-[#EAE3D5]/28 hover:border-[#C8F35B]"
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                          active ? "bg-[#0D1511]" : "bg-[#C8F35B]"
+                        }`}
+                        aria-hidden="true"
                       />
+                      <span>{spec.code}</span>
                       {isLayers && (
-                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-[#0D1511]/88 text-[#C8F35B] rcube-mono text-[9px] font-semibold backdrop-blur-sm">
-                          AU · CU · FR-4
-                        </span>
+                        <span className="hidden sm:inline">· {spec.name.split(" ")[0]}</span>
                       )}
-                    </span>
-                    <span className="flex items-center justify-between gap-2 px-3 py-2.5 bg-white">
-                      <span className="rcube-mono text-[10px] font-semibold text-[#0D1511] truncate">
-                        01 · LOGIC BOARD
-                      </span>
-                      <span className="rcube-mono text-[10px] font-medium text-[#1E4D3B] shrink-0">
-                        {isLayers ? "SPECIALISED" : "SINGLE ITEM"}
-                      </span>
-                    </span>
-                  </button>
-
-                  {/* Specimen 2: Conductor Coil Cutout */}
-                  <button
-                    type="button"
-                    aria-pressed={isLayers}
-                    aria-label="Toggle specimen layer inspection for conductor wire coil"
-                    onClick={() => toggleSpecimenMode("copper")}
-                    style={{
-                      transform: isLayers
-                        ? "translate(6px, -6px) scale(1.01)"
-                        : "translate(0, 0) scale(1)",
-                      transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
-                    }}
-                    className={`col-span-5 group relative z-10 rounded-2xl overflow-hidden text-left border transition-colors bg-[#F6F3EC] flex flex-col justify-between ${
-                      selectedSpecimen === "copper"
-                        ? "border-[#0D1511] shadow-md"
-                        : "border-[#0D1511]/12 hover:border-[#0D1511]/35"
-                    }`}
-                  >
-                    <span className="block relative flex-1 min-h-[106px] bg-[#F6F3EC] p-3 flex items-center justify-center">
-                      <span className="block relative w-full h-full min-h-[82px]">
-                        <Image
-                          src="/images/materials/copper-wire.webp"
-                          alt="Coiled metallic conductor wire specimen prepared for recovery"
-                          fill
-                          loading="eager"
-                          fetchPriority="high"
-                          sizes="(max-width: 768px) 40vw, 18vw"
-                          className="object-contain rcube-cutout-multiply transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                      </span>
-                    </span>
-                    <span className="flex items-center justify-between gap-1 px-3 py-2.5 bg-white border-t border-[#0D1511]/8">
-                      <span className="rcube-mono text-[10px] font-semibold text-[#0D1511] truncate">
-                        02 · WIRE COIL
-                      </span>
-                      <span className="rcube-mono text-[10px] font-medium text-[#8C4A27] shrink-0">
-                        {isLayers ? "CU + AL" : "SMALL LOT"}
-                      </span>
-                    </span>
-                  </button>
-
-                  {/* Specimen 3: Corrugated Cardboard Texture */}
-                  <button
-                    type="button"
-                    aria-pressed={isLayers}
-                    aria-label="Toggle specimen layer inspection for corrugated cardboard"
-                    onClick={() => toggleSpecimenMode("carton")}
-                    style={{
-                      transform: isLayers
-                        ? "translate(-6px, 6px) scale(1.01)"
-                        : "translate(0, 0) scale(1)",
-                      transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
-                    }}
-                    className={`col-span-6 group relative z-10 rounded-2xl overflow-hidden text-left border transition-colors bg-white ${
-                      selectedSpecimen === "carton"
-                        ? "border-[#0D1511] shadow-md"
-                        : "border-[#0D1511]/12 hover:border-[#0D1511]/35"
-                    }`}
-                  >
-                    <span className="block relative aspect-[16/10] overflow-hidden">
-                      <Image
-                        src="/images/materials/cardboard.webp"
-                        alt="Kraft corrugated cardboard imprinted with recycling symbol 20 PAP"
-                        fill
-                        loading="eager"
-                        sizes="(max-width: 768px) 50vw, 24vw"
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                    </span>
-                    <span className="flex items-center justify-between gap-2 px-3 py-2.5 bg-white">
-                      <span className="rcube-mono text-[10px] font-semibold text-[#0D1511] truncate">
-                        03 · 20 PAP CARTON
-                      </span>
-                      <span className="rcube-mono text-[10px] text-[#56665E] shrink-0">
-                        {isLayers ? "DRY FIBRE" : "SHOP / HOME"}
-                      </span>
-                    </span>
-                  </button>
-
-                  {/* Specimen 4: Compacted Metal Cube */}
-                  <button
-                    type="button"
-                    aria-pressed={isLayers}
-                    aria-label="Toggle specimen layer inspection for compacted metal cubes"
-                    onClick={() => toggleSpecimenMode("metals")}
-                    style={{
-                      transform: isLayers
-                        ? "translate(6px, 6px) scale(1.01)"
-                        : "translate(0, 0) scale(1)",
-                      transition: "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
-                    }}
-                    className={`col-span-6 group relative z-10 rounded-2xl overflow-hidden text-left border transition-colors bg-[#101E18] ${
-                      selectedSpecimen === "metals"
-                        ? "border-[#C8F35B] shadow-md"
-                        : "border-[#0D1511] hover:border-[#1E4D3B]"
-                    }`}
-                  >
-                    <span className="block relative aspect-[16/10] overflow-hidden">
-                      <Image
-                        src="/images/materials/metals-steel.webp"
-                        alt="Compacted metallic scrap cubes prepared for recovery transport"
-                        fill
-                        loading="eager"
-                        sizes="(max-width: 768px) 50vw, 24vw"
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                    </span>
-                    <span className="flex items-center justify-between gap-2 px-3 py-2.5 bg-[#101E18] text-[#F6F3EC]">
-                      <span className="rcube-mono text-[10px] font-semibold text-[#C8F35B] truncate">
-                        04 · METAL CUBES
-                      </span>
-                      <span className="rcube-mono text-[10px] text-[#D5E2DA] shrink-0">
-                        {isLayers ? "ALLOY SORT" : "BULK LOAD"}
-                      </span>
-                    </span>
-                  </button>
-                </div>
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Integrated Dark-Pine Telemetry Footer Strip */}
-              <div className="bg-[#101E18] text-[#F6F3EC] px-5 py-3 flex items-center justify-between gap-3">
-                <p className="text-xs text-[#D5E2DA] leading-snug">
-                  {isLayers
-                    ? "Separated layers reveal how material type, condition & scale shape each route."
-                    : "Click any specimen or the studio seal to inspect separated recovery layers."}
-                </p>
+              {/* Clean Specimen Selector Strip Below Photo */}
+              <div className="bg-[#0D1511] border-t border-[#EAE3D5]/12 p-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {HERO_SPECIMENS.map((spec) => {
+                  const active = selectedSpecimen === spec.id;
+                  return (
+                    <button
+                      key={spec.id}
+                      type="button"
+                      onClick={() => toggleSpecimenMode(spec.id)}
+                      className={`text-left px-3 py-2 rounded-xl border transition-all ${
+                        active
+                          ? "bg-[#1B3026] border-[#C8F35B] text-[#EAE3D5]"
+                          : "bg-[#14241C]/65 border-[#EAE3D5]/12 text-[#BCCAC2] hover:border-[#EAE3D5]/35"
+                      }`}
+                    >
+                      <span className="rcube-mono text-[9.5px] font-semibold block truncate text-[#C8F35B]">
+                        {spec.code} · {spec.scaleTag}
+                      </span>
+                      <span className="text-[11px] font-semibold block truncate text-[#EAE3D5]">
+                        {spec.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Integrated Dark Basalt Dossier Strip */}
+              <div className="bg-[#14241C] border-t border-[#EAE3D5]/12 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="rcube-mono text-[10px] font-semibold text-[#C49445] uppercase tracking-[0.14em]">
+                      {currentSpecimen.code} · {currentSpecimen.name}
+                    </span>
+                    <span className="rcube-mono text-[10px] text-[#BCCAC2]/70">
+                      ({currentSpecimen.composition})
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#D2DFD6] leading-snug">
+                    {currentSpecimen.routeNote}
+                  </p>
+                </div>
                 <span className="rcube-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C8F35B] shrink-0">
-                  {isLayers ? "EXPLODED" : "UNIFIED"}
+                  {isLayers ? "LAYER VIEW" : "STUDIO PLATE"}
                 </span>
               </div>
             </div>

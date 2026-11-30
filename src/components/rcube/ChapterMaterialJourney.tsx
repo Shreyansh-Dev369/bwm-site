@@ -136,38 +136,37 @@ export function ChapterMaterialJourney() {
     <>
       <section
         id="journey"
-        className="scroll-mt-20 rcube-dark-zone rcube-studio-mat-dark bg-[#101E18] text-[#F6F3EC] py-16 sm:py-22 border-b border-[#F6F3EC]/10"
+        className="scroll-mt-20 rcube-dark-zone rcube-studio-mat-dark bg-[#0E1813] text-[#EAE3D5] py-16 sm:py-24 border-b border-[#EAE3D5]/12"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <span className="rcube-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#B88C3E] block">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-11">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#EAE3D5]/12 pb-7">
+            <div className="space-y-2.5">
+              <span className="rcube-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#C49445] block">
                 04 · On-Demand Pickup — Product Vision
               </span>
-              <h2 className="rcube-serif text-[clamp(2rem,4.1vw,3.35rem)] leading-[1.04] tracking-[-0.03em] text-white font-normal">
-                Five clear steps to{" "}
-                <span className="italic text-[#C8F35B]">material recovery</span>.
+              <h2 className="rcube-serif text-[clamp(2rem,4.1vw,3.35rem)] leading-[1.04] tracking-[-0.03em] text-[#EAE3D5] font-normal">
+                Five clear steps to material recovery.
               </h2>
             </div>
-            <p className="text-sm text-[#D5E2DA]/80 max-w-md leading-relaxed">
+            <p className="text-sm text-[#BCCAC2] max-w-md leading-relaxed">
               Designed to make material collection as intuitive as an on-demand request—across home and bulk scale.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left Dark Glass-Matte Instrument Console */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left Dark Basalt Instrument Console */}
             <div className="lg:col-span-5 lg:sticky lg:top-24">
-              <div className="rounded-3xl bg-[#162820] text-[#F6F3EC] rcube-dark-plate p-4 sm:p-5 space-y-3.5">
+              <div className="rounded-3xl bg-[#14241C] text-[#EAE3D5] rcube-dark-plate p-4 sm:p-5 space-y-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rcube-mono text-xs font-semibold px-3 py-1 rounded-full bg-[#0D1511] border border-[#F6F3EC]/14 text-[#C8F35B]">
+                  <span className="rcube-mono text-xs font-semibold px-3 py-1 rounded-full bg-[#0D1511] border border-[#EAE3D5]/16 text-[#C8F35B]">
                     STEP {currentStage.step} / 0{JOURNEY_STAGES.length}
                   </span>
-                  <span className="rcube-mono text-[10px] font-semibold uppercase tracking-widest text-[#B88C3E]">
+                  <span className="rcube-mono text-[10px] font-semibold uppercase tracking-widest text-[#C49445]">
                     Planned Vision
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-1.5 rounded-full bg-[#0D1511] border border-[#F6F3EC]/12 p-1">
+                <div className="flex items-center justify-between gap-1.5 rounded-full bg-[#0D1511] border border-[#EAE3D5]/14 p-1">
                   <button
                     type="button"
                     onClick={() => setPreviewScale("individual")}
@@ -175,7 +174,7 @@ export function ChapterMaterialJourney() {
                     className={`flex-1 py-1.5 px-2.5 rounded-full rcube-mono text-[10.5px] font-semibold transition-colors min-h-[32px] ${
                       previewScale === "individual"
                         ? "bg-[#C8F35B] text-[#0D1511]"
-                        : "text-[#D5E2DA] hover:text-white"
+                        : "text-[#D2DFD6] hover:text-[#EAE3D5]"
                     }`}
                   >
                     Home / Small Load
@@ -187,7 +186,7 @@ export function ChapterMaterialJourney() {
                     className={`flex-1 py-1.5 px-2.5 rounded-full rcube-mono text-[10.5px] font-semibold transition-colors min-h-[32px] ${
                       previewScale === "business"
                         ? "bg-[#C8F35B] text-[#0D1511]"
-                        : "text-[#D5E2DA] hover:text-white"
+                        : "text-[#D2DFD6] hover:text-[#EAE3D5]"
                     }`}
                   >
                     Bulk / Business Lot
@@ -220,8 +219,8 @@ export function ChapterMaterialJourney() {
                           idx === activeStage
                             ? "bg-[#C8F35B] text-[#0D1511] border-[#C8F35B]"
                             : idx < activeStage
-                            ? "bg-[#1E4D3B] text-[#F6F3EC] border-[#1E4D3B]"
-                            : "bg-[#0D1511]/60 text-[#9BB0A5] border-[#F6F3EC]/12 hover:border-[#F6F3EC]/35"
+                            ? "bg-[#184734] text-[#EAE3D5] border-[#184734]"
+                            : "bg-[#0D1511]/70 text-[#9BB0A5] border-[#EAE3D5]/14 hover:border-[#EAE3D5]/35"
                         }`}
                       >
                         {st.step}
@@ -230,8 +229,8 @@ export function ChapterMaterialJourney() {
                   </div>
                 </div>
 
-                <div className="border-t border-[#F6F3EC]/12 pt-3 space-y-1">
-                  <div className="text-xs font-medium text-white">
+                <div className="border-t border-[#EAE3D5]/14 pt-3 space-y-1">
+                  <div className="text-xs font-medium text-[#EAE3D5]">
                     {previewScale === "individual"
                       ? currentStage.individualExample
                       : currentStage.businessExample}
@@ -243,65 +242,80 @@ export function ChapterMaterialJourney() {
               </div>
             </div>
 
-            {/* Right Clean Interactive 5-Step Architectural Spine */}
-            <div className="lg:col-span-7 space-y-2.5">
-              {JOURNEY_STAGES.map((stage, idx) => {
-                const isActive = idx === activeStage;
-                return (
-                  <button
-                    key={stage.step}
-                    ref={(el) => {
-                      cardRefs.current[idx] = el;
-                    }}
-                    data-stage-index={idx}
-                    type="button"
-                    onClick={() => selectStage(idx, false)}
-                    aria-pressed={isActive}
-                    className={`w-full text-left rounded-2xl px-5 py-4 border transition-all block ${
-                      isActive
-                        ? "bg-[#162820] border-[#C8F35B]/65 shadow-lg"
-                        : "bg-[#0D1511]/55 border-[#F6F3EC]/10 hover:border-[#F6F3EC]/30"
-                    }`}
-                  >
-                    <span className="flex items-center gap-4">
-                      <span
-                        className={`rcube-mono text-xs font-semibold w-9 h-9 rounded-full grid place-items-center shrink-0 border ${
-                          isActive
-                            ? "bg-[#C8F35B] text-[#0D1511] border-[#C8F35B]"
-                            : "bg-transparent text-[#D5E2DA] border-[#F6F3EC]/22"
-                        }`}
-                      >
-                        {stage.step}
-                      </span>
-                      <span className="flex-1 block">
-                        <span className="flex flex-wrap items-baseline justify-between gap-2">
-                          <span
-                            role="heading"
-                            aria-level={3}
-                            className="rcube-serif text-lg sm:text-xl text-white font-normal block"
-                          >
-                            {stage.title}
-                          </span>
-                          <span className="rcube-mono text-[10px] font-semibold uppercase tracking-wider text-[#B88C3E]">
-                            {stage.subtitle}
-                          </span>
+            {/* Right Connected Vertical Architectural Timeline Spine */}
+            <div className="lg:col-span-7 relative">
+              <div
+                aria-hidden="true"
+                className="hidden sm:block absolute left-[18px] top-6 bottom-6 w-[1px] bg-[#EAE3D5]/16"
+              />
+              <div className="divide-y divide-[#EAE3D5]/12 border-y border-[#EAE3D5]/14">
+                {JOURNEY_STAGES.map((stage, idx) => {
+                  const isActive = idx === activeStage;
+                  return (
+                    <button
+                      key={stage.step}
+                      ref={(el) => {
+                        cardRefs.current[idx] = el;
+                      }}
+                      data-stage-index={idx}
+                      type="button"
+                      onClick={() => selectStage(idx, false)}
+                      aria-pressed={isActive}
+                      className={`w-full text-left py-4.5 px-3 sm:pl-0 sm:pr-5 transition-colors block ${
+                        isActive
+                          ? "bg-[#14241C]/85"
+                          : "hover:bg-[#14241C]/35"
+                      }`}
+                    >
+                      <span className="flex items-start gap-4">
+                        <span
+                          className={`relative z-10 rcube-mono text-xs font-semibold w-9 h-9 rounded-full grid place-items-center shrink-0 border transition-colors ${
+                            isActive
+                              ? "bg-[#C8F35B] text-[#0D1511] border-[#C8F35B] shadow-md"
+                              : "bg-[#0E1813] text-[#D2DFD6] border-[#EAE3D5]/26"
+                          }`}
+                        >
+                          {stage.step}
                         </span>
-                        <span className="text-xs sm:text-sm text-[#D5E2DA]/80 leading-snug block mt-0.5">
-                          {stage.detail}
+                        <span className="flex-1 block pt-0.5">
+                          <span className="flex flex-wrap items-baseline justify-between gap-2">
+                            <span
+                              role="heading"
+                              aria-level={3}
+                              className={`rcube-serif text-lg sm:text-[22px] font-normal block transition-colors ${
+                                isActive ? "text-[#C8F35B]" : "text-[#EAE3D5]"
+                              }`}
+                            >
+                              {stage.title}
+                            </span>
+                            <span className="rcube-mono text-[10px] font-semibold uppercase tracking-wider text-[#C49445]">
+                              {stage.subtitle}
+                            </span>
+                          </span>
+                          <span className="text-xs sm:text-sm text-[#BCCAC2] leading-snug block mt-1">
+                            {stage.detail}
+                          </span>
+                          {isActive && (
+                            <span className="mt-2.5 pt-2 border-t border-[#EAE3D5]/10 rcube-mono text-[11px] text-[#D2DFD6] block">
+                              {previewScale === "individual"
+                                ? stage.individualExample
+                                : stage.businessExample}
+                            </span>
+                          )}
                         </span>
                       </span>
-                    </span>
-                  </button>
-                );
-              })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Matte Architectural Studio Ticker */}
+      {/* Matte Obsidian Studio Ticker */}
       <div
-        className="rcube-marquee-wrap bg-[#090F0C] text-[#D5E2DA] border-b border-[#F6F3EC]/10 py-3 overflow-hidden select-none"
+        className="rcube-marquee-wrap rcube-dark-zone bg-[#090F0C] text-[#D2DFD6] border-b border-[#EAE3D5]/12 py-3.5 overflow-hidden select-none"
         aria-hidden="true"
       >
         <div className="rcube-marquee-track items-center gap-8">
@@ -311,7 +325,7 @@ export function ChapterMaterialJourney() {
               className="inline-flex items-center gap-8 rcube-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase whitespace-nowrap"
             >
               <span>{phrase}</span>
-              <span className="w-1.5 h-1.5 rotate-45 bg-[#B88C3E]" />
+              <span className="w-1.5 h-1.5 rotate-45 bg-[#C49445]" />
             </span>
           ))}
         </div>

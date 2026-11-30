@@ -98,7 +98,7 @@ export function ApproachAudienceTabs({
   return (
     <div className="space-y-5">
       <div
-        className="flex border-b border-[#0D1511]/12 overflow-x-auto gap-1 sm:gap-2"
+        className="flex border-b border-[#0D1511]/16 overflow-x-auto gap-1 sm:gap-2"
         role="tablist"
         aria-label="Participant scales inside the unified R Cube ecosystem"
       >
@@ -120,8 +120,8 @@ export function ApproachAudienceTabs({
               onKeyDown={(e) => handleKeyDown(e, idx)}
               className={`shrink-0 px-4 py-3 text-xs font-semibold border-b-2 transition-colors min-h-[42px] rounded-t-xl ${
                 active
-                  ? "bg-[#0D1511] border-[#0D1511] text-[#F6F3EC]"
-                  : "border-transparent text-[#56665E] hover:text-[#0D1511] hover:bg-white/50"
+                  ? "bg-[#0D1511] border-[#0D1511] text-[#EAE3D5]"
+                  : "border-transparent text-[#46574F] hover:text-[#0D1511] hover:bg-[#EAE3D5]/70"
               }`}
             >
               {sc.label}
@@ -135,30 +135,36 @@ export function ApproachAudienceTabs({
         id="rcube-approach-panel"
         role="tabpanel"
         aria-labelledby={`approach-tab-${current.id}`}
-        className="rcube-spread-enter rounded-3xl bg-white rcube-plate p-6 sm:p-8 space-y-5"
+        className="rcube-spread-enter rounded-3xl rcube-plate p-6 sm:p-8 space-y-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="rcube-mono text-[10px] uppercase tracking-[0.14em] text-[#1E4D3B] font-semibold">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#0D1511]/10">
+          <span className="rcube-mono text-[10px] uppercase tracking-[0.14em] text-[#9B512A] font-semibold">
             {current.tag}
           </span>
-          <span className="rcube-mono text-xs text-[#56665E]">{current.who}</span>
+          <span className="rcube-mono text-xs text-[#46574F]">{current.who}</span>
         </div>
 
         <div className="space-y-2.5">
           <h3 className="rcube-serif text-2xl sm:text-[30px] text-[#0D1511] font-normal leading-snug">
             {current.headline}
           </h3>
-          <p className="text-sm sm:text-[15px] text-[#37453E] leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-[#2B3A32] leading-relaxed">
             {current.description}
           </p>
         </div>
 
-        <div className="pt-4 border-t border-[#0D1511]/10 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {/* Connected Horizontal Architectural Progression */}
+        <div className="pt-5 border-t border-[#0D1511]/12 grid grid-cols-2 sm:grid-cols-4 gap-4">
           {current.flow.map((step, i) => (
-            <div key={step} className="space-y-0.5">
-              <span className="rcube-mono text-[9.5px] text-[#B88C3E] font-semibold block">
-                0{i + 1}
-              </span>
+            <div key={step} className="relative space-y-1.5">
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-[#184734] text-[#EAE3D5] rcube-mono text-[9.5px] font-semibold grid place-items-center shrink-0">
+                  {i + 1}
+                </span>
+                {i < current.flow.length - 1 && (
+                  <span className="hidden sm:block h-[1px] flex-1 bg-[#0D1511]/16" aria-hidden="true" />
+                )}
+              </div>
               <span className="text-xs font-semibold text-[#0D1511] block">
                 {step}
               </span>

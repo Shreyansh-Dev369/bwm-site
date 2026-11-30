@@ -78,6 +78,7 @@ const FAQ_ITEMS = [
 export function ChapterContactEnquiry() {
   const [audience, setAudience] = useState<EnquiryAudience>("individual");
   const [selectedMaterials, setSelectedMaterials] = useState<string[]>(["Electronics & IT"]);
+  const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [location, setLocation] = useState("");
@@ -100,6 +101,7 @@ export function ChapterContactEnquiry() {
     setSelectedMaterials(scenario.materials);
     setQuantity(scenario.quantity);
     setNotes(scenario.notes);
+    setActiveTemplateId(scenario.id);
     setLiveStatus(`Applied ${scenario.label} example details.`);
   };
 
@@ -168,7 +170,7 @@ export function ChapterContactEnquiry() {
   return (
     <section
       id="contact"
-      className="scroll-mt-20 py-16 sm:py-22 bg-[#EBE6DA]/65 rcube-paper-grain border-b border-[#0D1511]/10"
+      className="scroll-mt-20 py-16 sm:py-24 bg-[#DDD5C5] rcube-paper-grain border-b border-[#0D1511]/14"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         <div className="sr-only" aria-live="polite">
@@ -179,27 +181,26 @@ export function ChapterContactEnquiry() {
           {/* Left Concise Guidance + 3 Compact FAQs */}
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-3">
-              <span className="rcube-mono text-[10.5px] uppercase tracking-[0.16em] text-[#1E4D3B] font-semibold block">
+              <span className="rcube-mono text-[10.5px] uppercase tracking-[0.16em] text-[#9B512A] font-semibold block">
                 05 · Unified Enquiry
               </span>
-              <h2 className="rcube-serif text-[clamp(2rem,4.1vw,3.3rem)] leading-[1.05] tracking-[-0.03em] text-[#0D1511] font-normal">
-                One intake for{" "}
-                <span className="italic text-[#1E4D3B]">every scale</span>.
+              <h2 className="rcube-serif text-[clamp(2rem,4.1vw,3.3rem)] leading-[1.04] tracking-[-0.03em] text-[#0D1511] font-normal">
+                One intake for every scale.
               </h2>
-              <p className="text-sm sm:text-base text-[#37453E] leading-relaxed">
+              <p className="text-sm sm:text-base text-[#2B3A32] leading-relaxed">
                 Prepare a structured requirement brief locally in your browser for home items, commercial clearances, or partner outreach.
               </p>
             </div>
 
-            <div className="border-l-2 border-[#1E4D3B] pl-4 py-1 text-xs text-[#37453E] leading-relaxed">
+            <div className="border-l-2 border-[#9B512A] pl-4 py-1 text-xs text-[#2B3A32] leading-relaxed">
               <strong className="text-[#0D1511]">Local Brief Only:</strong> Generates a summary to copy or download—does not transmit automatically. Live matching is planned.
             </div>
 
-            <div className="rounded-2xl bg-white/85 border border-[#0D1511]/12 p-5 space-y-1.5">
-              <span className="rcube-mono text-[10px] uppercase tracking-[0.14em] font-semibold text-[#1E4D3B] block pb-1">
+            <div className="rounded-2xl bg-[#EAE3D5] border border-[#0D1511]/15 p-5 space-y-1.5">
+              <span className="rcube-mono text-[10px] uppercase tracking-[0.14em] font-semibold text-[#184734] block pb-1">
                 Quick Clarifications
               </span>
-              <div className="divide-y divide-[#0D1511]/10">
+              <div className="divide-y divide-[#0D1511]/12">
                 {FAQ_ITEMS.map((faq, idx) => {
                   const open = openFaqIdx === idx;
                   return (
@@ -213,13 +214,13 @@ export function ChapterContactEnquiry() {
                         <span>{faq.q}</span>
                         <ChevronDown
                           className={`w-4 h-4 shrink-0 transition-transform ${
-                            open ? "rotate-180" : ""
+                            open ? "rotate-180 text-[#9B512A]" : ""
                           }`}
                           aria-hidden="true"
                         />
                       </button>
                       {open && (
-                        <p className="text-xs text-[#37453E] leading-relaxed pt-1 pb-0.5">
+                        <p className="text-xs text-[#2B3A32] leading-relaxed pt-1 pb-0.5">
                           {faq.a}
                         </p>
                       )}
@@ -230,13 +231,13 @@ export function ChapterContactEnquiry() {
             </div>
           </div>
 
-          {/* Right Gallery Specification Brief Builder */}
+          {/* Right Mineral Stone Specification Brief Builder (Zero bleached white) */}
           <div className="lg:col-span-7">
-            <div className="rounded-3xl bg-white rcube-plate p-6 sm:p-8 relative">
+            <div className="rounded-3xl rcube-plate p-6 sm:p-8 relative">
               {submittedSlip ? (
                 <div className="space-y-5">
-                  <div className="flex items-center gap-3 border-b border-[#0D1511]/10 pb-4">
-                    <span className="w-10 h-10 rounded-full bg-[#101E18] text-[#C8F35B] grid place-items-center shrink-0">
+                  <div className="flex items-center gap-3 border-b border-[#0D1511]/12 pb-4">
+                    <span className="w-10 h-10 rounded-full bg-[#0E1813] text-[#C8F35B] grid place-items-center shrink-0">
                       <FileText className="w-5 h-5" aria-hidden="true" />
                     </span>
                     <div>
@@ -247,13 +248,13 @@ export function ChapterContactEnquiry() {
                       >
                         Enquiry Brief Prepared
                       </h3>
-                      <p className="text-xs text-[#37453E]">
+                      <p className="text-xs text-[#2B3A32]">
                         Local browser summary — copy or download to share directly.
                       </p>
                     </div>
                   </div>
 
-                  <pre className="whitespace-pre-wrap rounded-2xl bg-[#F6F3EC] border border-[#0D1511]/14 p-5 rcube-mono text-xs sm:text-sm text-[#0D1511] leading-relaxed">
+                  <pre className="whitespace-pre-wrap rounded-2xl bg-[#DFD7C6] border border-[#0D1511]/16 p-5 rcube-mono text-xs sm:text-sm text-[#0D1511] leading-relaxed">
                     {submittedSlip}
                   </pre>
 
@@ -295,27 +296,34 @@ export function ChapterContactEnquiry() {
                 </div>
               ) : (
                 <div className="space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#0D1511]/10">
-                    <span className="rcube-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1E4D3B]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-[#0D1511]/12">
+                    <span className="rcube-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#184734]">
                       Quick-fill templates
                     </span>
                     <div className="flex flex-wrap gap-1.5">
-                      {QUICK_SCENARIOS.map((sc) => (
-                        <button
-                          key={sc.id}
-                          type="button"
-                          onClick={() => applyQuickScenario(sc)}
-                          className="rounded-full px-3 py-1 bg-[#F6F3EC] border border-[#0D1511]/14 hover:border-[#0D1511] text-[11px] font-semibold text-[#0D1511] transition-colors min-h-[30px]"
-                        >
-                          {sc.label}
-                        </button>
-                      ))}
+                      {QUICK_SCENARIOS.map((sc) => {
+                        const isTplActive = activeTemplateId === sc.id;
+                        return (
+                          <button
+                            key={sc.id}
+                            type="button"
+                            onClick={() => applyQuickScenario(sc)}
+                            className={`rounded-full px-3 py-1 border text-[11px] font-semibold transition-colors min-h-[30px] ${
+                              isTplActive
+                                ? "bg-[#9B512A] text-[#EAE3D5] border-[#9B512A]"
+                                : "bg-[#DFD7C6]/80 border-[#0D1511]/16 hover:border-[#0D1511] text-[#0D1511]"
+                            }`}
+                          >
+                            {sc.label}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
                   <form onSubmit={handlePrepareEnquiry} className="space-y-4">
                     <fieldset className="space-y-2 border-0 p-0 m-0">
-                      <legend className="rcube-mono text-[10px] uppercase tracking-[0.14em] text-[#56665E] font-semibold block mb-1.5">
+                      <legend className="rcube-mono text-[10px] uppercase tracking-[0.14em] text-[#46574F] font-semibold block mb-1.5">
                         01 · Scale / Sender
                       </legend>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -329,8 +337,8 @@ export function ChapterContactEnquiry() {
                               aria-pressed={active}
                               className={`text-left rounded-xl px-4 py-3 border transition-all min-h-[44px] ${
                                 active
-                                  ? "bg-[#0D1511] text-[#F6F3EC] border-[#0D1511]"
-                                  : "bg-[#F6F3EC]/55 text-[#0D1511] border-[#0D1511]/14 hover:border-[#0D1511]/45"
+                                  ? "bg-[#0D1511] text-[#EAE3D5] border-[#0D1511]"
+                                  : "bg-[#DFD7C6]/65 text-[#0D1511] border-[#0D1511]/16 hover:border-[#0D1511]/45"
                               }`}
                             >
                               <span className="text-xs font-bold block leading-tight">
@@ -338,7 +346,7 @@ export function ChapterContactEnquiry() {
                               </span>
                               <span
                                 className={`text-[11px] block mt-0.5 leading-tight ${
-                                  active ? "text-[#D5E2DA]" : "text-[#56665E]"
+                                  active ? "text-[#D2DFD6]" : "text-[#46574F]"
                                 }`}
                               >
                                 {opt.hint}
@@ -350,7 +358,7 @@ export function ChapterContactEnquiry() {
                     </fieldset>
 
                     <fieldset className="space-y-2 border-0 p-0 m-0">
-                      <legend className="rcube-mono text-[10px] uppercase tracking-[0.14em] text-[#56665E] font-semibold block mb-1.5">
+                      <legend className="rcube-mono text-[10px] uppercase tracking-[0.14em] text-[#46574F] font-semibold block mb-1.5">
                         02 · Materials
                       </legend>
                       <div className="flex flex-wrap gap-1.5">
@@ -364,8 +372,8 @@ export function ChapterContactEnquiry() {
                               aria-pressed={active}
                               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors min-h-[34px] ${
                                 active
-                                  ? "bg-[#1E4D3B] text-[#C8F35B] border-[#1E4D3B]"
-                                  : "bg-white text-[#37453E] border-[#0D1511]/16 hover:border-[#0D1511]"
+                                  ? "bg-[#184734] text-[#C8F35B] border-[#184734]"
+                                  : "bg-[#EFE9DC] text-[#2B3A32] border-[#0D1511]/18 hover:border-[#0D1511]"
                               }`}
                             >
                               {tag}
@@ -390,7 +398,7 @@ export function ChapterContactEnquiry() {
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Your name or workplace"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F3EC]/55 border border-[#0D1511]/18 text-sm text-[#0D1511] focus:bg-white focus:border-[#1E4D3B] focus:outline-none min-h-[44px]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#DFD7C6]/75 border border-[#0D1511]/20 text-sm text-[#0D1511] placeholder:text-[#56665E] focus:bg-[#EFE9DC] focus:border-[#184734] focus:outline-none min-h-[44px]"
                         />
                       </div>
 
@@ -408,7 +416,7 @@ export function ChapterContactEnquiry() {
                           value={contact}
                           onChange={(e) => setContact(e.target.value)}
                           placeholder="Email or phone"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F3EC]/55 border border-[#0D1511]/18 text-sm text-[#0D1511] focus:bg-white focus:border-[#1E4D3B] focus:outline-none min-h-[44px]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#DFD7C6]/75 border border-[#0D1511]/20 text-sm text-[#0D1511] placeholder:text-[#56665E] focus:bg-[#EFE9DC] focus:border-[#184734] focus:outline-none min-h-[44px]"
                         />
                       </div>
 
@@ -426,7 +434,7 @@ export function ChapterContactEnquiry() {
                           value={location}
                           onChange={(e) => setLocation(e.target.value)}
                           placeholder="City, locality, or pincode"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F3EC]/55 border border-[#0D1511]/18 text-sm text-[#0D1511] focus:bg-white focus:border-[#1E4D3B] focus:outline-none min-h-[44px]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#DFD7C6]/75 border border-[#0D1511]/20 text-sm text-[#0D1511] placeholder:text-[#56665E] focus:bg-[#EFE9DC] focus:border-[#184734] focus:outline-none min-h-[44px]"
                         />
                       </div>
 
@@ -444,7 +452,7 @@ export function ChapterContactEnquiry() {
                           value={quantity}
                           onChange={(e) => setQuantity(e.target.value)}
                           placeholder="e.g. 1 laptop or ~25 kg"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F3EC]/55 border border-[#0D1511]/18 text-sm text-[#0D1511] focus:bg-white focus:border-[#1E4D3B] focus:outline-none min-h-[44px]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#DFD7C6]/75 border border-[#0D1511]/20 text-sm text-[#0D1511] placeholder:text-[#56665E] focus:bg-[#EFE9DC] focus:border-[#184734] focus:outline-none min-h-[44px]"
                         />
                       </div>
                     </div>
@@ -463,7 +471,7 @@ export function ChapterContactEnquiry() {
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="Item condition, packaging, or access notes..."
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F3EC]/55 border border-[#0D1511]/18 text-sm text-[#0D1511] focus:bg-white focus:border-[#1E4D3B] focus:outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#DFD7C6]/75 border border-[#0D1511]/20 text-sm text-[#0D1511] placeholder:text-[#56665E] focus:bg-[#EFE9DC] focus:border-[#184734] focus:outline-none"
                       />
                     </div>
 

@@ -13,10 +13,10 @@ export function RCubeLogoMark({
   tone?: "dark" | "light";
   className?: string;
 }) {
-  const stroke = tone === "dark" ? "#0D1511" : "#F6F3EC";
+  const stroke = tone === "dark" ? "#0D1511" : "#EAE3D5";
   const topFill = "#C8F35B";
-  const sideFill = tone === "dark" ? "#D5E2DA" : "#254E3C";
-  const rightFill = tone === "dark" ? "#F6F3EC" : "#162820";
+  const sideFill = tone === "dark" ? "#C5D4C9" : "#254E3C";
+  const rightFill = tone === "dark" ? "#EAE3D5" : "#14241C";
 
   return (
     <svg
@@ -61,7 +61,7 @@ export function RCubeLogoMark({
 }
 
 /**
- * Luxury circular rotating monograph seal with hairline brass ring and R-Cube emblem.
+ * Circular rotating monograph seal with copper/brass ring and R-Cube emblem.
  */
 export function ArchitecturalSealBadge({
   text = "REUSE · REDUCE · RECYCLE · R CUBE · ",
@@ -91,18 +91,18 @@ export function ArchitecturalSealBadge({
         cx="60"
         cy="60"
         r="56"
-        fill={isDark ? "#101E18" : "#F6F3EC"}
-        stroke={isDark ? "#F6F3EC" : "#0D1511"}
-        strokeOpacity="0.2"
+        fill={isDark ? "#0E1813" : "#EAE3D5"}
+        stroke={isDark ? "#EAE3D5" : "#0D1511"}
+        strokeOpacity="0.24"
         strokeWidth="1"
       />
       <circle
         cx="60"
         cy="60"
-        r="52"
-        stroke="#B88C3E"
-        strokeOpacity="0.38"
-        strokeWidth="0.75"
+        r="51.5"
+        stroke="#C49445"
+        strokeOpacity="0.52"
+        strokeWidth="0.9"
       />
       <g className="rcube-spin-slow" style={{ transformOrigin: "60px 60px" }}>
         <defs>
@@ -112,7 +112,7 @@ export function ArchitecturalSealBadge({
           />
         </defs>
         <text
-          fill={isDark ? "#D5E2DA" : "#0D1511"}
+          fill={isDark ? "#D2DFD6" : "#0D1511"}
           fontSize="7.7"
           fontWeight="600"
           fontFamily="monospace"
@@ -124,22 +124,24 @@ export function ArchitecturalSealBadge({
         </text>
       </g>
 
-      <circle cx="60" cy="60" r="24" fill={isDark ? "#1B3328" : "#0D1511"} />
+      <circle cx="60" cy="60" r="24" fill={isDark ? "#1B3026" : "#0D1511"} />
       <polygon points="60,47 71,53.5 60,60 49,53.5" fill="#C8F35B" />
-      <polygon points="49,53.5 60,60 60,73 49,66.5" fill="#D5E2DA" />
-      <polygon points="71,53.5 60,60 60,73 71,66.5" fill="#1E4D3B" />
+      <polygon points="49,53.5 60,60 60,73 49,66.5" fill="#D2DFD6" />
+      <polygon points="71,53.5 60,60 60,73 71,66.5" fill="#184734" />
     </svg>
   );
 }
 
 /**
- * Sculptural Isometric R³ Cube Prism designed for dark obsidian architectural plinth.
+ * Sculptural Isometric R³ Cube Prism designed for dark basalt plinth.
  */
 export function R3CubeUnfoldSVG({
   activeFace = "reuse",
+  onSelectFace,
   className = "",
 }: {
   activeFace?: "reuse" | "reduce" | "recycle";
+  onSelectFace?: (face: "reuse" | "reduce" | "recycle") => void;
   className?: string;
 }) {
   const reuseActive = activeFace === "reuse";
@@ -148,7 +150,7 @@ export function R3CubeUnfoldSVG({
 
   return (
     <svg
-      viewBox="0 0 280 216"
+      viewBox="0 0 280 220"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
@@ -157,42 +159,46 @@ export function R3CubeUnfoldSVG({
     >
       <circle
         cx="140"
-        cy="108"
-        r="92"
-        stroke="#F6F3EC"
+        cy="110"
+        r="94"
+        stroke="#EAE3D5"
         strokeOpacity="0.14"
         strokeWidth="1"
         strokeDasharray="2 6"
       />
       <circle
         cx="140"
-        cy="108"
-        r="74"
-        stroke="#B88C3E"
-        strokeOpacity="0.24"
-        strokeWidth="0.75"
+        cy="110"
+        r="76"
+        stroke="#C49445"
+        strokeOpacity="0.32"
+        strokeWidth="0.9"
       />
+      <line x1="36" y1="110" x2="54" y2="110" stroke="#C49445" strokeOpacity="0.4" strokeWidth="1" />
+      <line x1="226" y1="110" x2="244" y2="110" stroke="#C49445" strokeOpacity="0.4" strokeWidth="1" />
 
       {/* TOP FACE: REUSE */}
       <g
+        onClick={() => onSelectFace?.("reuse")}
+        className={onSelectFace ? "cursor-pointer" : undefined}
         style={{
-          transform: reuseActive ? "translateY(-6px)" : "translateY(0)",
+          transform: reuseActive ? "translateY(-7px)" : "translateY(0)",
           transition: "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         <polygon
-          points="140,26 212,68 140,110 68,68"
-          fill={reuseActive ? "#C8F35B" : "#1C3228"}
-          stroke={reuseActive ? "#C8F35B" : "#D5E2DA"}
-          strokeOpacity={reuseActive ? "1" : "0.3"}
-          strokeWidth="1.4"
+          points="140,28 212,70 140,112 68,70"
+          fill={reuseActive ? "#C8F35B" : "#1B3026"}
+          stroke={reuseActive ? "#C8F35B" : "#D2DFD6"}
+          strokeOpacity={reuseActive ? "1" : "0.34"}
+          strokeWidth="1.5"
           strokeLinejoin="round"
         />
         <text
           x="140"
-          y="72"
+          y="74"
           textAnchor="middle"
-          fill={reuseActive ? "#0D1511" : "#D5E2DA"}
+          fill={reuseActive ? "#0D1511" : "#EAE3D5"}
           fontSize="11"
           fontWeight="700"
           fontFamily="monospace"
@@ -204,24 +210,26 @@ export function R3CubeUnfoldSVG({
 
       {/* LEFT FACE: REDUCE */}
       <g
+        onClick={() => onSelectFace?.("reduce")}
+        className={onSelectFace ? "cursor-pointer" : undefined}
         style={{
-          transform: reduceActive ? "translate(-5px, 3px)" : "translate(0, 0)",
+          transform: reduceActive ? "translate(-6px, 4px)" : "translate(0, 0)",
           transition: "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         <polygon
-          points="68,74 137,114 137,194 68,154"
-          fill={reduceActive ? "#C8F35B" : "#162820"}
-          stroke={reduceActive ? "#C8F35B" : "#D5E2DA"}
-          strokeOpacity={reduceActive ? "1" : "0.3"}
-          strokeWidth="1.4"
+          points="68,76 137,116 137,196 68,156"
+          fill={reduceActive ? "#C8F35B" : "#14241C"}
+          stroke={reduceActive ? "#C8F35B" : "#D2DFD6"}
+          strokeOpacity={reduceActive ? "1" : "0.34"}
+          strokeWidth="1.5"
           strokeLinejoin="round"
         />
         <text
           x="102"
-          y="138"
+          y="140"
           textAnchor="middle"
-          fill={reduceActive ? "#0D1511" : "#D5E2DA"}
+          fill={reduceActive ? "#0D1511" : "#D2DFD6"}
           fontSize="10.5"
           fontWeight="700"
           fontFamily="monospace"
@@ -233,24 +241,26 @@ export function R3CubeUnfoldSVG({
 
       {/* RIGHT FACE: RECYCLE */}
       <g
+        onClick={() => onSelectFace?.("recycle")}
+        className={onSelectFace ? "cursor-pointer" : undefined}
         style={{
-          transform: recycleActive ? "translate(5px, 3px)" : "translate(0, 0)",
+          transform: recycleActive ? "translate(6px, 4px)" : "translate(0, 0)",
           transition: "transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         <polygon
-          points="212,74 143,114 143,194 212,154"
+          points="212,76 143,116 143,196 212,156"
           fill={recycleActive ? "#C8F35B" : "#0D1511"}
-          stroke={recycleActive ? "#C8F35B" : "#D5E2DA"}
-          strokeOpacity={recycleActive ? "1" : "0.3"}
-          strokeWidth="1.4"
+          stroke={recycleActive ? "#C8F35B" : "#D2DFD6"}
+          strokeOpacity={recycleActive ? "1" : "0.34"}
+          strokeWidth="1.5"
           strokeLinejoin="round"
         />
         <text
           x="178"
-          y="138"
+          y="140"
           textAnchor="middle"
-          fill={recycleActive ? "#0D1511" : "#F6F3EC"}
+          fill={recycleActive ? "#0D1511" : "#EAE3D5"}
           fontSize="10.5"
           fontWeight="700"
           fontFamily="monospace"
@@ -264,8 +274,7 @@ export function R3CubeUnfoldSVG({
 }
 
 /**
- * Sleek Precision Architectural Schematic for On-Demand Pickup Concept.
- * Clean single-layer framing without nested clutter.
+ * Precision Architectural Schematic for On-Demand Pickup Concept.
  */
 export function OnDemandPickupConceptSVG({
   activeStep,
@@ -319,18 +328,18 @@ export function OnDemandPickupConceptSVG({
         height="156"
         rx="12"
         fill="#0D1511"
-        stroke="#F6F3EC"
-        strokeOpacity="0.16"
+        stroke="#EAE3D5"
+        strokeOpacity="0.18"
         strokeWidth="1"
       />
 
       <g>
-        <path d="M4 26H336" stroke="#F6F3EC" strokeOpacity="0.1" strokeWidth="1" />
+        <path d="M4 26H336" stroke="#EAE3D5" strokeOpacity="0.1" strokeWidth="1" />
         <circle cx="18" cy="15" r="2.8" fill="#C8F35B" />
         <text
           x="27"
           y="18"
-          fill="#D5E2DA"
+          fill="#D2DFD6"
           fontSize="7.6"
           fontWeight="600"
           fontFamily="monospace"
@@ -342,7 +351,7 @@ export function OnDemandPickupConceptSVG({
           x="324"
           y="18"
           textAnchor="end"
-          fill="#B88C3E"
+          fill="#C49445"
           fontSize="7.2"
           fontWeight="700"
           fontFamily="monospace"
@@ -356,8 +365,8 @@ export function OnDemandPickupConceptSVG({
         y1="46"
         x2="302"
         y2="46"
-        stroke="#F6F3EC"
-        strokeOpacity="0.16"
+        stroke="#EAE3D5"
+        strokeOpacity="0.18"
         strokeWidth="1.4"
         strokeDasharray="3 3"
       />
@@ -380,16 +389,16 @@ export function OnDemandPickupConceptSVG({
               cx={n.x}
               cy="46"
               r={isCurrent ? 10.5 : 8.5}
-              fill={isCurrent ? "#C8F35B" : isPassed ? "#1E4D3B" : "#162820"}
-              stroke={isCurrent ? "#C8F35B" : "#F6F3EC"}
-              strokeOpacity={isCurrent ? "1" : "0.3"}
+              fill={isCurrent ? "#C8F35B" : isPassed ? "#184734" : "#14241C"}
+              stroke={isCurrent ? "#C8F35B" : "#EAE3D5"}
+              strokeOpacity={isCurrent ? "1" : "0.32"}
               strokeWidth={isCurrent ? "1.6" : "1"}
             />
             <text
               x={n.x}
               y="49"
               textAnchor="middle"
-              fill={isCurrent ? "#0D1511" : "#F6F3EC"}
+              fill={isCurrent ? "#0D1511" : "#EAE3D5"}
               fontSize="7.8"
               fontWeight="700"
               fontFamily="monospace"
@@ -411,7 +420,6 @@ export function OnDemandPickupConceptSVG({
         );
       })}
 
-      {/* Hairline-divided readout zone (zero nested clutter) */}
       <g>
         <rect
           x="16"
@@ -419,9 +427,9 @@ export function OnDemandPickupConceptSVG({
           width="142"
           height="46"
           rx="7"
-          fill="#162820"
-          stroke="#F6F3EC"
-          strokeOpacity="0.12"
+          fill="#14241C"
+          stroke="#EAE3D5"
+          strokeOpacity="0.14"
           strokeWidth="1"
         />
         <text
@@ -437,7 +445,7 @@ export function OnDemandPickupConceptSVG({
         <text
           x="24"
           y="102"
-          fill="#FFFFFF"
+          fill="#EAE3D5"
           fontSize="8"
           fontWeight="700"
           fontFamily="monospace"
@@ -447,7 +455,7 @@ export function OnDemandPickupConceptSVG({
         <text
           x="24"
           y="114"
-          fill="#D5E2DA"
+          fill="#BCCAC2"
           fontSize="7.3"
           fontFamily="monospace"
         >
@@ -468,15 +476,15 @@ export function OnDemandPickupConceptSVG({
           width="142"
           height="46"
           rx="7"
-          fill="#162820"
-          stroke="#F6F3EC"
-          strokeOpacity="0.12"
+          fill="#14241C"
+          stroke="#EAE3D5"
+          strokeOpacity="0.14"
           strokeWidth="1"
         />
         <text
           x="190"
           y="90"
-          fill="#B88C3E"
+          fill="#C49445"
           fontSize="7"
           fontWeight="600"
           fontFamily="monospace"
@@ -486,7 +494,7 @@ export function OnDemandPickupConceptSVG({
         <text
           x="190"
           y="102"
-          fill="#FFFFFF"
+          fill="#EAE3D5"
           fontSize="8"
           fontWeight="700"
           fontFamily="monospace"
@@ -496,7 +504,7 @@ export function OnDemandPickupConceptSVG({
         <text
           x="190"
           y="114"
-          fill="#D5E2DA"
+          fill="#BCCAC2"
           fontSize="7.3"
           fontFamily="monospace"
         >
@@ -504,17 +512,17 @@ export function OnDemandPickupConceptSVG({
         </text>
       </g>
 
-      <path d="M16 132H324" stroke="#F6F3EC" strokeOpacity="0.1" strokeWidth="1" />
+      <path d="M16 132H324" stroke="#EAE3D5" strokeOpacity="0.1" strokeWidth="1" />
       <circle
         cx="22"
         cy="145"
         r="3.2"
-        fill={scale === "individual" ? "#C8F35B" : "#B88C3E"}
+        fill={scale === "individual" ? "#C8F35B" : "#C49445"}
       />
       <text
         x="32"
         y="148"
-        fill="#D5E2DA"
+        fill="#D2DFD6"
         fontSize="7.8"
         fontWeight="600"
         fontFamily="monospace"
